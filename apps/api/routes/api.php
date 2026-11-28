@@ -3,6 +3,7 @@
 use App\Http\Controllers\Account;
 use App\Http\Controllers\Assessments;
 use App\Http\Controllers\Attempts;
+use App\Http\Controllers\Progress;
 use App\Http\Controllers\Recordings;
 use App\Learning\Practice;
 use Illuminate\Support\Facades\Route;
@@ -41,3 +42,10 @@ Route::middleware(['auth:sanctum', 'throttle:100,1'])->controller(Attempts::clas
 });
 
 Route::get('practice/{task}', fn (string $task) => Practice::present($task))->middleware(['auth:sanctum', 'throttle:100,1']);
+
+Route::middleware(['auth:sanctum', 'throttle:100,1'])->controller(Progress::class)->group(function () {
+    Route::get('daily-plans/today', 'today');
+    Route::get('reviews', 'queue');
+    Route::post('reviews/{id}', 'review')->whereUuid('id');
+    Route::get('me/history', 'history');
+});

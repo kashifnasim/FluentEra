@@ -51,3 +51,11 @@ Today now opens all four practice modes. Reading/listening offer keyed options a
 - `scripts/render-stimuli` rendered 24 original listening assets. `vendor/bin/pint && composer test` passed (8 tests, 303 assertions), including wrong and supported options, writing corrections, retry/transfer and absence of a daily score.
 - `npm run lint && npm run typecheck` passed. Real device playback is pending.
 - Next action: personalize the Today plan and add recurring-pattern reviews and evidence history.
+
+## November 28, 2026 · M5
+
+Today persists a plan per learner/local date, prioritizes missing or lower independent evidence, rotates coverage, adapts to duration/goal and offers lighter sessions. Learners can use their interests for productive tasks. Speaking workshops teach one framework at a time. Distinct initial task contexts establish a recurring pattern. Reviews use unseen prompts and intervals of 1/3/7/14 days. Retries cannot advance CEFR. History includes original/revised samples, playback, corrections, fresh review results, independent estimates and a two-sample comparison.
+
+- `vendor/bin/pint && composer test` passed (10 tests, 338 assertions), including local midnight/DST, idempotent plan identity, daily time allocation, seven-day coverage, distinct versus repeated errors and exactly-once review advancement.
+- `npm run lint && npm run typecheck` passed.
+- Next action: implement verified fixture subscriptions, cost reservations, complete export/deletion and retention.

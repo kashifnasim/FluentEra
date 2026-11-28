@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Learning;
+
+use App\Models\Attempt;
+use App\Models\ReviewItem;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+final class Review
+{
+    private const PROMPTS = [
+        'since_duration' => [
+            ['The lab has been open ___ six months.', 'for'], ['We have met here ___ last April.', 'since'], ['Mila has taught art ___ five years.', 'for'], ['The office has used this room ___ Monday.', 'since'], ['The ferry has served the island ___ decades.', 'for'], ['They have shared a desk ___ January.', 'since'], ['The shop has been closed ___ two weeks.', 'for'], ['The team has trained here ___ spring.', 'since'],
+        ],
+        'article_sound' => [
+            ['We need ___ umbrella.', 'an'], ['I packed ___ coat.', 'a'], ['She made ___ offer.', 'an'], ['He borrowed ___ map.', 'a'], ['Please send ___ invitation.', 'an'], ['They found ___ key.', 'a'], ['It was ___ honour.', 'an'], ['It was ___ useful idea.', 'a'],
+        ],
+        'past_time' => [
+            ['Yesterday I ___ to the station. Use the past of go.', 'went'], ['Last week we ___ a letter. Use the past of write.', 'wrote'], ['On Monday she ___ the parcel. Use the past of send.', 'sent'], ['Two days ago he ___ the answer. Use the past of know.', 'knew'], ['Last night I ___ your book. Use the past of find.', 'found'], ['Yesterday we ___ the train. Use the past of take.', 'took'], ['Last month I ___ a cake. Use the past of make.', 'made'], ['This morning she ___ early. Use the past of leave.', 'left'],
+        ],
+    ];
+
+    public static function remember(User $user, Attempt $a, array $feedback): void
+    {
+        if ($a->phase !== 'initial') {
+            return;
+        }
+        $date = now($user->settings()['timezone'])->startOfDay();
+        foreach ($feedback['issues'] as $issue) {
+            $pattern = $issue['category'];
+            if (! isset(self::PROMPTS[$pattern])) {
+                continue;
+            }
+            $r = ReviewItem::firstOrCreate(['user_id' => $user->id, 'pattern' => $pattern], ['due' => $date->copy()->addDay()->toDateString(), 'sources' => []]);
+            $r = ReviewItem::whereKey($r->id)->lockForUpdate()->firstOrFail();
+            $sources = $r->sources;
+            if (in_array($a->task, array_column($sources, 'task'), true)) {
+                continue;
+            }
+            $sources[] = ['task' => $a->task, 'attempt_id' => $a->id];
+            $r->update(['sources' => $sources, 'stage' => 0, 'due' => $date->copy()->addDay()->toDateString()]);
+        }
+    }
+
+    public static function prompt(ReviewItem $r): ?array
+    {
+        $seen = DB::table('review_answers')->where('review_id', $r->id)->pluck('prompt_id')->all();
+        foreach (self::PROMPTS[$r->pattern] as $i => [$text,$key]) {
+            $id = $r->pattern.'.'.$i;
+            if (! in_array($id, $seen, true)) {
+                return ['id' => $r->id, 'prompt_id' => $id, 'prompt' => $text, 'pattern' => str_replace('_', ' ', $r->pattern), 'recurring' => count($r->sources) > 1, 'due' => $r->due];
+            }
+        }
+
+        return null;
+    }
+
+    public static function submit(ReviewItem $r, string $id, string $answer, string $zone): array
+    {
+        $old = DB::table('review_answers')->where('review_id', $r->id)->where('prompt_id', $id)->first();
+        if ($old) {
+            return self::result($r, $id, (bool) $old->met);
+        }
+        $date = now($zone)->startOfDay();
+        abort_if($r->due > $date->toDateString(), 409, 'This pattern is scheduled for later.');
+        $prompt = self::prompt($r);
+        abort_unless($prompt && $prompt['prompt_id'] === $id, 409, 'Open the current review.');
+        $index = (int) explode('.', $id)[1];
+        $key = self::PROMPTS[$r->pattern][$index][1];
+        $met = strtolower(trim($answer, " \t\n\r.")) === $key;
+        DB::table('review_answers')->insert(['review_id' => $r->id, 'prompt_id' => $id, 'met' => $met, 'created_at' => now()]);
+        $stage = $met ? min(3, $r->stage + 1) : 0;
+        $r->update(['stage' => $stage, 'due' => $date->addDays([1, 3, 7, 14][$stage])->toDateString()]);
+
+        return self::result($r, $id, $met);
+    }
+
+    private static function result(ReviewItem $r, string $id, bool $met): array
+    {
+        [$text,$word] = self::PROMPTS[$r->pattern][(int) explode('.', $id)[1]];
+
+        return ['message' => ($met ? 'That fits. ' : 'Try this form. ').str_replace('___',$word,explode(' Use the past',$text)[0]), 'due' => $r->due];
+    }
+}

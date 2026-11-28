@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\CoachAttempt;
 use App\Learning\Practice;
 use App\Models\Attempt;
+use App\Models\DailyPlan;
 use App\Models\Recording;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -19,7 +20,7 @@ final class Attempts
 
     public function store(Request $r)
     {
-        $v = $r->validate(['request_id' => 'required|uuid', 'task' => 'required|string|max:128', 'recording_id' => 'nullable|uuid', 'answer' => 'nullable|string|max:3000', 'phase' => 'required|in:initial,retry,transfer', 'parent_id' => 'nullable|uuid']);
+        $v = $r->validate(['request_id' => 'required|uuid', 'task' => 'required|string|max:128', 'recording_id' => 'nullable|uuid', 'answer' => 'nullable|string|max:3000', 'phase' => 'required|in:initial,retry,transfer', 'parent_id' => 'nullable|uuid', 'plan_id' => 'nullable|uuid']);
 
         return DB::transaction(function () use ($r, $v) {
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
@@ -47,7 +48,11 @@ final class Attempts
             if (isset($item['options'])) {
                 abort_unless(in_array($v['answer'], $item['options'], true), 422, 'Choose a listed response.');
             }
-            $a = Attempt::create(['user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
+            if (isset($v['plan_id'])) {
+                $plan = DailyPlan::where('user_id', $user->id)->findOrFail($v['plan_id']);
+                abort_unless(in_array($v['task'], $plan->tasks, true), 422, 'Task is outside this plan.');
+            }
+            $a = Attempt::create(['plan_id' => $v['plan_id'] ?? null, 'user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
             CoachAttempt::dispatch($a->id);
 
             return self::view($a->refresh());

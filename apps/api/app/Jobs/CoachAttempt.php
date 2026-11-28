@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Learning\FixtureCoach;
 use App\Learning\Practice;
+use App\Learning\Review;
 use App\Models\Attempt;
 use App\Models\Recording;
 use App\Models\User;
@@ -60,6 +61,7 @@ final class CoachAttempt implements ShouldQueue
                     $feedback['evidence_limitations'][] = 'This recording has no fixture transcript. Enter your own transcript on retry for language feedback.';
                 }
             }
+            Review::remember($user, $a, $feedback);
             $a->update(['feedback' => $feedback, 'state' => 'completed']);
         });
     }

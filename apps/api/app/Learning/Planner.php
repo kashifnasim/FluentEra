@@ -1,0 +1,66 @@
+<?php
+
+namespace App\Learning;
+
+use App\Models\AssessmentRun;
+use App\Models\Attempt;
+use App\Models\DailyPlan;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+final class Planner
+{
+    public static function today(User $actor, bool $light): array
+    {
+        return DB::transaction(function () use ($actor, $light) {
+            $user = User::whereKey($actor->id)->lockForUpdate()->firstOrFail();
+            $p = $user->settings();
+            abort_unless($p['adult'], 403);
+            $day = now($p['timezone']);
+            $date = $day->toDateString();
+            $plan = DailyPlan::where('user_id', $user->id)->where('local_date', $date)->first();
+            if (! $plan) {
+                $run = AssessmentRun::where('user_id', $user->id)->whereNotNull('finished_at')->latest('finished_at')->first();
+                $ranks = [];
+                foreach (Bank::SKILLS as $s) {
+                    $level = $run?->results[$s]['range'][0] ?? null;
+                    $ranks[$s] = $level === null ? -1 : array_search($level, Bank::LEVELS, true);
+                }
+                $rotation = $day->dayOfYear;
+                $ordered = Bank::SKILLS;
+                usort($ordered, function ($a, $b) use ($ranks, $rotation, $p) {
+                    $priority = fn ($s) => [$ranks[$s], stripos($p['goal'], $s) !== false ? 0 : 1, (array_search($s, Bank::SKILLS, true) + $rotation) % 4];
+
+                    return $priority($a) <=> $priority($b);
+                });
+                $featured = Bank::SKILLS[$rotation % 4];
+                $skills = array_values(array_unique(array_merge([$ordered[0], $featured], $ordered)));
+                $tasks = [];
+                $target = (int) array_search($p['target'], Bank::LEVELS, true);
+                foreach ($skills as $s) {
+                    $level = Bank::LEVELS[min($target, $ranks[$s] < 0 ? 2 : $ranks[$s] + 1)];
+                    $tasks[] = $s === 'speaking' ? 'workshop.'.($rotation % count(Workshop::LESSONS)) : "practice.$s.$level";
+                }
+                $plan = DailyPlan::create(['user_id' => $user->id, 'local_date' => $date, 'timezone' => $p['timezone'], 'minutes' => $p['minutes'], 'tasks' => $tasks]);
+            }
+            $minutes = $light ? 15 : $p['minutes'];
+            if (! $light && $plan->minutes !== $minutes) {
+                $plan->update(['minutes' => $minutes]);
+            }
+            $ids = array_slice($plan->tasks, 0, $minutes === 15 ? 3 : 4);
+            $completed = Attempt::where('user_id', $user->id)->where('plan_id', $plan->id)->where('phase', 'initial')->where('state', 'completed')->pluck('task')->all();
+            $tasks = [];
+            $base = intdiv($minutes - 3, count($ids));
+            $remainder = ($minutes - 3) % count($ids);
+            foreach ($ids as $i => $id) {
+                $task = Practice::present($id);
+                if (in_array($task['skill'], ['speaking', 'writing'], true) && ! empty($p['interests'])) {
+                    $task['prompt'] .= ' If it fits, use an example from your interests: '.$p['interests'].'.';
+                }
+                $tasks[] = $task + ['minutes' => $base + ($i === 0 ? $remainder + 3 : 0), 'done' => in_array($id, $completed, true)];
+            }
+
+            return ['id' => $plan->id, 'local_date' => $date, 'minutes' => $minutes, 'tasks' => $tasks, 'goal' => $p['goal'], 'interests' => $p['interests']];
+        });
+    }
+}

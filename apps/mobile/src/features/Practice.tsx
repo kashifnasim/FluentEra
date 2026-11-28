@@ -8,7 +8,7 @@ import type {Item} from "./Diagnostic";
 type Feedback={explanation?:string;strengths:string[];issues:{excerpt:string;correction:string;explanation:string}[];corrected_text?:string;natural_text?:string;articulate_text?:string;retry_prompt:string;transfer_prompt:string;evidence_limitations:string[];transcript?:string;transcript_source?:string};
 export type Sample={id:string;state:string;parent_id:string|null;recording_id:string|null;task:string;skill:string;phase:string;response:string|null;feedback:Feedback|null;created_at:string};
 export type Task=Omit<Item,"level">&{level:string|null;transfer:string;transfer_item?:Item;caption?:string};
-export function Session({task,back}:{task:Task;back:()=>void}){
+export function Session({task,plan,back}:{task:Task;plan:string;back:()=>void}){
   const [sample,setSample]=useState<Sample|null>(null),[root,setRoot]=useState(""),[phase,setPhase]=useState("initial"),[text,write]=useState(""),[recording,attach]=useState(""),[key,newKey]=useState(randomUUID),[message,setMessage]=useState(""),[caption,showCaption]=useState(false);
   const {run,status,busy}=useAction();
   const pending=sample?.state==="queued"?sample.id:null;
@@ -18,7 +18,7 @@ export function Session({task,back}:{task:Task;back:()=>void}){
     timer=setTimeout(poll,delay);return ()=>{alive=false;clearTimeout(timer)};
   },[pending]);
   const item=phase==="transfer"&&task.transfer_item?task.transfer_item:task;
-  async function submit(answer=text){const a=await api<Sample>("/attempts","POST",{task:task.id,phase,parent_id:root||null,request_id:key,answer,recording_id:recording||null});setSample(a);if(phase==="initial")setRoot(a.id)}
+  async function submit(answer=text){const a=await api<Sample>("/attempts","POST",{task:task.id,plan_id:plan,phase,parent_id:root||null,request_id:key,answer,recording_id:recording||null});setSample(a);if(phase==="initial")setRoot(a.id)}
   function again(p:string){setPhase(p);setSample(null);write("");attach("");newKey(randomUUID());showCaption(false)}
   const f=sample?.feedback;
   if(sample)return <Page title={f?"Your feedback":"Coaching your response"}>{f?<><Card><Body>{f.transcript_source?"Transcript · "+f.transcript_source:"Your response"}</Body><Body>{f.transcript||sample.response||"Recording saved."}</Body>{f.strengths.map(v=><Body key={v}>{v}</Body>)}</Card>
