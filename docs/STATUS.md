@@ -120,3 +120,7 @@ Original synthetic recordings cover all six levels in each independent speaking 
 - `python3 scripts/render-assessment-fixtures.py` rendered the additional AAC files offline. Fresh Pint and `composer test` passed (20 tests, 462 assertions).
 - `node scripts/journey.mjs` passed all three groups on local PostgreSQL, Redis and Mailpit with a separate queue worker, including both completed assessments and export of six playable recordings.
 - In the clean checkout, `npm ci && npm run lint && npm run typecheck && npm test && npm run bundle && npm audit` passed. Eight mobile tests ran, Metro exported 1,271 iOS modules and npm reported zero vulnerabilities.
+
+The independent checkout repeated both completed assessments and matched all 29 OpenAPI route/method pairs to Laravel's router at be3213d. The [GitHub API, mobile and HTTP journey jobs](https://github.com/kashifnasim/FluentEra/actions/runs/46194585987) passed.
+
+`php artisan learning:usage --operations` now includes queue wait, completion latency, failed attempt counts and accepted sandbox events alongside cost. Only timestamps, durations and aggregates are selected. The local PostgreSQL run reported zero waiting or failed attempts and zero actual cost. `composer test` passed 21 tests / 473 assertions, including a timed nine-second queue lifecycle and privacy checks on the output. Fresh Pint passed.

@@ -4,7 +4,9 @@ namespace Tests;
 
 use App\Jobs\CoachAttempt;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -76,5 +78,30 @@ final class OperationsTest extends TestCase
         $this->getJson('/api/v1/entitlements')->assertJsonPath('tier', 'subscriber');
         $e['environment'] = 'PRODUCTION';
         $this->postJson($url, ['event' => $e])->assertUnprocessable();
+    }
+
+    public function test_operational_report_observes_wait_and_completion_without_learner_content(): void
+    {
+        $user = $this->learner();
+        Queue::fake();
+        $this->travelTo(Carbon::parse('2026-04-08 09:00:00', 'UTC'));
+        $body = $this->body();
+        $id = $this->postJson('/api/v1/attempts', $body)->assertOk()->json('id');
+        $this->travel(9)->seconds();
+        Artisan::call('learning:usage', ['--operations' => true]);
+        $waiting = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(1, $waiting['queued']);
+        $this->assertSame(9, $waiting['oldest_queued_seconds']);
+        $this->assertNull($waiting['median_seconds_from_submission_to_completion']);
+        (new CoachAttempt($id))->handle();
+        Artisan::call('learning:usage', ['--operations' => true]);
+        $output = Artisan::output();
+        $finished = json_decode($output, true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame(0, $finished['queued']);
+        $this->assertSame(9, $finished['median_seconds_from_submission_to_completion']);
+        $this->assertSame(0, (int) $finished['usage'][0]['actual_cents']);
+        foreach ([$id, $user->id, $user->email, $body['answer']] as $private) {
+            $this->assertStringNotContainsString($private, $output);
+        }
     }
 }
