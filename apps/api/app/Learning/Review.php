@@ -10,6 +10,18 @@ use Illuminate\Support\Facades\DB;
 final class Review
 {
     private const PROMPTS = [
+        'question_order' => [
+            ['Where is the shop? Complete the polite question: Could you tell me where ___?', 'the shop is'],
+            ['Where is the office? Could you tell me where ___?', 'the office is'],
+            ['When does the bus leave? Do you know when ___?', 'the bus leaves'],
+            ['Where do the guides meet? Do you know where ___?', 'the guides meet'],
+        ],
+        'verb_pattern' => [
+            ['I look forward to ___ the class. Use join.', 'joining'],
+            ['We look forward to ___ you. Use see.', 'seeing'],
+            ['She looks forward to ___ outside. Use work.', 'working'],
+            ['They look forward to ___ the trail. Use explore.', 'exploring'],
+        ],
         'since_duration' => [
             ['The lab has been open ___ six months.', 'for'], ['We have met here ___ last April.', 'since'], ['Mila has taught art ___ five years.', 'for'], ['The office has used this room ___ Monday.', 'since'], ['The ferry has served the island ___ decades.', 'for'], ['They have shared a desk ___ January.', 'since'], ['The shop has been closed ___ two weeks.', 'for'], ['The team has trained here ___ spring.', 'since'],
         ],

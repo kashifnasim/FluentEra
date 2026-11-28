@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Jobs\CoachAttempt;
+use App\Learning\Bank;
 use App\Learning\Practice;
 use App\Models\Attempt;
 use App\Models\DailyPlan;
@@ -16,7 +17,7 @@ final class Attempts
 {
     public static function view(Attempt $a): array
     {
-        return $a->only(['id', 'task', 'skill', 'phase', 'parent_id', 'state', 'recording_id', 'response', 'feedback', 'created_at']);
+        return $a->only(['id', 'task', 'skill', 'phase', 'parent_id', 'state', 'prompt', 'bank_version', 'recording_id', 'response', 'feedback', 'created_at']);
     }
 
     public function store(Request $r)
@@ -27,6 +28,8 @@ final class Attempts
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             $previous = Attempt::where('user_id', $user->id)->where('request_id', $v['request_id'])->first();
             if ($previous) {
+                abort_unless($previous->task === $v['task'] && $previous->phase === $v['phase'] && ($previous->response ?? '') === ($v['answer'] ?? '') && $previous->recording_id === ($v['recording_id'] ?? null) && $previous->parent_id === ($v['parent_id'] ?? null) && $previous->plan_id === ($v['plan_id'] ?? null), 409, 'This request ID belongs to a different response.');
+
                 return self::view($previous);
             }
             $item = Practice::item($v['task'], $v['phase']);
@@ -53,7 +56,12 @@ final class Attempts
                 $plan = DailyPlan::where('user_id', $user->id)->findOrFail($v['plan_id']);
                 abort_unless(in_array($v['task'], $plan->tasks, true), 422, 'Task is outside this plan.');
             }
-            $a = Attempt::create(['plan_id' => $v['plan_id'] ?? null, 'user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
+            $prompt = match ($v['phase']) {
+                'transfer' => $parent->feedback['transfer_prompt'],
+                'retry' => $parent->prompt ?? $item['prompt'],
+                default => Practice::prompt($item, $user->settings()),
+            };
+            $a = Attempt::create(['prompt' => $prompt, 'bank_version' => Bank::VERSION, 'plan_id' => $v['plan_id'] ?? null, 'user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
             Budget::reserve($a);
             CoachAttempt::dispatch($a->id);
 

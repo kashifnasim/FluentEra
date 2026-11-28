@@ -26,6 +26,7 @@ export type Sample = {
   recording_id: string | null;
   task: string;
   skill: string;
+  prompt?: string;
   phase: string;
   response: string | null;
   feedback: Feedback | null;
@@ -55,6 +56,7 @@ export function Session({
   const [sample, setSample] = useState<Sample | null>(null),
     [root, setRoot] = useState(""),
     [phase, setPhase] = useState("initial"),
+    [targetPrompt, setTargetPrompt] = useState(task.transfer),
     [text, write] = useState(""),
     [recording, attach] = useState(""),
     [key, newKey] = useState(randomUUID),
@@ -128,6 +130,8 @@ export function Session({
     if (phase === "initial") setRoot(a.id);
   }
   function again(p: string) {
+    if (p === "transfer" && sample?.feedback)
+      setTargetPrompt(sample.feedback.transfer_prompt);
     setPhase(p);
     setSample(null);
     write("");
@@ -232,7 +236,7 @@ export function Session({
     <Page title={item.skill + " practice"}>
       <Card>
         <Body>{item.descriptor}</Body>
-        <Body>{phase === "transfer" ? task.transfer : item.prompt}</Body>
+        <Body>{phase === "transfer" ? targetPrompt : item.prompt}</Body>
       </Card>
       {task.picture && phase !== "transfer" && (
         <Image
@@ -281,7 +285,13 @@ export function Session({
         </>
       )}
       {item.skill === "writing" && (
-        <Field label="Your response" value={text} onChange={write} multiline />
+        <Field
+          id="writing-response"
+          label="Your response"
+          value={text}
+          onChange={write}
+          multiline
+        />
       )}
       {status}
       {item.options ? (

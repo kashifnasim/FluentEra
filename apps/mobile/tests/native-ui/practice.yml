@@ -1,0 +1,50 @@
+appId: com.fluentera.dev
+---
+- launchApp
+- assertVisible: "Welcome back"
+- tapOn:
+    id: "auth-email"
+- inputText: "simulator@example.test"
+- tapOn:
+    id: "auth-passphrase"
+- inputText: ${SIMULATOR_PASSPHRASE}
+- hideKeyboard
+- tapOn: "Sign in"
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "Start writing"
+    direction: DOWN
+- tapOn: "Start writing"
+- assertVisible: "writing practice"
+- tapOn:
+    id: "writing-response"
+- inputText: "Yesterday I go to work."
+- hideKeyboard
+- tapOn: "Get feedback"
+- extendedWaitUntil:
+    visible: "Your feedback"
+    timeout: 20000
+- assertVisible: "Correction · Yesterday I went to work."
+- scrollUntilVisible:
+    element: "Retry this pattern"
+    direction: DOWN
+- tapOn: "Retry this pattern"
+- tapOn:
+    id: "writing-response"
+- inputText: "Yesterday I went to work."
+- hideKeyboard
+- tapOn: "Get feedback"
+- extendedWaitUntil:
+    visible: "Your feedback"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Return to Today"
+    direction: DOWN
+- tapOn: "Return to Today"
+- scrollUntilVisible:
+    element: "Resume writing"
+    direction: DOWN
+- tapOn: "Resume writing"
+- assertVisible: "Your feedback"

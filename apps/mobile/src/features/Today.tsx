@@ -273,6 +273,7 @@ function Timeline({ back }: { back: () => void }) {
             {a.skill} · {a.phase} ·{" "}
             {new Date(a.created_at).toLocaleDateString()}
           </Body>
+          {a.prompt && <Body>{a.prompt}</Body>}
           <Body>{a.response || a.feedback?.transcript || a.state}</Body>
           {a.feedback?.issues.map((i) => (
             <Body key={i.excerpt}>

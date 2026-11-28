@@ -56,9 +56,7 @@ final class Planner
             $remainder = ($minutes - 3) % count($ids);
             foreach ($ids as $i => $id) {
                 $task = Practice::present($id);
-                if (in_array($task['skill'], ['speaking', 'writing'], true) && ! empty($p['interests'])) {
-                    $task['prompt'] .= ' If it fits, use an example from your interests: '.$p['interests'].'.';
-                }
+                $task['prompt'] = Practice::prompt($task, $p);
                 $tasks[] = $task + ['minutes' => $base + ($i === 0 ? $remainder + 3 : 0), 'done' => in_array($id, $completed, true), 'latest_attempt' => $samples->get($id)?->id];
             }
 

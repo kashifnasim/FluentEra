@@ -1,7 +1,8 @@
 name: iOS simulator smoke
 on:
-  pull_request:
-    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
+  push:
+    branches: ['codex/**']
+    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/ios-practice-check', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,7 +20,12 @@ jobs:
           node-version: 24
       - run: npm ci
         working-directory: apps/mobile
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring
       - run: scripts/ios-smoke
+      - run: scripts/ios-practice-check
       - uses: actions/upload-artifact@v4
         with:
           name: simulator-sign-in

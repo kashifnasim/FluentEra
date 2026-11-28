@@ -20,6 +20,16 @@ final class Practice
         return array_merge($item, ['id' => $task, 'transfer' => $transfer['prompt']]);
     }
 
+    public static function prompt(array $item, array $profile): string
+    {
+        $prompt = $item['prompt'];
+        if (in_array($item['skill'], ['speaking', 'writing'], true) && ! empty($profile['interests'])) {
+            $prompt .= ' If it fits, use an example from your interests: '.$profile['interests'].'.';
+        }
+
+        return $prompt;
+    }
+
     public static function present(string $task): array
     {
         $item = self::item($task);

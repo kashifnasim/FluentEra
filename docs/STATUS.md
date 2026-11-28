@@ -86,3 +86,11 @@ Hardening added account-level consent checks before native capture, HTTPS enforc
 - `composer test` passed 15 tests and 395 assertions. Newly covers malformed provider output, invalid media, cross-owner writes, expiry pruning, beginner ranges and held-out exhaustion.
 - `scripts/check-restore` passed on PostgreSQL. It created two temporary scratch databases, backed up a synthetic encrypted learner profile, restored and decrypted it, and removed both scratch databases.
 - `npm audit` reported zero vulnerabilities; `npm run lint && npm run typecheck` and four mobile interaction tests passed. The earlier branch's Linux API and iOS bundle jobs passed. Simulator evidence for the corrected dependency is pending.
+
+## M7 clean checkout and learning acceptance
+
+At 86c843e a fresh GitHub clone on Lexar installed both lockfiles, initialized isolated PostgreSQL, Redis and Mailpit, applied all five then-current migrations and passed restore/decryption, fresh Pint, 15 API tests (395 assertions), four mobile tests, lint, types, npm audit, iOS Hermes export and all three HTTP journey groups. GitHub's API, mobile bundle and full fixture journey also passed on that revision.
+
+Additional acceptance work preserves the original practice prompt and bank version with each response. Targeted retries and transfers now cover embedded-question word order and verb patterns. Idempotency conflicts reject a changed payload, and quotations stay outside the narrow fixture correction rules. The OpenAPI contract documents the implemented routes. Added an unsigned native writing/feedback/retry flow using a seeded synthetic verified account and ephemeral SQLite API on the macOS runner. No actual learner or store account is used.
+
+- `composer test` passed 17 tests and 407 assertions. `npm test` passed six component tests including server-side subscription restore and withheld microphone consent; lint and typecheck passed. The additional native interaction run awaits CI.

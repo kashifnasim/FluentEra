@@ -34,8 +34,9 @@ export function SignIn({ onLogin }: { onLogin: (p: Profile) => void }) {
         English practice for adults. This local edition uses synthetic exercises
         and fixture coaching.
       </Body>
-      <Field label="Email" value={email} onChange={setEmail} />
+      <Field id="auth-email" label="Email" value={email} onChange={setEmail} />
       <Field
+        id="auth-passphrase"
         label="Passphrase (12 or more characters)"
         secure
         value={password}

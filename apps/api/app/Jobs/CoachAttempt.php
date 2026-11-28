@@ -76,6 +76,10 @@ final class CoachAttempt implements ShouldQueue
                     return;
                 }
             }
+            if ($a->parent_id) {
+                $original = Attempt::where('user_id', $user->id)->findOrFail($a->parent_id);
+                $feedback['transfer_prompt'] = $original->feedback['transfer_prompt'];
+            }
             if ($a->skill === 'speaking') {
                 $feedback['transcript'] = $text ?: null;
                 $feedback['transcript_source'] = $provided ? 'learner-entered' : ($text ? 'synthetic audio fixture' : 'unavailable');

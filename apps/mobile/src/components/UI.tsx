@@ -71,12 +71,14 @@ export function Button({
   );
 }
 export function Field({
+  id,
   label,
   value,
   onChange,
   secure = false,
   multiline = false,
 }: {
+  id?: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
@@ -87,6 +89,7 @@ export function Field({
     <View style={{ gap: 5 }}>
       <Text style={s.label}>{label}</Text>
       <TextInput
+        testID={id}
         accessibilityLabel={label}
         style={[s.field, multiline && { minHeight: 104 }]}
         value={value}
