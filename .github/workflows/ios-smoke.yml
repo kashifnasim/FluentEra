@@ -41,3 +41,9 @@ jobs:
           path: ${{ runner.temp }}/fluentera-practice-failure.png
           if-no-files-found: ignore
           retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: simulator-writing-feedback
+          path: ${{ runner.temp }}/fluentera-writing-feedback.png
+          retention-days: 7

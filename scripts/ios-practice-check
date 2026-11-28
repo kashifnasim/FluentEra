@@ -44,3 +44,4 @@ if ! ./maestro/bin/maestro test -e SIMULATOR_PASSPHRASE="$SIMULATOR_PASSPHRASE" 
     xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-practice-failure.png"
     exit 1
 fi
+xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-writing-feedback.png"
