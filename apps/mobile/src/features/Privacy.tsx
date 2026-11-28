@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Alert, Linking } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import * as Notifications from "expo-notifications";
 import { File, Paths } from "expo-file-system";
@@ -40,16 +40,23 @@ async function enableReminder() {
     },
   });
 }
-async function storePackage(account: string) {
-  const key = process.env.EXPO_PUBLIC_RC_TEST_KEY;
-  if (!__DEV__ || !key?.startsWith("test_"))
+async function configureSandbox(account: string) {
+  const testKey = process.env.EXPO_PUBLIC_RC_TEST_KEY;
+  const appleKey = process.env.EXPO_PUBLIC_RC_APPLE_SANDBOX_KEY;
+  if (!__DEV__ || Platform.OS !== "ios")
+    throw new Error("Sandbox billing requires an iOS development build.");
+  const key = testKey || appleKey;
+  if ((testKey && appleKey) || !key?.startsWith(testKey ? "test_" : "appl_"))
     throw new Error(
-      "A development build and RevenueCat Test Store key are required.",
+      "Configure one public RevenueCat key for the Test Store or Apple sandbox.",
     );
   if (await Purchases.isConfigured()) {
     if ((await Purchases.getAppUserID()) !== account)
       await Purchases.logIn(account);
   } else Purchases.configure({ apiKey: key, appUserID: account });
+}
+async function storePackage(account: string) {
+  await configureSandbox(account);
   const options = await Purchases.getOfferings();
   const pack = options.current?.availablePackages.find(
     (p) => p.product.identifier === "fluentera_monthly",
@@ -111,7 +118,7 @@ export function Privacy({
   }
   async function restore() {
     if (ent?.mode === "sandbox") {
-      await storePackage(ent.account_id);
+      await configureSandbox(ent.account_id);
       await Purchases.restorePurchases();
     }
     set(await api<Entitlement>("/entitlements"));
@@ -131,7 +138,9 @@ export function Privacy({
         <Card>
           <Body>
             {ent.tier === "subscriber" ? "FluentEra Plus" : "Free preview"} ·{" "}
-            {ent.mode === "fixture" ? "local billing simulation" : "Test Store"}
+            {ent.mode === "fixture"
+              ? "local billing simulation"
+              : "sandbox store"}
           </Body>
           <Body>
             {ent.daily_allowance} practice responses per UTC day, up to{" "}
@@ -168,6 +177,11 @@ export function Privacy({
             </>
           ) : (
             <>
+              <Body>
+                Monthly sandbox subscription. Manage renewal and cancellation in
+                your test store account. Access follows the verified store
+                event.
+              </Body>
               <Button
                 label="Load test store offer"
                 onPress={() =>
@@ -183,7 +197,10 @@ export function Privacy({
                   onPress={() =>
                     run(async () => {
                       await Purchases.purchasePackage(pack);
-                      await restore();
+                      set(await api<Entitlement>("/entitlements"));
+                      notify(
+                        "Test purchase completed. Server verification may take a moment.",
+                      );
                     })
                   }
                 />

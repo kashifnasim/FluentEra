@@ -106,3 +106,7 @@ Additional acceptance work preserves the original practice prompt and bank versi
 Today reserves three minutes for a due review inside the selected session length. The same prompt remains attached to that local day's plan after completion. Skipping speaking leaves the task available to resume and creates no attempt or proficiency evidence. Existing plans and fresh migrations are supported.
 
 - `composer test` passed 18 tests and 415 assertions, including persisted review allocation, idempotent microphone skip and rejection of an ineligible skip. `vendor/bin/pint --test` passed with a fresh cache. Mobile lint, typecheck and all six component tests passed.
+
+At 8e5e9f0 the isolated validation checkout applied both subsequent PostgreSQL migrations, passed all three HTTP journey groups, restored and decrypted the synthetic profile, and passed fresh Pint, 18 tests / 415 assertions and Composer audit. [GitHub fixture verification](https://github.com/kashifnasim/FluentEra/actions/runs/46194072784)
+
+Sandbox restore now configures the learner's SDK identity independently of the current offering. Both the RevenueCat Test Store and development-signed Apple sandbox paths passed mocked native SDK restore tests. `npm run lint && npm run typecheck && npm test` passed with eight mobile tests. External purchase and webhook verification still require the account and device prerequisites in RELEASE.md.
