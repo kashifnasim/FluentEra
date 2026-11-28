@@ -14,6 +14,7 @@ jobs:
         with:
           php-version: '8.4'
           extensions: pdo_sqlite, mbstring
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
       - run: composer install --no-interaction
       - run: vendor/bin/pint --test
       - run: composer test

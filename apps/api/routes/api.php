@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Account;
 use App\Http\Controllers\Assessments;
+use App\Http\Controllers\Attempts;
+use App\Http\Controllers\Recordings;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => ['service' => 'FluentEra', 'provider' => config('learning.provider')]);
@@ -21,4 +23,18 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->controller(Assessments::c
     Route::get('assessments/{id}', 'show')->whereUuid('id');
     Route::post('assessments/{id}/attempts', 'attempt')->whereUuid('id');
     Route::post('assessments/{id}/finish', 'finish')->whereUuid('id');
+});
+
+Route::middleware(['auth:sanctum', 'throttle:60,1'])->controller(Recordings::class)->group(function () {
+    Route::post('recordings', 'intent');
+    Route::post('recordings/{id}/audio', 'upload')->middleware('signed:relative')->name('upload')->whereUuid('id');
+    Route::get('recordings/{id}/link', 'link')->whereUuid('id');
+    Route::delete('recordings/{id}', 'delete')->whereUuid('id');
+});
+Route::get('playback/{id}', [Recordings::class, 'playback'])->middleware(['signed:relative', 'throttle:60,1'])->name('playback')->whereUuid('id');
+
+Route::middleware(['auth:sanctum', 'throttle:100,1'])->controller(Attempts::class)->group(function () {
+    Route::post('attempts', 'store');
+    Route::get('attempts/{id}', 'show')->whereUuid('id');
+    Route::post('attempts/{id}/recover', 'recover')->whereUuid('id');
 });

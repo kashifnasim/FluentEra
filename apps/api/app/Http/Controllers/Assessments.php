@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Learning\Bank;
 use App\Learning\Diagnostic;
+use App\Learning\FixtureCoach;
 use App\Models\AssessmentRun;
+use App\Models\Recording;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,7 +53,7 @@ final class Assessments
 
     public function attempt(Request $r, string $id)
     {
-        $v = $r->validate(['skill' => 'required|in:speaking,writing,listening,reading', 'item' => 'required|string|max:120', 'answer' => 'nullable|string|max:3000', 'skip' => 'sometimes|boolean']);
+        $v = $r->validate(['skill' => 'required|in:speaking,writing,listening,reading', 'item' => 'required|string|max:120', 'answer' => 'nullable|string|max:3000', 'skip' => 'sometimes|boolean', 'recording_id' => 'nullable|uuid']);
 
         return DB::transaction(function () use ($r, $id, $v) {
             $run = $this->owned($r, $id)->lockForUpdate()->firstOrFail();
@@ -68,9 +70,11 @@ final class Assessments
                 abort_unless($r->user()->settings()['ai'], 403, 'Enable response processing or skip this task.');
             }
             if (! $skipped && $skill === 'speaking') {
-                abort(422, 'An independently recorded response is required.');
+                abort_unless(isset($v['recording_id']) && $r->user()->settings()['microphone'], 422, 'Record a response or skip.');
+                $recording = Recording::available($r->user()->id, $v['recording_id']);
+                $text = FixtureCoach::transcript($recording->fingerprint) ?? '';
             }
-            abort_if(! $skipped && $text === '', 422, 'Enter a response or skip.');
+            abort_if(! $skipped && $skill !== 'speaking' && $text === '', 422, 'Enter a response or skip.');
             $met = $skipped ? null : Bank::evaluate($item, $text);
             $observation = match ($met) {
                 true => isset($item['options']) ? 'Selected the source-supported answer.' : 'Matched the task-specific synthetic reference response.',false => 'The source does not support the selected answer.',null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'

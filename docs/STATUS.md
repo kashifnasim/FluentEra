@@ -33,3 +33,13 @@ Each skill has its own versioned adaptive sequence starting at B1. An independen
 - `vendor/bin/pint && composer test` passed (5 tests, 229 assertions), including every pool/skill/level, valid keys, audio assets, resume, duplicate submissions and ownership.
 - `npm run lint && npm run typecheck` passed.
 - Speaking capture and audio-backed evidence are the next M3 dependency. Content and CEFR calibration require qualified external review. The held-out pool supports one fresh reassessment per account.
+
+## November 28, 2026 · M3
+
+Expo records and replays AAC, supports permission denial and retry, and uploads to an authenticated expiring intent. The server probes the actual container/codec/duration, caps file size and verifies ownership. Finalization and upload share one transaction. Capped encrypted PostgreSQL storage replaces an object-store dependency for this fixture MVP. Playback links expire. Speaking diagnostics accept actual recording IDs; only known synthetic audio can supply fixture transcript evidence.
+
+The durable worker receives an attempt ID only. Speaking practice supports optional learner-entered transcript, grounded corrections, optional phrasing, retry and transfer. Unknown audio remains untranscribed. Failure recovery is bounded. Database queue insertion shares the write transaction. Device microphone/replay and native permission handling await iOS hardware.
+
+- `vendor/bin/pint && composer test` passed (7 tests, 253 assertions). A real synthetic AAC file traversed upload, ffprobe validation, signed playback, coaching, replay, retry, transfer and deletion.
+- `npm run lint && npm run typecheck` passed. This is source verification, not an iOS device run.
+- Next action: extend practice to original writing, reading and listening tasks and source-grounded explanations.

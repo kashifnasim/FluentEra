@@ -1,0 +1,72 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Jobs\CoachAttempt;
+use App\Learning\Practice;
+use App\Models\Attempt;
+use App\Models\Recording;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final class Attempts
+{
+    public static function view(Attempt $a): array
+    {
+        return $a->only(['id', 'task', 'skill', 'phase', 'parent_id', 'state', 'recording_id', 'response', 'feedback', 'created_at']);
+    }
+
+    public function store(Request $r)
+    {
+        $v = $r->validate(['request_id' => 'required|uuid', 'task' => 'required|string|max:128', 'recording_id' => 'nullable|uuid', 'answer' => 'nullable|string|max:3000', 'phase' => 'required|in:initial,retry,transfer', 'parent_id' => 'nullable|uuid']);
+
+        return DB::transaction(function () use ($r, $v) {
+            $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            $previous = Attempt::where('user_id', $user->id)->where('request_id', $v['request_id'])->first();
+            if ($previous) {
+                return self::view($previous);
+            }
+            $item = Practice::item($v['task'], $v['phase']);
+            $skill = $item['skill'];
+            $parent = null;
+            abort_unless($user->settings()['adult'], 403);
+            if (in_array($skill, ['writing', 'speaking'], true)) {
+                abort_unless($user->settings()['ai'], 403, 'Enable response processing in learning preferences.');
+            }
+            if ($v['phase'] !== 'initial') {
+                $parent = Attempt::where('user_id', $user->id)->where('task', $v['task'])->where('state', 'completed')->findOrFail($v['parent_id'] ?? '');
+                abort_unless($parent->phase === 'initial', 422, 'Choose the original sample.');
+            }
+            if ($skill === 'speaking') {
+                abort_unless($user->settings()['microphone'] && isset($v['recording_id']), 422, 'Record your response first.');
+                Recording::available($user->id, $v['recording_id']);
+            } else {
+                abort_if(empty(trim($v['answer'] ?? '')), 422, 'Enter a response.');
+            }
+            $a = Attempt::create(['user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
+            CoachAttempt::dispatch($a->id);
+
+            return self::view($a->refresh());
+        });
+    }
+
+    public function show(Request $r, string $id)
+    {
+        return self::view(Attempt::where('user_id', $r->user()->id)->findOrFail($id));
+    }
+
+    public function recover(Request $r, string $id)
+    {
+        return DB::transaction(function () use ($r, $id) {
+            $a = Attempt::where('user_id', $r->user()->id)->lockForUpdate()->findOrFail($id);
+            if ($a->state === 'failed') {
+                abort_if($a->runs >= 3, 429, 'Recovery limit reached. Start a fresh task.');
+                $a->update(['state' => 'queued', 'runs' => $a->runs + 1]);
+                CoachAttempt::dispatch($id);
+            }
+
+            return self::view($a->refresh());
+        });
+    }
+}
