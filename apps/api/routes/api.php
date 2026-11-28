@@ -4,6 +4,7 @@ use App\Http\Controllers\Account;
 use App\Http\Controllers\Assessments;
 use App\Http\Controllers\Attempts;
 use App\Http\Controllers\Recordings;
+use App\Learning\Practice;
 use Illuminate\Support\Facades\Route;
 
 Route::get('health', fn () => ['service' => 'FluentEra', 'provider' => config('learning.provider')]);
@@ -38,3 +39,5 @@ Route::middleware(['auth:sanctum', 'throttle:100,1'])->controller(Attempts::clas
     Route::get('attempts/{id}', 'show')->whereUuid('id');
     Route::post('attempts/{id}/recover', 'recover')->whereUuid('id');
 });
+
+Route::get('practice/{task}', fn (string $task) => Practice::present($task))->middleware(['auth:sanctum', 'throttle:100,1']);

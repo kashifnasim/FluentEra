@@ -1,56 +1,362 @@
 {
   "diagnostic": {
     "reading": [
-      ["Meet Ana at the red door at noon.", "Where will Ana meet you?", "At the red door", "At the bus stop", "In the garden"],
-      ["The repair desk opens at ten. Before then, leave your form in the blue box.", "What can you do before ten?", "Put a form in the box", "Collect a repaired item", "Speak to the repair team"],
-      ["Our book swap moved indoors because of rain. Bring a bag; boxes are only for the display.", "Why should visitors bring a bag?", "To carry the books they take", "To cover the outdoor display", "To donate a box"],
-      ["Although commuters welcomed the later bus, the operator will keep it only if weekday use offsets the extra driver hours.", "What will determine whether the route continues?", "Whether demand justifies staffing it", "Whether commuters prefer early buses", "Whether the trial attracts weekend tourists"],
-      ["The committee welcomed the garden in principle. Its refusal to release funds before a maintenance agreement, however, leaves the opening date largely aspirational.", "What does the writer imply about the opening date?", "It depends on a commitment that is still missing", "It has been formally cancelled", "It reflects a disagreement about planting"],
-      ["The director called the archive remarkably complete, a compliment whose force diminishes once one asks who had permission to leave a record in the first place.", "Which assumption does the writer challenge?", "That surviving records represent everyone equally", "That the director deliberately destroyed records", "That completeness can be measured by record age"]
+      [
+        "Meet Ana at the red door at noon.",
+        "Where will Ana meet you?",
+        "At the red door",
+        "At the bus stop",
+        "In the garden"
+      ],
+      [
+        "The repair desk opens at ten. Before then, leave your form in the blue box.",
+        "What can you do before ten?",
+        "Put a form in the box",
+        "Collect a repaired item",
+        "Speak to the repair team"
+      ],
+      [
+        "Our book swap moved indoors because of rain. Bring a bag; boxes are only for the display.",
+        "Why should visitors bring a bag?",
+        "To carry the books they take",
+        "To cover the outdoor display",
+        "To donate a box"
+      ],
+      [
+        "Although commuters welcomed the later bus, the operator will keep it only if weekday use offsets the extra driver hours.",
+        "What will determine whether the route continues?",
+        "Whether demand justifies staffing it",
+        "Whether commuters prefer early buses",
+        "Whether the trial attracts weekend tourists"
+      ],
+      [
+        "The committee welcomed the garden in principle. Its refusal to release funds before a maintenance agreement, however, leaves the opening date largely aspirational.",
+        "What does the writer imply about the opening date?",
+        "It depends on a commitment that is still missing",
+        "It has been formally cancelled",
+        "It reflects a disagreement about planting"
+      ],
+      [
+        "The director called the archive remarkably complete, a compliment whose force diminishes once one asks who had permission to leave a record in the first place.",
+        "Which assumption does the writer challenge?",
+        "That surviving records represent everyone equally",
+        "That the director deliberately destroyed records",
+        "That completeness can be measured by record age"
+      ]
     ],
     "listening": [
-      ["Hello, I am at the station. Please bring my coat.", "What does the speaker need?", "A coat", "A ticket", "A key"],
-      ["The soup is ready now, but the bread needs another ten minutes. You can start without me.", "What is still cooking?", "The bread", "The soup", "The rice"],
-      ["I booked the small room for our rehearsal. If more people join, tell me before lunch so I can change it.", "When should the organiser hear about extra people?", "Before lunch", "After rehearsal", "When the room closes"],
-      ["I liked the first proposal better, until I noticed it assumes someone will staff the desk all weekend. We have nobody free on Sundays.", "What changed the speaker's view?", "A staffing assumption", "The price of furniture", "A change in opening hours"],
-      ["Calling the pilot popular seems fair, provided we remember that only volunteers were interviewed. I would hesitate to speak for the whole district.", "What qualification is the speaker making?", "The group interviewed may be unrepresentative", "The volunteers rejected the pilot", "The district has already voted"],
-      ["Of course the figures agree; both forecasts borrowed last year's assumptions. Their agreement is a family resemblance, hardly a second opinion.", "What does the metaphor suggest?", "The apparent corroboration lacks independence", "Both forecasts used different populations", "The speaker prefers older figures"]
+      [
+        "Hello, I am at the station. Please bring my coat.",
+        "What does the speaker need?",
+        "A coat",
+        "A ticket",
+        "A key"
+      ],
+      [
+        "The soup is ready now, but the bread needs another ten minutes. You can start without me.",
+        "What is still cooking?",
+        "The bread",
+        "The soup",
+        "The rice"
+      ],
+      [
+        "I booked the small room for our rehearsal. If more people join, tell me before lunch so I can change it.",
+        "When should the organiser hear about extra people?",
+        "Before lunch",
+        "After rehearsal",
+        "When the room closes"
+      ],
+      [
+        "I liked the first proposal better, until I noticed it assumes someone will staff the desk all weekend. We have nobody free on Sundays.",
+        "What changed the speaker's view?",
+        "A staffing assumption",
+        "The price of furniture",
+        "A change in opening hours"
+      ],
+      [
+        "Calling the pilot popular seems fair, provided we remember that only volunteers were interviewed. I would hesitate to speak for the whole district.",
+        "What qualification is the speaker making?",
+        "The group interviewed may be unrepresentative",
+        "The volunteers rejected the pilot",
+        "The district has already voted"
+      ],
+      [
+        "Of course the figures agree; both forecasts borrowed last year's assumptions. Their agreement is a family resemblance, hardly a second opinion.",
+        "What does the metaphor suggest?",
+        "The apparent corroboration lacks independence",
+        "Both forecasts used different populations",
+        "The speaker prefers older figures"
+      ]
     ]
   },
   "followup": {
     "reading": [
-      ["Your map is on the kitchen table. Take it today.", "Where is the map?", "On the table", "By the window", "In the car"],
-      ["The pool closes on Tuesday for cleaning. Your Tuesday ticket is valid on Thursday.", "When can you use the ticket instead?", "Thursday", "Monday", "Tuesday morning"],
-      ["The studio lends brushes, but paint runs out quickly. Buy your colours before the first class.", "What should a new student bring?", "Paint", "Brushes", "A chair"],
-      ["Tickets are cheaper online, unless the booking charge exceeds the discount. Groups pay that charge just once.", "Why might a group save more?", "The fee is shared across tickets", "All group tickets are free", "Groups avoid online booking"],
-      ["The grant promises independence yet renews funding quarterly. Managers may quietly favour projects that show immediate results.", "What pressure does the writer identify?", "Short funding cycles can influence priorities", "Managers must work without funds", "The grant forbids early results"],
-      ["The memoir calls the border invisible. For those whose papers were never questioned, invisibility may describe a privilege more accurately than a place.", "How does the writer reinterpret the image?", "As a consequence of whose experience is described", "As evidence that the border was unmapped", "As praise for accurate geography"]
+      [
+        "Your map is on the kitchen table. Take it today.",
+        "Where is the map?",
+        "On the table",
+        "By the window",
+        "In the car"
+      ],
+      [
+        "The pool closes on Tuesday for cleaning. Your Tuesday ticket is valid on Thursday.",
+        "When can you use the ticket instead?",
+        "Thursday",
+        "Monday",
+        "Tuesday morning"
+      ],
+      [
+        "The studio lends brushes, but paint runs out quickly. Buy your colours before the first class.",
+        "What should a new student bring?",
+        "Paint",
+        "Brushes",
+        "A chair"
+      ],
+      [
+        "Tickets are cheaper online, unless the booking charge exceeds the discount. Groups pay that charge just once.",
+        "Why might a group save more?",
+        "The fee is shared across tickets",
+        "All group tickets are free",
+        "Groups avoid online booking"
+      ],
+      [
+        "The grant promises independence yet renews funding quarterly. Managers may quietly favour projects that show immediate results.",
+        "What pressure does the writer identify?",
+        "Short funding cycles can influence priorities",
+        "Managers must work without funds",
+        "The grant forbids early results"
+      ],
+      [
+        "The memoir calls the border invisible. For those whose papers were never questioned, invisibility may describe a privilege more accurately than a place.",
+        "How does the writer reinterpret the image?",
+        "As a consequence of whose experience is described",
+        "As evidence that the border was unmapped",
+        "As praise for accurate geography"
+      ]
     ],
     "listening": [
-      ["Please bring a cup. I have tea.", "What should you bring?", "A cup", "A bag", "A spoon"],
-      ["Meet me outside the cinema, not inside. I have both tickets.", "Where should you wait?", "Outside the cinema", "At the ticket desk", "Beside the screen"],
-      ["We can send the parcel today if you sign before four. Otherwise it goes on tomorrow's van.", "What would delay the parcel?", "Signing after four", "Choosing the morning van", "Using a small box"],
-      ["The short path looks easier, but after rain it floods. I would take the ridge even though it adds a mile.", "Why does the speaker favour the ridge?", "It avoids the flooded path", "It is the shortest route", "It ends closer to home"],
-      ["I am pleased they have invited us to comment. Still, the invitation arrived after the venue had signed the contract.", "What doubt is implied?", "Whether comments can affect the decision", "Whether anyone signed a contract", "Whether the venue is large enough"],
-      ["People praise the trial for finding no complaints. When the complaints desk opens only during the trial sessions, silence is a curious measure of satisfaction.", "What is the speaker questioning?", "Whether people had a meaningful chance to object", "Whether the sessions ran on time", "Whether the desk measured attendance"]
+      [
+        "Please bring a cup. I have tea.",
+        "What should you bring?",
+        "A cup",
+        "A bag",
+        "A spoon"
+      ],
+      [
+        "Meet me outside the cinema, not inside. I have both tickets.",
+        "Where should you wait?",
+        "Outside the cinema",
+        "At the ticket desk",
+        "Beside the screen"
+      ],
+      [
+        "We can send the parcel today if you sign before four. Otherwise it goes on tomorrow's van.",
+        "What would delay the parcel?",
+        "Signing after four",
+        "Choosing the morning van",
+        "Using a small box"
+      ],
+      [
+        "The short path looks easier, but after rain it floods. I would take the ridge even though it adds a mile.",
+        "Why does the speaker favour the ridge?",
+        "It avoids the flooded path",
+        "It is the shortest route",
+        "It ends closer to home"
+      ],
+      [
+        "I am pleased they have invited us to comment. Still, the invitation arrived after the venue had signed the contract.",
+        "What doubt is implied?",
+        "Whether comments can affect the decision",
+        "Whether anyone signed a contract",
+        "Whether the venue is large enough"
+      ],
+      [
+        "People praise the trial for finding no complaints. When the complaints desk opens only during the trial sessions, silence is a curious measure of satisfaction.",
+        "What is the speaker questioning?",
+        "Whether people had a meaningful chance to object",
+        "Whether the sessions ran on time",
+        "Whether the desk measured attendance"
+      ]
     ]
   },
   "practice": {
     "reading": [
-      ["The front desk has your blue bag.", "Where is the bag?", "At the front desk", "By the lift", "In the car"],
-      ["Return the key by Friday. If the office is closed, use the letter box.", "What can you do after closing?", "Put the key in the letter box", "Keep the key for a week", "Call the bus driver"],
-      ["Our club meets online this week while the hall is painted. The usual time still applies.", "What has changed?", "The meeting place", "The meeting time", "The membership fee"],
-      ["Renting the hall costs less upfront. Buying equipment becomes cheaper only after several seasons of regular use.", "When is buying attractive?", "When the group expects sustained use", "Whenever rent is due", "Only for the first meeting"],
-      ["Attendance rose after free entry began, but a simultaneous bus extension makes a single explanation difficult.", "What complicates the claim about entry fees?", "Transport also changed", "The venue lost visitors", "The bus stopped running"],
-      ["The report celebrates a faster queue. Its clock begins at the counter, neatly excluding the line that now forms outside.", "What does the writer challenge?", "The definition used to measure waiting", "The accuracy of the clock", "The number of counters"]
+      [
+        "The front desk has your blue bag.",
+        "Where is the bag?",
+        "At the front desk",
+        "By the lift",
+        "In the car"
+      ],
+      [
+        "Return the key by Friday. If the office is closed, use the letter box.",
+        "What can you do after closing?",
+        "Put the key in the letter box",
+        "Keep the key for a week",
+        "Call the bus driver"
+      ],
+      [
+        "Our club meets online this week while the hall is painted. The usual time still applies.",
+        "What has changed?",
+        "The meeting place",
+        "The meeting time",
+        "The membership fee"
+      ],
+      [
+        "Renting the hall costs less upfront. Buying equipment becomes cheaper only after several seasons of regular use.",
+        "When is buying attractive?",
+        "When the group expects sustained use",
+        "Whenever rent is due",
+        "Only for the first meeting"
+      ],
+      [
+        "Attendance rose after free entry began, but a simultaneous bus extension makes a single explanation difficult.",
+        "What complicates the claim about entry fees?",
+        "Transport also changed",
+        "The venue lost visitors",
+        "The bus stopped running"
+      ],
+      [
+        "The report celebrates a faster queue. Its clock begins at the counter, neatly excluding the line that now forms outside.",
+        "What does the writer challenge?",
+        "The definition used to measure waiting",
+        "The accuracy of the clock",
+        "The number of counters"
+      ]
     ],
     "listening": [
-      ["The meeting is in room five. Come in.", "Which room do you need?", "Room five", "Room two", "Room nine"],
-      ["I usually cycle, but my tyre is flat. Today I will walk to work.", "How will the speaker travel today?", "On foot", "By bike", "By train"],
-      ["Please save the receipt until the lamp arrives. It has the number you need if there is a problem.", "Why keep the receipt?", "To find a reference number", "To change the bulb", "To pay the driver"],
-      ["Both rooms fit the team. I would choose the smaller one because people at the back of the large room struggle to hear.", "What matters to the speaker?", "Being able to hear one another", "Having room for more chairs", "Changing the team size"],
-      ["The library survey sounds encouraging, though it reached people already borrowing books. I would ask those who stopped visiting too.", "Whose perspective is missing?", "Former visitors", "Current borrowers", "Library staff only"],
-      ["We call the new timetable flexible. It certainly bends, although so far it is the passengers doing all the bending.", "What criticism is conveyed?", "The burden of adapting falls on passengers", "The timetable has too many departures", "The passengers requested the changes"]
+      [
+        "The meeting is in room five. Come in.",
+        "Which room do you need?",
+        "Room five",
+        "Room two",
+        "Room nine"
+      ],
+      [
+        "I usually cycle, but my tyre is flat. Today I will walk to work.",
+        "How will the speaker travel today?",
+        "On foot",
+        "By bike",
+        "By train"
+      ],
+      [
+        "Please save the receipt until the lamp arrives. It has the number you need if there is a problem.",
+        "Why keep the receipt?",
+        "To find a reference number",
+        "To change the bulb",
+        "To pay the driver"
+      ],
+      [
+        "Both rooms fit the team. I would choose the smaller one because people at the back of the large room struggle to hear.",
+        "What matters to the speaker?",
+        "Being able to hear one another",
+        "Having room for more chairs",
+        "Changing the team size"
+      ],
+      [
+        "The library survey sounds encouraging, though it reached people already borrowing books. I would ask those who stopped visiting too.",
+        "Whose perspective is missing?",
+        "Former visitors",
+        "Current borrowers",
+        "Library staff only"
+      ],
+      [
+        "We call the new timetable flexible. It certainly bends, although so far it is the passengers doing all the bending.",
+        "What criticism is conveyed?",
+        "The burden of adapting falls on passengers",
+        "The timetable has too many departures",
+        "The passengers requested the changes"
+      ]
+    ]
+  },
+  "transfer": {
+    "reading": [
+      [
+        "The parcel is beside the green gate.",
+        "Where is the parcel?",
+        "Beside the green gate",
+        "In the kitchen",
+        "Under the chair"
+      ],
+      [
+        "Your appointment is at two. Come ten minutes early to fill in a form.",
+        "Why arrive early?",
+        "To complete a form",
+        "To change the time",
+        "To open the door"
+      ],
+      [
+        "The chef can change the menu before Wednesday. Tell her early if someone has an allergy.",
+        "What information does the chef need early?",
+        "Any food allergies",
+        "The table numbers",
+        "The price of the meal"
+      ],
+      [
+        "The shared printer is slower but cheaper per page. For a long handout without an urgent deadline, the office recommends it.",
+        "Why choose the shared printer?",
+        "The saving matters more than speed here",
+        "It finishes first",
+        "It uses larger pages"
+      ],
+      [
+        "The trial reports less waste by weight. Replacing heavy glass with thin plastic may explain the fall even if just as many packages were discarded.",
+        "What limitation does the writer identify?",
+        "Weight conceals changes in material",
+        "Nobody counted glass containers",
+        "The trial prohibited plastic"
+      ],
+      [
+        "The new guide calls the square untouched. Each spring its gardeners carefully recreate the wilderness visitors expect to find.",
+        "What tension underlies the description?",
+        "A supposedly natural appearance requires deliberate work",
+        "Visitors want a formal garden",
+        "The gardeners oppose all maintenance"
+      ]
+    ],
+    "listening": [
+      [
+        "My umbrella is at home. Please bring it.",
+        "What should you bring?",
+        "An umbrella",
+        "A coat",
+        "A newspaper"
+      ],
+      [
+        "I put the spare chairs upstairs. We need two more before the guests come.",
+        "Where can you find spare chairs?",
+        "Upstairs",
+        "Outside",
+        "At the station"
+      ],
+      [
+        "We can move the interview to Monday if the room stays quiet. If the builders return, we will call you instead.",
+        "What could lead to a phone interview?",
+        "Noise from the builders",
+        "The interviewer travelling",
+        "The room being too small"
+      ],
+      [
+        "The ticket with fewer stops costs more, yet both trains arrive together. I would save the money unless you need extra space.",
+        "What is the main reason for the cheaper choice?",
+        "It reaches the destination at the same time",
+        "It has wider seats",
+        "It travels a shorter route"
+      ],
+      [
+        "The speaker calls the park accessible because entry is free. That overlooks the cost of reaching it from the outer estates.",
+        "What cost qualifies the claim?",
+        "Transport to the park",
+        "Rent inside the park",
+        "A membership fee"
+      ],
+      [
+        "Apparently the plan was unanimous. The minutes record every voice in favour and no invitation to those likely to disagree.",
+        "What does the speaker imply about agreement?",
+        "Participation may have shaped the appearance of consensus",
+        "The minutes were lost",
+        "Everyone declined to vote"
+      ]
     ]
   }
 }

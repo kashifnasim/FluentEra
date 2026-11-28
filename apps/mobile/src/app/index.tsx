@@ -3,7 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import {api,sessionKey,type Profile} from "../lib/api";
 import {SignIn,Preferences} from "../features/Account";
 import {Page,Body,Button,useAction} from "../components/UI";
-import {Diagnostic,type Run} from "../features/Diagnostic";
+import {Diagnostic,skills,type Run} from "../features/Diagnostic";
 import {Session,type Task} from "../features/Practice";
 export default function Home(){
   const [task,setTask]=useState<Task|null>(null);
@@ -22,5 +22,5 @@ export default function Home(){
   if(editing||!p.consent_version)return <Preferences initial={p} onSave={v=>{setProfile(v);setEditing(false)}}/>;
   if(task)return <Session task={task} back={()=>setTask(null)}/>;
   if(diagnostic)return <Diagnostic initial={diagnostic} back={()=>setDiagnostic(null)}/>;
-  return <Page title="Today"><Button label="Speaking practice" onPress={()=>setTask({id:"duration-speaking",skill:"speaking",level:null,descriptor:"Explain a duration",prompt:"Tell a neighbour how long you have lived somewhere.",transfer:"Tell a new colleague how long you have studied a subject."})}/><Button label="Open skill diagnostic" onPress={()=>run(async()=>setDiagnostic(await api<Run>("/assessments","POST")))}/><Body>{p.goal}</Body><Body>{p.minutes} minutes · Target {p.target}</Body><Button secondary label="Learning preferences" onPress={()=>setEditing(true)}/>{status}<Button secondary label="Sign out" onPress={()=>run(async()=>{await api("/logout","POST");await SecureStore.deleteItemAsync(sessionKey);setProfile(null)})}/></Page>
+  return <Page title="Today">{skills.map(s=><Button key={s} label={s+" practice"} onPress={()=>run(async()=>setTask(await api<Task>("/practice/practice."+s+".B1")))}/>)}<Button label="Open skill diagnostic" onPress={()=>run(async()=>setDiagnostic(await api<Run>("/assessments","POST")))}/><Body>{p.goal}</Body><Body>{p.minutes} minutes · Target {p.target}</Body><Button secondary label="Learning preferences" onPress={()=>setEditing(true)}/>{status}<Button secondary label="Sign out" onPress={()=>run(async()=>{await api("/logout","POST");await SecureStore.deleteItemAsync(sessionKey);setProfile(null)})}/></Page>
 }

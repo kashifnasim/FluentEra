@@ -9,6 +9,42 @@ final class Practice
         if ($task === 'duration-speaking') {
             return ['id' => $task, 'skill' => 'speaking', 'level' => null, 'descriptor' => 'Explain a duration', 'prompt' => $phase === 'transfer' ? 'Tell a new colleague how long you have studied a subject.' : 'Tell a neighbour how long you have lived somewhere.', 'transfer' => 'Tell a new colleague how long you have studied a subject.'];
         }
-        abort(422, 'Unknown practice task.');
+        abort_unless(preg_match('/^practice\.(speaking|writing|listening|reading)\.(A1|A2|B1|B2|C1|C2)$/D', $task, $m), 422, 'Unknown practice task.');
+        $index = array_search($m[2], Bank::LEVELS, true);
+        $transfer = Bank::item('transfer', $m[1], $index);
+        $item = $phase === 'transfer' ? $transfer : Bank::item('practice', $m[1], $index);
+
+        return array_merge($item, ['id' => $task, 'transfer' => $transfer['prompt']]);
+    }
+
+    public static function present(string $task): array
+    {
+        $item = self::item($task);
+        $view = Bank::present($item);
+        // Static listening assets retain the bank ID. Task IDs are separate from asset IDs.
+        if ($item['skill'] === 'listening') {
+            $view['audio'] = '/stimuli/'.Bank::VERSION.'.'.$task.'.mp3';
+        }
+        $view['transfer'] = $item['transfer'];
+        if (isset($item['options'])) {
+            $secondary = self::item($task, 'transfer');
+            $view['transfer_item'] = Bank::present($secondary);
+            if ($item['skill'] === 'listening') {
+                $view['caption'] = $item['stimulus'];
+                $view['transfer_item']['audio'] = '/stimuli/'.Bank::VERSION.'.'.str_replace('practice.', 'transfer.', $task).'.mp3';
+            }
+        }
+
+        return $view;
+    }
+
+    public static function comprehension(array $item, string $response): array
+    {
+        $met = Bank::evaluate($item, $response);
+
+        return ['provider' => 'keyed-1', 'rubric' => 'comprehension-1', 'strengths' => [$met ? 'Your choice matches the passage.' : 'Look again at the detail that distinguishes the options.'],
+            'issues' => [], 'corrected_text' => null, 'natural_text' => null, 'articulate_text' => null,
+            'explanation' => 'The supported answer is “'.$item['answer'].'”. The source says “'.$item['stimulus'].'”',
+            'retry_prompt' => 'Read or listen again, then choose the supported answer.', 'transfer_prompt' => $item['transfer'], 'evidence_limitations' => []];
     }
 }

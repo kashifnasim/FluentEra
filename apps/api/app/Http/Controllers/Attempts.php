@@ -44,6 +44,9 @@ final class Attempts
             } else {
                 abort_if(empty(trim($v['answer'] ?? '')), 422, 'Enter a response.');
             }
+            if (isset($item['options'])) {
+                abort_unless(in_array($v['answer'], $item['options'], true), 422, 'Choose a listed response.');
+            }
             $a = Attempt::create(['user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
             CoachAttempt::dispatch($a->id);
 

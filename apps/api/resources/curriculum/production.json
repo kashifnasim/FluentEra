@@ -1,15 +1,46 @@
 {
   "contexts": {
-    "diagnostic": {"speaking":"a neighbourhood lunch","writing":"a class visit"},
-    "followup": {"speaking":"a community walk","writing":"a library workshop"},
-    "practice": {"speaking":"a team meeting","writing":"a book swap"}
+    "diagnostic": {
+      "speaking": "a neighbourhood lunch",
+      "writing": "a class visit"
+    },
+    "followup": {
+      "speaking": "a community walk",
+      "writing": "a library workshop"
+    },
+    "practice": {
+      "speaking": "a team meeting",
+      "writing": "a book swap"
+    },
+    "transfer": {
+      "speaking": "a volunteer briefing",
+      "writing": "a skills exchange"
+    }
   },
   "tasks": [
-    ["Say when you can join %s.","I can come to %s on Friday."],
-    ["Arrange a time and place for %s.","Let's meet at the door at ten for %s."],
-    ["Suggest a change to %s and explain your reason.","I suggest moving %s to Friday because more people can come."],
-    ["Compare two possible arrangements for %s and recommend one.","For %s, the park offers more space, but the hall is easier to reach. I recommend the hall so everyone can attend."],
-    ["Respond diplomatically to a concern about access at %s. Acknowledge a trade-off.","Although the upper room would be quieter for %s, it would exclude anyone who needs step-free access. Could we reserve the ground floor instead?"],
-    ["Reframe a dispute about fairness at %s. Qualify what your proposal can achieve.","For %s, equal time on paper may still favour those who find it easiest to speak. Inviting written comments could broaden participation, provided silence is never treated as agreement."]
+    [
+      "Say when you can join %s.",
+      "I can come to %s on Friday."
+    ],
+    [
+      "Arrange a time and place for %s.",
+      "Let's meet at the door at ten for %s."
+    ],
+    [
+      "Suggest a change to %s and explain your reason.",
+      "I suggest moving %s to Friday because more people can come."
+    ],
+    [
+      "Compare two possible arrangements for %s and recommend one.",
+      "For %s, the park offers more space, but the hall is easier to reach. I recommend the hall so everyone can attend."
+    ],
+    [
+      "Respond diplomatically to a concern about access at %s. Acknowledge a trade-off.",
+      "Although the upper room would be quieter for %s, it would exclude anyone who needs step-free access. Could we reserve the ground floor instead?"
+    ],
+    [
+      "Reframe a dispute about fairness at %s. Qualify what your proposal can achieve.",
+      "For %s, equal time on paper may still favour those who find it easiest to speak. Inviting written comments could broaden participation, provided silence is never treated as agreement."
+    ]
   ]
 }

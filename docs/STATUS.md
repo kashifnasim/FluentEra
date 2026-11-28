@@ -43,3 +43,11 @@ The durable worker receives an attempt ID only. Speaking practice supports optio
 - `vendor/bin/pint && composer test` passed (7 tests, 253 assertions). A real synthetic AAC file traversed upload, ffprobe validation, signed playback, coaching, replay, retry, transfer and deletion.
 - `npm run lint && npm run typecheck` passed. This is source verification, not an iOS device run.
 - Next action: extend practice to original writing, reading and listening tasks and source-grounded explanations.
+
+## November 28, 2026 · M4
+
+Today now opens all four practice modes. Reading/listening offer keyed options and source-supported explanations after submission. Separate original transfer stimuli test a new context. Independent listening keeps captions hidden; practice can reveal them. Writing and speaking distinguish genuine corrections from optional rewrites. All flows use the same durable attempt lifecycle.
+
+- `scripts/render-stimuli` rendered 24 original listening assets. `vendor/bin/pint && composer test` passed (8 tests, 303 assertions), including wrong and supported options, writing corrections, retry/transfer and absence of a daily score.
+- `npm run lint && npm run typecheck` passed. Real device playback is pending.
+- Next action: personalize the Today plan and add recurring-pattern reviews and evidence history.

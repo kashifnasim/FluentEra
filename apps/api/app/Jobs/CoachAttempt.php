@@ -51,7 +51,7 @@ final class CoachAttempt implements ShouldQueue
                     $text = FixtureCoach::transcript($rec->fingerprint) ?? '';
                 }
             }
-            $feedback = FixtureCoach::coach($text, $item['transfer']);
+            $feedback = isset($item['options']) ? Practice::comprehension($item, $text) : FixtureCoach::coach($text, $item['transfer']);
             if ($a->skill === 'speaking') {
                 $feedback['transcript'] = $text ?: null;
                 $feedback['transcript_source'] = $provided ? 'learner-entered' : ($text ? 'synthetic audio fixture' : 'unavailable');
