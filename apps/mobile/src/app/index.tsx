@@ -6,7 +6,10 @@ import {Page,Body,Button,useAction} from "../components/UI";
 import {Diagnostic,type Run} from "../features/Diagnostic";
 import {Today} from "../features/Today";
 import {Session,type Task} from "../features/Practice";
+import {Privacy,cancelReminder} from "../features/Privacy";
 export default function Home(){
+  const [privacy,setPrivacy]=useState(false);
+  async function clearSession(){await SecureStore.deleteItemAsync(sessionKey);setPrivacy(false);setProfile(null);await cancelReminder()}
   const [plan,setPlan]=useState("");
   const [task,setTask]=useState<Task|null>(null);
   const [diagnostic,setDiagnostic]=useState<Run|null>(null);
@@ -22,7 +25,8 @@ export default function Home(){
   if(loading||loadError)return <Page title="Opening your workspace"><Body>{loadError||"Loading your preferences…"}</Body>{loadError&&<><Button label="Try again" onPress={()=>{setLoading(true);requestReload(reload+1)}}/><Button secondary label="Sign in again" onPress={()=>run(async()=>{await SecureStore.deleteItemAsync(sessionKey);setLoadError("");setProfile(null)})}/>{status}</>}</Page>;
   if(!p)return <SignIn onLogin={setProfile}/>;
   if(editing||!p.consent_version)return <Preferences initial={p} onSave={v=>{setProfile(v);setEditing(false)}}/>;
+  if(privacy)return <Privacy back={()=>setPrivacy(false)} deleted={clearSession}/>;
   if(task)return <Session task={task} plan={plan} back={()=>setTask(null)}/>;
   if(diagnostic)return <Diagnostic initial={diagnostic} back={()=>setDiagnostic(null)}/>;
-  return <Today profile={p} openTask={(t,id)=>{setTask(t);setPlan(id)}} assess={setDiagnostic} settings={()=>setEditing(true)} account={()=>setEditing(true)} logout={async()=>{await api("/logout","POST");await SecureStore.deleteItemAsync(sessionKey);setProfile(null)}}/>
+  return <Today profile={p} openTask={(t,id)=>{setTask(t);setPlan(id)}} assess={setDiagnostic} settings={()=>setEditing(true)} account={()=>setPrivacy(true)} logout={async()=>{await api("/logout","POST");await clearSession()}}/>
 }

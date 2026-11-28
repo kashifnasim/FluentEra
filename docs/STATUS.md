@@ -59,3 +59,13 @@ Today persists a plan per learner/local date, prioritizes missing or lower indep
 - `vendor/bin/pint && composer test` passed (10 tests, 338 assertions), including local midnight/DST, idempotent plan identity, daily time allocation, seven-day coverage, distinct versus repeated errors and exactly-once review advancement.
 - `npm run lint && npm run typecheck` passed.
 - Next action: implement verified fixture subscriptions, cost reservations, complete export/deletion and retention.
+
+## November 28, 2026 · M6
+
+The server grants fixture access locally and authenticates optional RevenueCat sandbox events by authorization header, app, store, product, entitlement and environment. Duplicate and stale events are harmless. Expo supports local simulation, restore and a development-only RevenueCat Test Store offering. The plan price in fixture mode is illustrative. No store credentials or transactions were used.
+
+The worker reserves per-user/global day and month budgets before dispatch, settles fixture actuals at zero and releases failed reservations. The API enforces tier quotas, a circuit breaker and bounded recovery. Export streams private JSON with original audio. Deletion requires the passphrase and removes owned content, tokens, entitlements and links. Retention cleanup runs hourly via the documented scheduler. Local reminders are opt-in.
+
+- `vendor/bin/pint && composer test` passed (12 tests, 367 assertions). A test caught shared rate-limit keys causing normal activity to block export. Independent limiter prefixes resolved it. Covered reservation rollback, failure recovery, export, deletion, replay and sandbox event ordering.
+- `npm run lint && npm run typecheck` passed. StoreKit, real RevenueCat delivery, hardware and backup expiry remain unverified.
+- Next action: run clean-clone migrations and HTTP journey with an actual database worker, exercise mobile components, audit dependencies and prepare the draft PR.

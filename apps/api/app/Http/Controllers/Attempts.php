@@ -8,6 +8,7 @@ use App\Models\Attempt;
 use App\Models\DailyPlan;
 use App\Models\Recording;
 use App\Models\User;
+use App\Operations\Budget;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -53,6 +54,7 @@ final class Attempts
                 abort_unless(in_array($v['task'], $plan->tasks, true), 422, 'Task is outside this plan.');
             }
             $a = Attempt::create(['plan_id' => $v['plan_id'] ?? null, 'user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'recording_id' => $skill === 'speaking' ? $v['recording_id'] : null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
+            Budget::reserve($a);
             CoachAttempt::dispatch($a->id);
 
             return self::view($a->refresh());
@@ -71,6 +73,7 @@ final class Attempts
             if ($a->state === 'failed') {
                 abort_if($a->runs >= 3, 429, 'Recovery limit reached. Start a fresh task.');
                 $a->update(['state' => 'queued', 'runs' => $a->runs + 1]);
+                Budget::reserve($a);
                 CoachAttempt::dispatch($id);
             }
 

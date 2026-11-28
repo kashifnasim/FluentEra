@@ -8,6 +8,7 @@ use App\Learning\Review;
 use App\Models\Attempt;
 use App\Models\Recording;
 use App\Models\User;
+use App\Operations\Budget;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,7 @@ final class CoachAttempt implements ShouldQueue
             $item = Practice::item($a->task, $a->phase);
             $text = $a->response ?? '';
             if (in_array($a->skill, ['speaking', 'writing'], true) && ! $user->settings()['ai']) {
+                Budget::end($a->id, false);
                 $a->update(['state' => 'failed']);
 
                 return;
@@ -43,6 +45,7 @@ final class CoachAttempt implements ShouldQueue
             if ($a->skill === 'speaking') {
                 $rec = $a->recording_id ? Recording::where('user_id', $a->user_id)->whereKey($a->recording_id)->first() : null;
                 if (! $rec || $rec->expires_at?->isPast() || ! $user->settings()['microphone']) {
+                    Budget::end($a->id, false);
                     $a->update(['state' => 'failed']);
 
                     return;
@@ -61,6 +64,7 @@ final class CoachAttempt implements ShouldQueue
                     $feedback['evidence_limitations'][] = 'This recording has no fixture transcript. Enter your own transcript on retry for language feedback.';
                 }
             }
+            Budget::end($a->id, true);
             Review::remember($user, $a, $feedback);
             $a->update(['feedback' => $feedback, 'state' => 'completed']);
         });
@@ -68,6 +72,10 @@ final class CoachAttempt implements ShouldQueue
 
     public function failed(?\Throwable $error): void
     {
-        Attempt::whereKey($this->attemptId)->where('state', 'queued')->update(['state' => 'failed']);
+        DB::transaction(function () {
+            if (Attempt::whereKey($this->attemptId)->where('state', 'queued')->update(['state' => 'failed'])) {
+                Budget::end($this->attemptId, false);
+            }
+        });
     }
 }

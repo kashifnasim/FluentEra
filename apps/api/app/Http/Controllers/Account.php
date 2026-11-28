@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Recording;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -63,7 +64,16 @@ final class Account
         $data = $r->validate(['goal' => 'required|string|max:160', 'interests' => 'nullable|string|max:160', 'timezone' => 'required|timezone:all', 'minutes' => ['required', 'integer', Rule::in([15, 20, 30])], 'target' => 'required|in:A1,A2,B1,B2,C1,C2', 'adult' => 'accepted', 'microphone' => 'required|boolean', 'ai' => 'required|boolean', 'save_audio' => 'required|boolean']);
         $data['consent_version'] = 'privacy-1';
         $data['consented_at'] = now()->toISOString();
-        $r->user()->forceFill(['profile' => $data])->save();
+        DB::transaction(function () use ($r, $data) {
+            $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            if ($user->settings()['save_audio'] && ! $data['save_audio']) {
+                foreach (Recording::where('user_id', $user->id)->whereNull('expires_at')->lazyById() as $rec) {
+                    $rec->update(['expires_at' => $rec->created_at->copy()->addDays(30)]);
+                }
+            }
+            $user->forceFill(['profile' => $data])->save();
+        });
+        $r->user()->refresh();
 
         return $r->user()->settings();
     }
