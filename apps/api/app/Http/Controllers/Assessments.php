@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Learning\Bank;
+use App\Learning\Diagnostic;
+use App\Models\AssessmentRun;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
+final class Assessments
+{
+    private function owned(Request $r, string $id)
+    {
+        return AssessmentRun::where('user_id', $r->user()->id)->whereKey($id);
+    }
+
+    private function view(AssessmentRun $run): array
+    {
+        $next = [];
+        foreach (Bank::SKILLS as $skill) {
+            $item = Diagnostic::next($run, $skill);
+            $next[$skill] = $item ? Bank::present($item) : null;
+        }
+
+        return ['id' => $run->id, 'pool' => $run->pool, 'finished_at' => $run->finished_at, 'next' => $next, 'results' => $run->results];
+    }
+
+    public function start(Request $r)
+    {
+        $r->validate(['followup' => 'sometimes|boolean']);
+        abort_unless($r->user()->settings()['adult'], 403, 'Complete your learning preferences.');
+
+        return DB::transaction(function () use ($r) {
+            User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            $pool = $r->boolean('followup') ? 'followup' : 'diagnostic';
+            if ($pool === 'followup') {
+                abort_unless(AssessmentRun::where('user_id', $r->user()->id)->where('pool', 'diagnostic')->whereNotNull('finished_at')->exists(), 409, 'Finish the initial diagnostic first.');
+            }
+            $run = AssessmentRun::firstOrCreate(['user_id' => $r->user()->id, 'pool' => $pool], ['evidence' => []]);
+
+            return $this->view($run);
+        });
+    }
+
+    public function show(Request $r, string $id)
+    {
+        return $this->view($this->owned($r, $id)->firstOrFail());
+    }
+
+    public function attempt(Request $r, string $id)
+    {
+        $v = $r->validate(['skill' => 'required|in:speaking,writing,listening,reading', 'item' => 'required|string|max:120', 'answer' => 'nullable|string|max:3000', 'skip' => 'sometimes|boolean']);
+
+        return DB::transaction(function () use ($r, $id, $v) {
+            $run = $this->owned($r, $id)->lockForUpdate()->firstOrFail();
+            $skill = $v['skill'];
+            $e = $run->evidence;
+            if (in_array($v['item'], array_column($e[$skill] ?? [], 'item'), true)) {
+                return $this->view($run);
+            }
+            $item = Diagnostic::next($run, $skill);
+            abort_unless($item && $item['id'] === $v['item'], 409, 'This task has changed. Resume the assessment.');
+            $skipped = $r->boolean('skip');
+            $text = $v['answer'] ?? '';
+            if (! $skipped && in_array($skill, ['writing', 'speaking'], true)) {
+                abort_unless($r->user()->settings()['ai'], 403, 'Enable response processing or skip this task.');
+            }
+            if (! $skipped && $skill === 'speaking') {
+                abort(422, 'An independently recorded response is required.');
+            }
+            abort_if(! $skipped && $text === '', 422, 'Enter a response or skip.');
+            $met = $skipped ? null : Bank::evaluate($item, $text);
+            $observation = match ($met) {
+                true => isset($item['options']) ? 'Selected the source-supported answer.' : 'Matched the task-specific synthetic reference response.',false => 'The source does not support the selected answer.',null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
+            };
+            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
+            $run->evidence = $e;
+            $run->save();
+
+            return $this->view($run);
+        });
+    }
+
+    public function finish(Request $r, string $id)
+    {
+        return DB::transaction(function () use ($r, $id) {
+            $run = $this->owned($r, $id)->lockForUpdate()->firstOrFail();
+            if (! $run->finished_at) {
+                $run->forceFill(['results' => Diagnostic::results($run->evidence), 'finished_at' => now()])->save();
+            }
+
+            return $this->view($run);
+        });
+    }
+}

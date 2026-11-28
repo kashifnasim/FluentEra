@@ -25,3 +25,11 @@ Email registration requires adult confirmation, an expiring hashed code and the 
 - `vendor/bin/pint && composer test` passed (3 tests, 16 assertions). Covers registration, denied access, verification, encrypted profile persistence and session revocation.
 - `npm run lint && npm run typecheck` passed after moving session restoration into an asynchronous effect with an unmount guard. Native UI awaits iOS verification.
 - Next action: add versioned four-skill assessment content, independent evidence and resume.
+
+## November 28, 2026 · M2
+
+Each skill has its own versioned adaptive sequence starting at B1. An independent response moves difficulty by one level; reversals, pool boundaries, skipped skills and a four-item cap stop sampling. A range requires evidence on two adjacent levels. Completion and unsupported productive responses yield no level. The fixture productive assessor recognizes only task-specific synthetic anchors. Mobile presents observations, limitations and a separate held-out follow-up. Original listening audio is generated offline by scripts/render-stimuli. Independent listening payloads omit transcripts and answer keys.
+
+- `vendor/bin/pint && composer test` passed (5 tests, 229 assertions), including every pool/skill/level, valid keys, audio assets, resume, duplicate submissions and ownership.
+- `npm run lint && npm run typecheck` passed.
+- Speaking capture and audio-backed evidence are the next M3 dependency. Content and CEFR calibration require qualified external review. The held-out pool supports one fresh reassessment per account.
