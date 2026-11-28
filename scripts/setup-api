@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../apps/api"
+umask 077
+if [ ! -f .env ]; then
+    secret=$(openssl rand -hex 24)
+    sed "s/^DB_PASSWORD=$/DB_PASSWORD=$secret/" .env.example > .env
+fi
+mkdir -p storage/framework/cache/data storage/framework/views storage/framework/sessions storage/logs bootstrap/cache
+composer install --no-interaction
+if ! grep -q '^APP_KEY=base64:' .env; then php artisan key:generate; fi
+if docker compose version >/dev/null 2>&1; then
+    docker compose -f ../../compose.yaml --env-file .env up -d --wait
+else
+    docker-compose -f ../../compose.yaml --env-file .env up -d --wait
+fi
+php artisan migrate --force

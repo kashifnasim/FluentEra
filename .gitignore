@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+vendor/
+node_modules/
+.expo/
+dist/
+ios/
+android/
+.phpunit.cache/
+*.sqlite*
+*.log
+.DS_Store
+apps/api/bootstrap/cache/*
+apps/api/storage/**
+!**/.gitignore

@@ -22,6 +22,16 @@ FluentEra is an AI-powered English learning and communication coach for adults. 
 3. Use [Codex prompts](docs/CODEX.md) and resume from [implementation status](docs/STATUS.md).
 4. Consult [release and validation gates](docs/RELEASE.md).
 
-This repository currently contains planning documents only. There is no implemented app, validated CEFR assessment, live AI integration, or App Store release yet. Proposed stack and commercial details are defaults to be verified before launch.
+## Run locally
+
+Install PHP 8.4 with PDO PostgreSQL and SQLite, Composer 2, Docker with Compose, ffmpeg/ffprobe, Node 24 LTS or newer and npm. On Homebrew installations with multiple PHP versions, put the PHP 8.4 bin directory first on PATH. Install Xcode and CocoaPods to run the native development build.
+
+```sh
+./scripts/setup-api
+cd apps/api
+php artisan serve --host=127.0.0.1 --port=8187
+```
+
+In a second terminal, run `cd apps/mobile && npm ci && npm run ios`. The simulator uses the API on loopback. Use synthetic inputs. The example environment has no live credentials. Local state persists across restarts. Run `composer test` and `vendor/bin/pint --test` from apps/api, and `npm run lint && npm run typecheck && npm run bundle` from apps/mobile. An iOS JavaScript export checks bundling only. See implementation status for device and release evidence.
 
 This is a public repository. Never commit secrets, actual learner recordings, transcripts, private datasets, or personal information. All committed examples must be synthetic or appropriately licensed.

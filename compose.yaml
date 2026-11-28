@@ -1,0 +1,30 @@
+name: fluentera
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: fluentera
+      POSTGRES_DB: fluentera
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run scripts/setup-api first}
+    ports: ["127.0.0.1:55487:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fluentera"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:56387:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  pgdata:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${FLUENTERA_SUBNET:-10.247.83.0/24}

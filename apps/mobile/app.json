@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "FluentEra",
+    "slug": "fluentera",
+    "version": "0.1.0",
+    "scheme": "fluentera",
+    "platforms": [
+      "ios"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.fluentera.dev"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record your response for English speaking practice.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-status-bar",
+      "expo-sharing"
+    ],
+    "userInterfaceStyle": "light"
+  }
+}
