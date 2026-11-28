@@ -34,3 +34,10 @@ jobs:
           path: ${{ runner.temp }}/fluentera-sign-in.png
           if-no-files-found: ignore
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: simulator-practice-failure
+          path: ${{ runner.temp }}/fluentera-practice-failure.png
+          if-no-files-found: ignore
+          retention-days: 3

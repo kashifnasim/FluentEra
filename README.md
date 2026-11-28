@@ -32,14 +32,22 @@ cd apps/api
 php artisan serve --host=127.0.0.1 --port=8187
 ```
 
-In a second terminal, run `cd apps/mobile && npm ci && npm run ios`. The simulator uses the API on loopback. The local verification inbox is available at `http://127.0.0.1:58087`. Use synthetic inputs. The example environment has no live credentials. Local state persists across restarts. Run `composer test` and `vendor/bin/pint --test` from apps/api, and `npm run lint && npm run typecheck && npm run bundle` from apps/mobile. An iOS JavaScript export checks bundling only. See implementation status for device and release evidence.
+Keep the API running. From the repository root, start each of the following in a separate terminal.
+
+| Process | Command |
+|---|---|
+| Feedback worker | `cd apps/api && php artisan queue:work database --tries=3 --timeout=20` |
+| Retention scheduler | `cd apps/api && php artisan schedule:work` |
+| iOS development app | `cd apps/mobile && npm ci && npm run ios` |
+
+The simulator uses the API on loopback. Open the local verification inbox at `http://127.0.0.1:58087`. Use synthetic inputs. The example environment has no live credentials. Local state persists across restarts. If you choose custom Compose ports, use the same port settings in each process. Run `composer test` and `vendor/bin/pint --test` from apps/api, and `npm run lint && npm run typecheck && npm test && npm run bundle` from apps/mobile. See [implementation status](docs/STATUS.md) for native device and release evidence.
 
 This is a public repository. Never commit secrets, actual learner recordings, transcripts, private datasets, or personal information. All committed examples must be synthetic or appropriately licensed.
 
-For asynchronous feedback run `php artisan queue:work database --tries=3 --timeout=20` in apps/api. Durable database queue insertion shares the attempt transaction. Redis handles API rate limits. Recordings are capped AAC files, encrypted inside the local database so deleting an account removes both its content and its recording data transactionally. The fixture transcriber recognizes only the synthetic audio fixtures. Other recordings can receive feedback on a learner-entered transcript during practice.
+Durable database queue insertion shares the attempt transaction. Redis handles API rate limits. Recordings are capped AAC files, encrypted inside the local database so deleting an account removes both its content and its recording data transactionally. The fixture transcriber recognizes only the synthetic audio fixtures. Other recordings can receive feedback on a learner-entered transcript during practice.
 
 Run `php artisan schedule:work` alongside the worker to prune expired recordings and sessions, or invoke `php artisan learning:prune` manually. `php artisan learning:usage` returns aggregate queue reservations and actual fixture cost. All real provider spending is disabled. The free fixture allowance includes 12 responses daily and 90 monthly. Plus includes 40 daily and 700 monthly. Daily/period limits and simulated reservation budgets live in apps/api/config/learning.php.
 
 Billing defaults to the local simulation. The iOS development build supports the `fluentera_monthly` product with the `plus` entitlement. Set exactly one public SDK key in the mobile environment for optional sandbox testing. Use `EXPO_PUBLIC_RC_TEST_KEY` for RevenueCat Test Store or `EXPO_PUBLIC_RC_APPLE_SANDBOX_KEY` for an Apple development-signed build with a Sandbox Apple Account. The API requires `BILLING_MODE=sandbox`, the corresponding `RC_SANDBOX_APP` and server-only webhook authorization `RC_SANDBOX_AUTH`. Access is read from the server after authenticated SANDBOX events. The default setup needs no store credentials. See the [sandbox verification procedure](docs/RELEASE.md).
 
-The [API contract](docs/openapi.json) covers public, bearer-authenticated, signed-media and sandbox webhook routes. With the local API and worker running, use `node scripts/journey.mjs` at the repository root to exercise the complete fixture journey. It creates and deletes a synthetic learner and uses only loopback services. `scripts/check-restore` verifies a PostgreSQL dump and restore on two throwaway databases. Mobile interaction tests run with `npm test` in apps/mobile. Standard GitHub CI also builds an unsigned app and drives an iPhone simulator.
+The [API contract](docs/openapi.json) covers public, bearer-authenticated, signed-media and sandbox webhook routes. With the local API and worker running, use `node scripts/journey.mjs` at the repository root to exercise the complete fixture journey. It creates and deletes a synthetic learner and uses only loopback services. `scripts/check-restore` verifies a PostgreSQL dump and restore on two throwaway databases. Mobile interaction tests run with `npm test` in apps/mobile. The macOS CI workflow builds a locally signed simulator app, verifies the sign-in screen and exercises the authenticated practice flow.

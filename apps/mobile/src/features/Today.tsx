@@ -161,6 +161,7 @@ export function Today({
               </Body>
               <Body>{t.descriptor}</Body>
               <Button
+                id={"daily-" + t.skill}
                 label={
                   t.latest_attempt ? "Resume " + t.skill : "Start " + t.skill
                 }

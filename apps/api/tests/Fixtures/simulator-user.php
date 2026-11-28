@@ -11,4 +11,4 @@ if (! app()->environment('testing') || config('database.default') !== 'sqlite' |
     exit(2);
 }
 $user = User::create(['email' => 'simulator@example.test', 'password' => getenv('SIMULATOR_PASSPHRASE')]);
-$user->forceFill(['email_verified_at' => now(), 'profile' => ['goal' => 'Explain my ideas at work', 'adult' => true, 'ai' => true, 'microphone' => false, 'consent_version' => 'privacy-1']])->save();
+$user->forceFill(['email_verified_at' => now(), 'profile' => ['goal' => 'Improve my writing at work', 'adult' => true, 'ai' => true, 'microphone' => false, 'consent_version' => 'privacy-1']])->save();

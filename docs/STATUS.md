@@ -6,11 +6,11 @@ Branch `codex/fluentera-mvp`, [draft PR #1](https://github.com/kashifnasim/Fluen
 |---|---|
 | M0 | Clean checkout, isolated database migrations, development mail, Redis, mobile bundle and CI passed. |
 | M1 | Verified email, private onboarding, consent and token revocation passed. |
-| M2 | Resumable four-skill diagnostic and two held-out checks passed with synthetic evidence. Human calibration is pending. |
-| M3 | Speaking upload, replay, async fixture feedback, retry and transfer passed. Physical iPhone audio verification is pending. |
+| M2 | Resumable four-skill diagnostic and two held-out pools passed fixture checks. External validation is PARTIAL pending human calibration. |
+| M3 | Speaking upload, replay, async fixture feedback, retry and transfer passed. Device verification is PARTIAL pending physical iPhone audio. |
 | M4 | Writing, listening and reading passed the original-task, retry and transfer checks. |
 | M5 | Local-date plans, time allocation, microphone skips, recurring patterns, spaced review and evidence history passed. |
-| M6 | Local entitlement, recovery, budget reservation, export and deletion passed. StoreKit purchase, restore and external webhook delivery require sandbox credentials. |
+| M6 | Local entitlement, recovery, budget reservation, export and deletion passed. Store verification is PARTIAL pending Apple sandbox purchase, restore and actual webhook delivery. |
 | M7 | Clean setup, Linux CI, fixture HTTP journey, database restore, accessibility component checks and audits passed. Native simulator evidence is tracked below. |
 
 ## November 28, 2026 · M0
@@ -126,3 +126,5 @@ The independent checkout repeated both completed assessments and matched all 29 
 `php artisan learning:usage --operations` now includes queue wait, completion latency, failed attempt counts and accepted sandbox events alongside cost. Only timestamps, durations and aggregates are selected. The local PostgreSQL run reported zero waiting or failed attempts and zero actual cost. `composer test` passed 21 tests / 473 assertions, including a timed nine-second queue lifecycle and privacy checks on the output. Fresh Pint passed.
 
 The [first corrected native build](https://github.com/kashifnasim/FluentEra/actions/runs/46193228293) installed and launched on an iPhone 17 Pro simulator. The screenshot assertion failed to identify all sign-in controls; the original workflow did not retain its failure image. Native UI acceptance is still pending. The revised runner uses local simulator signing, CPU-based text recognition, captures pre-login diagnostics and retains the screenshot on failure. The authenticated interaction check also runs after a visual assertion failure so both kinds of evidence are available.
+
+At [2665043 on Xcode 26.6](https://github.com/kashifnasim/FluentEra/actions/runs/46196071974), the iPhone 17 Pro simulator passed the visual sign-in assertions and Maestro reached Today after signing in. Maestro timed out scrolling to writing. A local HTTP reproduction of the same seeded SQLite account returned all four tasks. The revised native test waits for a loaded plan, targets a stable accessibility identifier, and uses a writing goal to exercise personalization. It retains a failure screenshot. The default local API, worker and scheduler were started together and the entire two-assessment HTTP journey passed there.

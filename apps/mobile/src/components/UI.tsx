@@ -44,11 +44,13 @@ export function Card({ children }: { children: ReactNode }) {
   return <View style={s.card}>{children}</View>;
 }
 export function Button({
+  id,
   label,
   onPress,
   secondary = false,
   disabled = false,
 }: {
+  id?: string;
   label: string;
   onPress: () => void;
   secondary?: boolean;
@@ -56,6 +58,8 @@ export function Button({
 }) {
   return (
     <Pressable
+      testID={id}
+      accessibilityLabel={label}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}

@@ -6,19 +6,41 @@ export APP_ENV=testing APP_DEBUG=false DB_CONNECTION=sqlite DB_DATABASE="$RUNNER
 export QUEUE_CONNECTION=database CACHE_STORE=array SESSION_DRIVER=array LOG_CHANNEL=stderr
 export APP_KEY="base64:$(openssl rand -base64 32)"
 export SIMULATOR_PASSPHRASE="Practice$(openssl rand -hex 10)"
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then printf '::add-mask::%s\n' "$SIMULATOR_PASSPHRASE"; fi
 export MAESTRO_CLI_NO_ANALYTICS=true
 touch "$DB_DATABASE"
 mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
 composer install --no-interaction --prefer-dist
 php artisan migrate --force
 php tests/Fixtures/simulator-user.php
-php artisan serve --host=127.0.0.1 --port=8187 >/dev/null 2>&1 &
+php artisan serve --no-reload --host=127.0.0.1 --port=8187 >/dev/null 2>&1 &
 api_pid=$!
 php artisan queue:work database --sleep=1 --tries=3 --timeout=20 >/dev/null 2>&1 &
 worker_pid=$!
 trap 'kill "$api_pid" "$worker_pid" 2>/dev/null || true' EXIT
+curl --retry 8 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:8187/api/v1/health
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+const base = 'http://127.0.0.1:8187/api/v1';
+const headers = {Accept: 'application/json', 'Content-Type': 'application/json'};
+const signIn = await fetch(base + '/login', {
+    method: 'POST', headers,
+    body: JSON.stringify({email: 'simulator@example.test', password: process.env.SIMULATOR_PASSPHRASE}),
+});
+assert.equal(signIn.status, 200);
+headers.Authorization = 'Bearer ' + (await signIn.json()).token;
+const response = await fetch(base + '/daily-plans/today', {headers});
+assert.equal(response.status, 200);
+const plan = await response.json();
+assert.equal(plan.tasks[0].skill, 'writing');
+assert.equal((await fetch(base + '/logout', {method: 'POST', headers})).status, 204);
+console.log('Verified the simulator fixture has a writing-first plan over HTTP.');
+JS
 cd "$RUNNER_TEMP"
 curl --fail --location --retry 3 --silent --show-error -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
 echo '54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  maestro.zip' | shasum -a 256 --check
 unzip -q maestro.zip
-./maestro/bin/maestro test -e SIMULATOR_PASSPHRASE="$SIMULATOR_PASSPHRASE" "$GITHUB_WORKSPACE/apps/mobile/tests/native-ui/practice.yml"
+if ! ./maestro/bin/maestro test -e SIMULATOR_PASSPHRASE="$SIMULATOR_PASSPHRASE" "$GITHUB_WORKSPACE/apps/mobile/tests/native-ui/practice.yml"; then
+    xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-practice-failure.png"
+    exit 1
+fi

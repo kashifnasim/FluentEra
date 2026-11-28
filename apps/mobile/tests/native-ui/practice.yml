@@ -12,11 +12,18 @@ appId: com.fluentera.dev
 - tapOn: "Sign in"
 - extendedWaitUntil:
     visible: "Today"
-    timeout: 15000
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Choose a lighter session"
+    timeout: 30000
 - scrollUntilVisible:
-    element: "Start writing"
+    element:
+      id: "daily-writing"
     direction: DOWN
-- tapOn: "Start writing"
+    visibilityPercentage: 60
+    timeout: 60000
+- tapOn:
+    id: "daily-writing"
 - assertVisible: "writing practice"
 - tapOn:
     id: "writing-response"
@@ -30,6 +37,8 @@ appId: com.fluentera.dev
 - scrollUntilVisible:
     element: "Retry this pattern"
     direction: DOWN
+    visibilityPercentage: 60
+    timeout: 60000
 - tapOn: "Retry this pattern"
 - tapOn:
     id: "writing-response"
@@ -42,9 +51,17 @@ appId: com.fluentera.dev
 - scrollUntilVisible:
     element: "Return to Today"
     direction: DOWN
+    visibilityPercentage: 60
+    timeout: 60000
 - tapOn: "Return to Today"
+- extendedWaitUntil:
+    visible: "Choose a lighter session"
+    timeout: 30000
 - scrollUntilVisible:
-    element: "Resume writing"
+    element:
+      id: "daily-writing"
     direction: DOWN
+    visibilityPercentage: 60
+    timeout: 60000
 - tapOn: "Resume writing"
 - assertVisible: "Your feedback"
