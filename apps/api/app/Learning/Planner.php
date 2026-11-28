@@ -61,10 +61,17 @@ final class Planner
             $samples = Attempt::where('user_id', $user->id)->where('plan_id', $plan->id)->orderByDesc('created_at')->orderByDesc('id')->get()->unique('task')->keyBy('task');
             $tasks = [];
             $review = $plan->review;
-            $reviewMinutes = $review ? 3 : 0;
             if ($review) {
-                $review['done'] = DB::table('review_answers')->where('review_id', $review['id'])->where('prompt_id', $review['prompt_id'])->exists();
+                $item = ReviewItem::where('user_id', $user->id)->find($review['id']);
+                $done = DB::table('review_answers')->where('review_id', $review['id'])->where('prompt_id', $review['prompt_id'])->exists();
+                if (($item && ! $item->withdrawn_at) || $done) {
+                    $review['done'] = $done;
+                    $review['recurring'] = count($item?->sources ?? []) > 1;
+                } else {
+                    $review = null;
+                }
             }
+            $reviewMinutes = $review ? 3 : 0;
             $practiceMinutes = $minutes - $reviewMinutes;
             $base = intdiv($practiceMinutes - 3, count($ids));
             $remainder = ($practiceMinutes - 3) % count($ids);

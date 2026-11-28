@@ -110,3 +110,66 @@ test("sign-in failure stays accessible and does not create a local session", asy
   );
   expect(onLogin).not.toHaveBeenCalled();
 });
+
+test("a learner can dispute a transcript and retry with the original recording", async () => {
+  const feedback = {
+    transcript: "I go to work.",
+    transcript_source: "synthetic audio fixture",
+    strengths: [],
+    issues: [],
+    evidence_limitations: [],
+    retry_prompt: "Try again.",
+    transfer_prompt: "Tell a new story.",
+  };
+  const sample = {
+    id: "sample",
+    task: "duration-speaking",
+    recording_id: "audio",
+    phase: "initial",
+    state: "completed",
+    feedback,
+  };
+  api
+    .mockResolvedValueOnce(sample)
+    .mockResolvedValueOnce({
+      ...sample,
+      feedback: { ...feedback, transcript_flagged_at: "2026-11-28T12:00:00Z" },
+    })
+    .mockResolvedValueOnce({
+      ...sample,
+      feedback: { ...feedback, transcript_source: "learner-entered" },
+    });
+  await render(
+    <Session
+      recordingEnabled
+      task={{
+        id: sample.task,
+        skill: "speaking",
+        prompt: "Tell a story.",
+        latest_attempt: sample.id,
+      }}
+      plan="plan"
+      back={jest.fn()}
+    />,
+  );
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Flag inaccurate transcript" }),
+  );
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Correct my transcript" }),
+  );
+  const entry = screen.getByLabelText("Your transcript (optional)");
+  expect(entry.props.value).toBe(feedback.transcript);
+  await fireEvent.changeText(entry, "I went to work.");
+  await fireEvent.press(screen.getByRole("button", { name: "Get feedback" }));
+  expect(api).toHaveBeenLastCalledWith(
+    "/attempts",
+    "POST",
+    expect.objectContaining({
+      phase: "retry",
+      parent_id: sample.id,
+      recording_id: "audio",
+      answer: "I went to work.",
+    }),
+  );
+});

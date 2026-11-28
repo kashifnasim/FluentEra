@@ -18,6 +18,7 @@ type Feedback = {
   evidence_limitations: string[];
   transcript?: string;
   transcript_source?: string;
+  transcript_flagged_at?: string;
 };
 export type Sample = {
   id: string;
@@ -156,6 +157,27 @@ export function Session({
         <Button secondary label="Return to Today" onPress={back} />
       </Page>
     );
+  if (sample && f?.transcript_flagged_at)
+    return (
+      <Page title="Transcript flagged">
+        <Body>{f.transcript}</Body>
+        <Body>
+          This sample has been removed from pattern review. You can enter what
+          you said and receive fresh practice feedback.
+        </Body>
+        {recordingEnabled && (
+          <Button
+            label="Correct my transcript"
+            onPress={() => {
+              again(sample.phase === "transfer" ? "transfer" : "retry");
+              write(f.transcript ?? "");
+              attach(sample.recording_id ?? "");
+            }}
+          />
+        )}
+        <Button secondary label="Return to Today" onPress={back} />
+      </Page>
+    );
   if (sample)
     return (
       <Page title={f ? "Your feedback" : "Coaching your response"}>
@@ -170,6 +192,23 @@ export function Session({
               <Body>
                 {f.transcript || sample.response || "Recording saved."}
               </Body>
+              {f.transcript_source === "synthetic audio fixture" && (
+                <Button
+                  secondary
+                  label="Flag inaccurate transcript"
+                  disabled={busy}
+                  onPress={() =>
+                    run(async () => {
+                      setSample(
+                        await api<Sample>(
+                          "/attempts/" + sample.id + "/flag-transcript",
+                          "POST",
+                        ),
+                      );
+                    })
+                  }
+                />
+              )}
               {f.strengths.map((v) => (
                 <Body key={v}>{v}</Body>
               ))}
@@ -272,7 +311,14 @@ export function Session({
       {item.skill === "speaking" && (
         <>
           {recording ? (
-            <Body>Recording ready.</Body>
+            <>
+              <Body>Recording ready.</Body>
+              <Button
+                secondary
+                label="Use a new recording"
+                onPress={() => attach("")}
+              />
+            </>
           ) : (
             <Recorder enabled={recordingEnabled} onUploaded={attach} />
           )}

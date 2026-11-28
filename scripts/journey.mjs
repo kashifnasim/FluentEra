@@ -175,6 +175,22 @@ try {
       null,
       task.skill === "speaking" ? rec : null,
     );
+    if (task.skill === "speaking") {
+      const flagged = await api(
+        "/attempts/" + a.id + "/flag-transcript",
+        "POST",
+      );
+      assert.ok(flagged.feedback.transcript_flagged_at);
+      const revision = await coach(
+        task,
+        plan.id,
+        "retry",
+        "I have lived here for three years.",
+        a.id,
+        rec,
+      );
+      assert.equal(revision.feedback.transcript_source, "learner-entered");
+    }
     if (task.skill === "writing") {
       assert.equal(a.feedback.corrected_text, "Yesterday I went to work.");
       await coach(
@@ -196,7 +212,7 @@ try {
     }
   }
   assert.ok((await api("/daily-plans/today")).tasks.every((t) => t.done));
-  assert.equal((await api("/me/history")).samples.length, 6);
+  assert.equal((await api("/me/history")).samples.length, 7);
   const follow = await assess({ after: initial.id }, [2, 3, 4], ["B2", "C1"]);
   const history = (await api("/me/history")).assessments;
   assert.deepEqual(

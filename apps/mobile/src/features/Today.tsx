@@ -213,7 +213,7 @@ function Timeline({ back }: { back: () => void }) {
     [version, reload] = useState(0),
     [audio, setAudio] = useState(""),
     [comparison, compare] = useState<Sample[]>([]);
-  const { run, status } = useAction();
+  const { run, status, busy } = useAction();
   useEffect(() => {
     let mounted = true;
     api<History>("/me/history")
@@ -275,6 +275,7 @@ function Timeline({ back }: { back: () => void }) {
               {s.response ||
                 s.feedback?.transcript ||
                 "No transcript available"}
+              {s.feedback?.transcript_flagged_at ? " · transcript flagged" : ""}
             </Body>
           ))}
           <Button
@@ -286,17 +287,41 @@ function Timeline({ back }: { back: () => void }) {
       )}
       {data?.samples.map((a) => (
         <Card key={a.id}>
+          {a.feedback?.transcript_flagged_at && (
+            <Body>Learner flagged the original transcript.</Body>
+          )}
           <Body>
             {a.skill} · {a.phase} ·{" "}
             {new Date(a.created_at).toLocaleDateString()}
           </Body>
           {a.prompt && <Body>{a.prompt}</Body>}
           <Body>{a.response || a.feedback?.transcript || a.state}</Body>
-          {a.feedback?.issues.map((i) => (
-            <Body key={i.excerpt}>
-              {i.excerpt} → {i.correction}
-            </Body>
-          ))}
+          {a.feedback?.transcript_source === "synthetic audio fixture" &&
+            !a.feedback.transcript_flagged_at && (
+              <Button
+                secondary
+                label="Flag inaccurate transcript"
+                disabled={busy}
+                onPress={() =>
+                  run(async () => {
+                    const flagged = await api<Sample>(
+                      "/attempts/" + a.id + "/flag-transcript",
+                      "POST",
+                    );
+                    compare((items) =>
+                      items.map((item) => (item.id === a.id ? flagged : item)),
+                    );
+                    reload(version + 1);
+                  })
+                }
+              />
+            )}
+          {!a.feedback?.transcript_flagged_at &&
+            a.feedback?.issues.map((i) => (
+              <Body key={i.excerpt}>
+                {i.excerpt} → {i.correction}
+              </Body>
+            ))}
           <Button
             secondary
             label="Compare sample"

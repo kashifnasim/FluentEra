@@ -54,7 +54,7 @@ final class Progress
         $runs = AssessmentRun::where('user_id', $r->user()->id)->whereNotNull('finished_at')->orderBy('finished_at')->get(['id', 'finished_at', 'results']);
 
         return ['samples' => collect($page->items())->map(fn ($a) => Attempts::view($a)), 'cursor' => $page->nextCursor()?->encode(), 'assessments' => $runs,
-            'patterns' => ReviewItem::where('user_id', $r->user()->id)->get()->map(fn ($q) => ['pattern' => $q->pattern, 'sources' => $q->sources, 'due' => $q->due, 'stage' => $q->stage]),
+            'patterns' => ReviewItem::where('user_id', $r->user()->id)->whereNull('withdrawn_at')->get()->map(fn ($q) => ['pattern' => $q->pattern, 'sources' => $q->sources, 'due' => $q->due, 'stage' => $q->stage]),
             'reviews' => DB::table('review_answers')->join('review_items', 'review_items.id', '=', 'review_answers.review_id')->where('review_items.user_id', $r->user()->id)->orderByDesc('review_answers.created_at')->limit(20)->get(['prompt_id', 'met', 'review_answers.created_at'])];
     }
 }

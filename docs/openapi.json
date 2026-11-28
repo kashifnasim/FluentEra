@@ -1642,6 +1642,44 @@
           }
         }
       }
+    },
+    "/attempts/{id}/flag-transcript": {
+      "post": {
+        "summary": "Flag an inaccurate provider transcript and withdraw its practice-pattern evidence",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request rejected or temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1927,6 +1965,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "transcript_flagged_at": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

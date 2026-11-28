@@ -31,9 +31,23 @@ final class SpeakingTest extends TestCase
         $this->postJson('/api/v1/attempts', $data)->assertJsonPath('id', $a['id']);
         (new CoachAttempt($a['id']))->handle();
         $this->assertDatabaseCount('attempts', 1);
+        $this->travel(1)->day();
+        $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('review.pattern', 'since duration');
+        $flag = '/api/v1/attempts/'.$a['id'].'/flag-transcript';
+        $marked = $this->postJson($flag)->assertOk()->json('feedback.transcript_flagged_at');
+        $this->assertNotNull($marked);
+        $this->postJson($flag)->assertJsonPath('feedback.transcript_flagged_at', $marked);
+        $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('review', null);
+        $this->getJson('/api/v1/me/history')->assertJsonCount(0, 'patterns');
+        Sanctum::actingAs(User::create(['email' => 'elsewhere@example.test', 'password' => 'synthetic-password']));
+        $this->postJson($flag)->assertNotFound();
+        Sanctum::actingAs($user);
         foreach (['retry', 'transfer'] as $phase) {
-            $this->postJson('/api/v1/attempts', array_merge($data, ['parent_id' => $a['id'], 'phase' => $phase, 'request_id' => (string) Str::uuid(), 'answer' => 'I have lived here for three years.']))->assertOk()->assertJsonCount(0, 'feedback.issues');
+            $edited = $this->postJson('/api/v1/attempts', array_merge($data, ['parent_id' => $a['id'], 'phase' => $phase, 'request_id' => (string) Str::uuid(), 'answer' => 'I have lived here for three years.']))->assertOk()->assertJsonCount(0, 'feedback.issues')->assertJsonPath('feedback.transcript_source', 'learner-entered');
+            $this->postJson('/api/v1/attempts/'.$edited->json('id').'/flag-transcript')->assertUnprocessable();
         }
+        $this->assertDatabaseCount('assessment_runs', 0);
+        $this->travelBack();
         $this->deleteJson('/api/v1/recordings/'.$v['id'])->assertNoContent();
         $this->get($url)->assertNotFound();
     }

@@ -40,6 +40,7 @@ Route::get('playback/{id}', [Recordings::class, 'playback'])->middleware(['signe
 Route::middleware(['auth:sanctum', 'throttle:100,1,learning'])->controller(Attempts::class)->group(function () {
     Route::post('attempts', 'store');
     Route::get('attempts/{id}', 'show')->whereUuid('id');
+    Route::post('attempts/{id}/flag-transcript', 'flagTranscript')->whereUuid('id');
     Route::post('attempts/{id}/recover', 'recover')->whereUuid('id');
 });
 

@@ -51,12 +51,26 @@ final class Review
                 continue;
             }
             $sources[] = ['task' => $a->task, 'attempt_id' => $a->id];
-            $r->update(['sources' => $sources, 'stage' => 0, 'due' => $date->copy()->addDay()->toDateString()]);
+            $r->update(['sources' => $sources, 'withdrawn_at' => null, 'stage' => 0, 'due' => $date->copy()->addDay()->toDateString()]);
+        }
+    }
+
+    public static function removeSource(Attempt $attempt, array $issues): void
+    {
+        $items = ReviewItem::where('user_id', $attempt->user_id)->whereIn('pattern', array_column($issues, 'category'))->lockForUpdate()->get();
+        foreach ($items as $item) {
+            $sources = array_values(array_filter($item->sources, fn ($source) => $source['attempt_id'] !== $attempt->id));
+            if (count($sources) !== count($item->sources)) {
+                $item->update(['sources' => $sources, 'withdrawn_at' => $sources ? null : now()]);
+            }
         }
     }
 
     public static function prompt(ReviewItem $r): ?array
     {
+        if ($r->withdrawn_at) {
+            return null;
+        }
         $seen = DB::table('review_answers')->where('review_id', $r->id)->pluck('prompt_id')->all();
         foreach (self::PROMPTS[$r->pattern] as $i => [$text,$key]) {
             $id = $r->pattern.'.'.$i;

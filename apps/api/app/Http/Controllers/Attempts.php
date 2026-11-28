@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Jobs\CoachAttempt;
 use App\Learning\Bank;
 use App\Learning\Practice;
+use App\Learning\Review;
 use App\Models\Attempt;
 use App\Models\DailyPlan;
 use App\Models\Recording;
@@ -72,6 +73,22 @@ final class Attempts
     public function show(Request $r, string $id)
     {
         return self::view(Attempt::where('user_id', $r->user()->id)->findOrFail($id));
+    }
+
+    public function flagTranscript(Request $r, string $id)
+    {
+        return DB::transaction(function () use ($r, $id) {
+            $attempt = Attempt::where('user_id', $r->user()->id)->lockForUpdate()->findOrFail($id);
+            $feedback = $attempt->feedback ?? [];
+            abort_unless($attempt->skill === 'speaking' && $attempt->state === 'completed' && ($feedback['transcript_source'] ?? '') === 'synthetic audio fixture', 422, 'Choose a transcribed speaking sample.');
+            if (empty($feedback['transcript_flagged_at'])) {
+                $feedback['transcript_flagged_at'] = now()->toISOString();
+                $attempt->update(['feedback' => $feedback]);
+                Review::removeSource($attempt, $feedback['issues']);
+            }
+
+            return self::view($attempt);
+        });
     }
 
     public function recover(Request $r, string $id)
