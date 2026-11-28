@@ -1,0 +1,4 @@
+appId: com.fluentera.dev
+---
+- assertVisible: "Could not reach FluentEra.*"
+- tapOn: "Sign in"

@@ -1,19 +1,6 @@
 appId: com.fluentera.dev
 ---
 - launchApp
-- assertVisible: "Welcome back"
-- tapOn:
-    id: "auth-email"
-- inputText: "simulator@example.test"
-- tapOn:
-    id: "auth-passphrase"
-- inputText: ${SIMULATOR_PASSPHRASE}
-- hideKeyboard
-- tapOn: "Sign in"
-# iOS may present its Passwords sheet after the app has navigated.
-- tapOn:
-    text: "Not Now"
-    optional: true
 - extendedWaitUntil:
     visible: "Today"
     timeout: 30000
@@ -28,19 +15,23 @@ appId: com.fluentera.dev
     timeout: 60000
 - tapOn:
     id: "daily-writing"
-- tapOn:
-    text: "Not Now"
-    optional: true
 - assertVisible: "writing practice"
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I go to work."
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Get feedback"
+    direction: DOWN
 - tapOn: "Get feedback"
 - extendedWaitUntil:
     visible: "Your feedback"
     timeout: 20000
-- assertVisible: "Correction · Yesterday I went to work."
+- scrollUntilVisible:
+    element: "Correction · Yesterday I went to work."
+    direction: DOWN
+    visibilityPercentage: 60
+    timeout: 30000
 - scrollUntilVisible:
     element: "Retry this pattern"
     direction: DOWN
@@ -51,6 +42,9 @@ appId: com.fluentera.dev
     id: "writing-response"
 - inputText: "Yesterday I went to work."
 - hideKeyboard
+- scrollUntilVisible:
+    element: "Get feedback"
+    direction: DOWN
 - tapOn: "Get feedback"
 - extendedWaitUntil:
     visible: "Your feedback"

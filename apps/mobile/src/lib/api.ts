@@ -39,6 +39,10 @@ export async function api<T>(
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(20000),
+  }).catch(() => {
+    throw new Error(
+      "Could not reach FluentEra. Check your connection and try again.",
+    );
   });
   if (!response.ok) {
     const problem = await response.json().catch(() => ({}));
