@@ -47,6 +47,6 @@ final class SpeakingTest extends TestCase
         }
         $bad = FixtureCoach::coach('I have lived here since three years.', 'Try again.');
         $this->expectException(\UnexpectedValueException::class);
-        FixtureCoach::validate($bad,'An unrelated sentence.');
+        FixtureCoach::validate($bad, 'An unrelated sentence.');
     }
 }

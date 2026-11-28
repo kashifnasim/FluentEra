@@ -24,7 +24,7 @@ return new class extends Migration
             $t->foreignUuid('user_id')->constrained()->cascadeOnDelete();
             $t->uuid('request_id');
             $t->foreignUuid('recording_id')->nullable()->constrained()->nullOnDelete();
-            $t->foreignUuid('parent_id')->nullable()->constrained('attempts')->cascadeOnDelete();
+            $t->foreignUuid('parent_id')->nullable();
             $t->string('skill');
             $t->string('task');
             $t->string('phase');
@@ -36,6 +36,7 @@ return new class extends Migration
             $t->unique(['user_id', 'request_id']);
             $t->index(['user_id', 'created_at']);
         });
+        Schema::table('attempts', fn (Blueprint $t) => $t->foreign('parent_id')->references('id')->on('attempts')->cascadeOnDelete());
         Schema::create('jobs', function (Blueprint $t) {
             $t->id();
             $t->string('queue')->index();

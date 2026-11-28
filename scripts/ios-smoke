@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/../apps/mobile"
+xcodebuild -version
+device=$(xcrun simctl list devices available --json | python3 -c '
+import json,sys
+devices=json.load(sys.stdin)["devices"]
+print(next(d["udid"] for runtime in sorted(devices,reverse=True) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))
+')
+xcrun simctl boot "$device"
+npx expo prebuild --platform ios --no-install
+(cd ios && pod install)
+build="${RUNNER_TEMP:?}/fluentera-ios"
+xcodebuild -workspace ios/FluentEra.xcworkspace -scheme FluentEra -configuration Release -destination "id=$device" -derivedDataPath "$build" CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=YES build -quiet
+xcrun simctl bootstatus "$device" -b
+xcrun simctl install "$device" "$build/Build/Products/Release-iphonesimulator/FluentEra.app"
+xcrun simctl launch "$device" com.fluentera.dev
+screen="$RUNNER_TEMP/fluentera-sign-in.png"
+for attempt in {1..12}; do
+    sleep 3
+    xcrun simctl io "$device" screenshot "$screen"
+    if swift ../../scripts/check-screen.swift "$screen"; then exit 0; fi
+done
+echo "The simulator did not present the sign-in controls." >&2
+exit 1

@@ -80,6 +80,6 @@ final class Review
     {
         [$text,$word] = self::PROMPTS[$r->pattern][(int) explode('.', $id)[1]];
 
-        return ['message' => ($met ? 'That fits. ' : 'Try this form. ').str_replace('___',$word,explode(' Use the past',$text)[0]), 'due' => $r->due];
+        return ['message' => ($met ? 'That fits. ' : 'Try this form. ').str_replace('___', $word, explode(' Use the past', $text)[0]), 'due' => $r->due];
     }
 }

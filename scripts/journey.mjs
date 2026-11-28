@@ -1,0 +1,90 @@
+// Synthetic HTTP journey for the dedicated loopback development stack.
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
+
+const origin = 'http://127.0.0.1:8187';
+const inbox = 'http://127.0.0.1:58087/api/v1';
+const email = randomUUID()+'@example.test', password = randomUUID();
+const bank = JSON.parse(await readFile(new URL('../apps/api/resources/curriculum/reception.json',import.meta.url)));
+const writing = JSON.parse(await readFile(new URL('../apps/api/resources/curriculum/production.json',import.meta.url)));
+let token, message, deleted = false;
+async function request(url, method='GET', body, expected=200) {
+  const form=body instanceof FormData;
+  const r=await fetch(url,{method,headers:{Accept:'application/json',...(!form&&body?{'Content-Type':'application/json'}:{}),...(token&&url.startsWith(origin+'/api/')?{Authorization:'Bearer '+token}:{})},body:body===undefined?undefined:form?body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+  assert.equal(r.status,expected,method+' '+new URL(url).pathname+' returned '+r.status);
+  return r;
+}
+async function api(route,method,body,status){const r=await request(origin+'/api/v1'+route,method,body,status);return r.status===204?null:r.json()}
+async function upload(name) {
+  const data=await readFile(new URL('../apps/api/tests/Fixtures/'+name+'.m4a',import.meta.url));
+  const intent=await api('/recordings','POST',{request_id:randomUUID()});
+  const form=new FormData();form.append('audio',new Blob([data],{type:'audio/mp4'}),'response.m4a');
+  await request(origin+intent.upload,'POST',form);return intent.id;
+}
+async function coach(task,plan,phase,answer,parent_id,recording_id){
+  const v={request_id:randomUUID(),task:task.id,plan_id:plan,phase,answer,parent_id,recording_id};
+  let a=await api('/attempts','POST',v);
+  assert.equal((await api('/attempts','POST',v)).id,a.id);
+  for(let i=0;a.state==='queued' && i<40;i++){await delay(250);a=await api('/attempts/'+a.id)}
+  assert.equal(a.state,'completed','Start the database queue worker before this journey.');
+  assert.ok(!Object.hasOwn(a.feedback,'score'));return a;
+}
+try {
+  assert.equal((await api('/health')).provider,'fixture');
+  await api('/register','POST',{email,password,adult:true},202);
+  for(let n=0;n<12&&!message;n++){
+    const list=await(await request(inbox+'/search?query='+encodeURIComponent('to:'+email))).json();
+    message=list.messages?.find(m=>m.To.some(recipient=>recipient.Address===email));
+    if(!message)await delay(250);
+  }
+  assert.ok(message,'Verification mail did not arrive at the local inbox.');
+  const mail=await(await request(inbox+'/message/'+message.ID)).json();
+  token=(await api('/login','POST',{email,password,code:mail.Text.match(/\b\d{6}\b/)[0]})).token;
+  await api('/me/profile','PATCH',{goal:'Explain a proposal',interests:'gardening',minutes:20,timezone:'America/Edmonton',target:'B2',adult:true,microphone:true,ai:true,save_audio:false});
+  let run=await api('/assessments','POST');const path='/assessments/'+run.id;
+  for(const skill of ['speaking','writing','listening','reading']){
+    for(const i of [2,3]){
+      const item=run.next[skill];
+      assert.equal('answer' in item,false);
+      const data={skill,item:item.id};
+      if(skill==='speaking')data.recording_id=await upload('diagnostic-'+i);
+      else if(skill==='writing')data.answer=writing.tasks[i][1].replace('%s',writing.contexts.diagnostic.writing);
+      else {
+        data.answer=bank.diagnostic[skill][i][2];
+        if(skill==='listening'){assert.ok(!item.passage);await request(origin+item.audio)}
+      }
+      run=await api(path+'/attempts','POST',data);
+    }
+  }
+  const results=(await api(path+'/finish','POST')).results;
+  for(const r of Object.values(results))assert.deepEqual(r.range,['B1','B2']);
+  console.log('PASS verified sign-in, consent, four independent fixture ranges and protected audio upload');
+  const plan=await api('/daily-plans/today');const rec=await upload('since');
+  for(const task of plan.tasks){
+    const keyed=['listening','reading'].includes(task.skill);
+    const i=['A1','A2','B1','B2','C1','C2'].indexOf(task.level);
+    const answer=keyed?bank.practice[task.skill][i][2]:task.skill==='writing'?'Yesterday I go to work.':null;
+    const a=await coach(task,plan.id,'initial',answer,null,task.skill==='speaking'?rec:null);
+    if(task.skill==='writing'){
+      assert.equal(a.feedback.corrected_text,'Yesterday I went to work.');
+      await coach(task,plan.id,'retry','Yesterday I went to work.',a.id,null);
+      await coach(task,plan.id,'transfer','Yesterday I went to school.',a.id,null);
+    }
+  }
+  assert.ok((await api('/daily-plans/today')).tasks.every(t=>t.done));
+  assert.equal((await api('/me/history')).samples.length,6);
+  const follow=await api('/assessments','POST',{followup:true});assert.notEqual(run.id,follow.id);
+  console.log('PASS PostgreSQL daily plan, queued coach, keyed practice, retry, transfer, progress and fresh reassessment');
+  const grant=await api('/billing/fixture','POST',{request_id:randomUUID(),action:'subscribe'});assert.equal(grant.tier,'subscriber');
+  assert.equal((await api('/entitlements')).tier,'subscriber');
+  const exported=await api('/me/export');assert.equal(exported.recordings.length,3);assert.ok(exported.recordings.every(r=>r.aac_base64.length>0));
+  const link=(await api('/recordings/'+rec+'/link')).url;await request(origin+link);
+  await api('/me','DELETE',{password},204);deleted=true;
+  await request(origin+'/api/v1/me/profile','GET',undefined,401);await request(origin+link,'GET',undefined,404);
+  console.log('PASS fixture restore, populated export, account deletion, token revocation and playback revocation');
+} finally {
+  if(token&&!deleted)await api('/me','DELETE',{password},204);
+  if(message)await fetch(inbox+'/messages',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({IDs:[message.ID]})});
+}

@@ -69,3 +69,10 @@ The worker reserves per-user/global day and month budgets before dispatch, settl
 - `vendor/bin/pint && composer test` passed (12 tests, 367 assertions). A test caught shared rate-limit keys causing normal activity to block export. Independent limiter prefixes resolved it. Covered reservation rollback, failure recovery, export, deletion, replay and sandbox event ordering.
 - `npm run lint && npm run typecheck` passed. StoreKit, real RevenueCat delivery, hardware and backup expiry remain unverified.
 - Next action: run clean-clone migrations and HTTP journey with an actual database worker, exercise mobile components, audit dependencies and prepare the draft PR.
+
+## November 28, 2026 · M7 integration checkpoint
+
+- `node scripts/journey.mjs` passed three end-to-end groups on the local PostgreSQL/Redis/Mailpit stack and a separate database worker. Used a synthetic account, real AAC bytes, all four skill ranges, plan completion, retry/transfer, held-out assessment, export and deletion. Both the token and an existing signed playback link stopped working after deletion.
+- PostgreSQL exposed foreign-key creation order that SQLite accepted. Deferring the self-reference until the attempts table has a primary key fixed the migration; all outstanding PostgreSQL migrations ran successfully.
+- `npm test` passed four React Native interaction tests covering microphone denial/skip, response and retry, an offline plan recovery and accessible sign-in errors.
+- Earlier remote PHP lint failed on four files; a fresh Pint cache identified and corrected their formatting. Removed an unused server-component peer from test dependencies and replaced a vulnerable glob dependency chain with the React Native Jest preset. npm reported zero advisories. Draft PR #1 is open. Native simulator CI and clean-checkout verification are next.

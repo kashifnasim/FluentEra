@@ -74,7 +74,7 @@ final class Recordings
 
     public function delete(Request $r, string $id)
     {
-        Recording::where('user_id',$r->user()->id)->findOrFail($id)->delete();
+        Recording::where('user_id', $r->user()->id)->findOrFail($id)->delete();
 
         return response()->noContent();
     }

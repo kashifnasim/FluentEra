@@ -75,6 +75,6 @@ final class OperationsTest extends TestCase
         $this->postJson($url, ['event' => $e])->assertNoContent();
         $this->getJson('/api/v1/entitlements')->assertJsonPath('tier', 'subscriber');
         $e['environment'] = 'PRODUCTION';
-        $this->postJson($url,['event' => $e])->assertUnprocessable();
+        $this->postJson($url, ['event' => $e])->assertUnprocessable();
     }
 }

@@ -1,0 +1,27 @@
+name: iOS simulator smoke
+on:
+  pull_request:
+    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      EXPO_NO_TELEMETRY: '1'
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+        working-directory: apps/mobile
+      - run: scripts/ios-smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulator-sign-in
+          path: ${{ runner.temp }}/fluentera-sign-in.png
+          retention-days: 7
