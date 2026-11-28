@@ -37,23 +37,44 @@ final class FixtureCoach
             $output['evidence_limitations'][] = 'No reviewed correction applies to this sample.';
         }
 
-        return self::validate($output, $text);
+        return $output;
     }
 
     public static function validate(array $output, string $source): array
     {
+        $fields = ['provider', 'rubric', 'strengths', 'issues', 'corrected_text', 'natural_text', 'articulate_text', 'framework', 'retry_prompt', 'transfer_prompt', 'evidence_limitations'];
+        if (array_diff(array_keys($output), $fields) || array_diff($fields, array_keys($output))) {
+            throw new \UnexpectedValueException('Invalid feedback fields.');
+        }
         foreach (['strengths', 'issues', 'evidence_limitations'] as $key) {
-            if (! is_array($output[$key] ?? null)) {
-                throw new \UnexpectedValueException('Invalid coach structure.');
+            if (! is_array($output[$key]) || ! array_is_list($output[$key]) || count($output[$key]) > 3) {
+                throw new \UnexpectedValueException('Invalid feedback list.');
             }
         }
-        if (count($output['issues']) > 3) {
-            throw new \UnexpectedValueException('Too many issues.');
+        $strings = array_merge($output['strengths'], $output['evidence_limitations'], [$output['provider'], $output['rubric'], $output['retry_prompt'], $output['transfer_prompt']]);
+        foreach (['corrected_text', 'natural_text', 'articulate_text', 'framework'] as $field) {
+            if ($output[$field] !== null) {
+                $strings[] = $output[$field];
+            }
         }
+        $corrected = $source;
         foreach ($output['issues'] as $issue) {
-            if (empty($issue['excerpt']) || ! str_contains($source, $issue['excerpt']) || empty($issue['correction']) || empty($issue['explanation'])) {
+            if (! is_array($issue) || array_diff(array_keys($issue), ['excerpt', 'category', 'correction', 'explanation']) || count($issue) !== 4) {
+                throw new \UnexpectedValueException('Invalid issue fields.');
+            }
+            if (! is_string($issue['excerpt']) || $issue['excerpt'] === '' || ! str_contains($source, $issue['excerpt']) || ! is_string($issue['correction'])) {
                 throw new \UnexpectedValueException('Ungrounded issue.');
             }
+            $strings = array_merge($strings, array_values($issue));
+            $corrected = str_replace($issue['excerpt'], $issue['correction'], $corrected);
+        }
+        foreach ($strings as $value) {
+            if (! is_string($value) || trim($value) === '' || mb_strlen($value) > 3200) {
+                throw new \UnexpectedValueException('Invalid feedback text.');
+            }
+        }
+        if ($output['corrected_text'] !== null && $output['corrected_text'] !== $corrected) {
+            throw new \UnexpectedValueException('Correction changes unrelated text.');
         }
 
         return $output;

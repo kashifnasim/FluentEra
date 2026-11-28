@@ -40,6 +40,7 @@ final class Account
 
     public function login(Request $r)
     {
+        $r->validate(['code' => 'nullable|digits:6']);
         $data = $this->credentials($r);
 
         return DB::transaction(function () use ($data, $r) {

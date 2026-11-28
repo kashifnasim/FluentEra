@@ -31,11 +31,13 @@ final class Privacy
                     if ($row instanceof Recording) {
                         if (! $row->audio || $row->expires_at?->isPast()) {
                             continue;
-                        }$data['aac_base64'] = $row->audio;
+                        }
+                        $data['aac_base64'] = $row->audio;
                     }
                     echo ($first ? '' : ',').json_encode($data, JSON_THROW_ON_ERROR);
                     $first = false;
-                }echo ']';
+                }
+                echo ']';
             }
             $reviews = DB::table('review_answers')->join('review_items', 'review_items.id', '=', 'review_id')->where('review_items.user_id', $u->id)->get(['prompt_id', 'met', 'review_answers.created_at']);
             echo ',"reviews":'.json_encode($reviews, JSON_THROW_ON_ERROR).'}';

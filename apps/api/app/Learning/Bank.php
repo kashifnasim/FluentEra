@@ -12,10 +12,22 @@ final class Bank
 
     public const DESCRIPTORS = ['Identify or express one familiar detail', 'Exchange practical information', 'Connect a reason to a main point', 'Compare alternatives and constraints', 'Recognize or express a qualified position', 'Interpret or convey a nuanced implication'];
 
+    private const ABILITIES = [
+        'speaking' => ['Name a familiar detail aloud', 'Arrange a simple meeting', 'Give a connected reason', 'Compare alternatives in a short talk', 'Qualify a spoken recommendation', 'Reframe a disagreement with precision'],
+        'writing' => ['Write a simple detail', 'Write a routine arrangement', 'Explain a suggested change', 'Write a comparative recommendation', 'Address a concern diplomatically', 'Qualify a complex proposal'],
+        'listening' => ['Recognize a familiar spoken detail', 'Follow a routine instruction', 'Identify a reason or condition', 'Distinguish constraints in a proposal', 'Recognize a qualified opinion', 'Interpret implied criticism or metaphor'],
+        'reading' => ['Locate an explicit detail', 'Follow a short practical instruction', 'Connect a detail to its purpose', 'Interpret a conditional argument', 'Identify limits on a claim', 'Interpret stance and unstated assumptions'],
+    ];
+
+    public static function ability(string $skill, int $index): string
+    {
+        return self::ABILITIES[$skill][$index];
+    }
+
     public static function item(string $pool, string $skill, int $level): array
     {
         $id = implode('.', [self::VERSION, $pool, $skill, self::LEVELS[$level]]);
-        $base = ['id' => $id, 'skill' => $skill, 'level' => self::LEVELS[$level], 'descriptor' => self::DESCRIPTORS[$level], 'license' => 'FluentEra original', 'calibration' => 'unreviewed'];
+        $base = ['id' => $id, 'skill' => $skill, 'level' => self::LEVELS[$level], 'descriptor' => self::ability($skill, $level), 'license' => 'FluentEra original', 'calibration' => 'unreviewed'];
         if (in_array($skill, ['reading', 'listening'], true)) {
             $data = self::data('reception')[$pool][$skill][$level];
             [$stimulus,$prompt,$answer] = $data;
@@ -60,6 +72,6 @@ final class Bank
         }
 
         // Synthetic reference responses are the entire scope of the fixture assessor.
-        return trim($answer) === $item['anchor'] ? true : null;
+        return app(LearningProvider::class)->matchesReference($item, $answer);
     }
 }

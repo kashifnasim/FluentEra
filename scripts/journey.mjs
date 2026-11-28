@@ -4,8 +4,8 @@ import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 
-const origin = 'http://127.0.0.1:8187';
-const inbox = 'http://127.0.0.1:58087/api/v1';
+const origin = 'http://127.0.0.1:'+Number(process.env.JOURNEY_API_PORT||8187);
+const inbox = 'http://127.0.0.1:'+Number(process.env.INBOX_HTTP_PORT||58087)+'/api/v1';
 const email = randomUUID()+'@example.test', password = randomUUID();
 const bank = JSON.parse(await readFile(new URL('../apps/api/resources/curriculum/reception.json',import.meta.url)));
 const writing = JSON.parse(await readFile(new URL('../apps/api/resources/curriculum/production.json',import.meta.url)));
@@ -65,7 +65,7 @@ try {
   for(const task of plan.tasks){
     const keyed=['listening','reading'].includes(task.skill);
     const i=['A1','A2','B1','B2','C1','C2'].indexOf(task.level);
-    const answer=keyed?bank.practice[task.skill][i][2]:task.skill==='writing'?'Yesterday I go to work.':null;
+    const answer=keyed?bank[task.id.split('.')[0]][task.skill][i][2]:task.skill==='writing'?'Yesterday I go to work.':null;
     const a=await coach(task,plan.id,'initial',answer,null,task.skill==='speaking'?rec:null);
     if(task.skill==='writing'){
       assert.equal(a.feedback.corrected_text,'Yesterday I went to work.');

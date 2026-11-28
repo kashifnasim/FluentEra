@@ -13,3 +13,9 @@ for pool, skills in bank.items():
         audio = subprocess.check_output(["espeak-ng", "--stdout", "-v", "en", "-s", "153", item[0]])
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "pipe:0", "-codec:a", "libmp3lame", "-q:a", "6",
                         str(out / f"original-1.{pool}.listening.{level}.mp3")], input=audio, check=True)
+
+models = json.loads((api / "resources/curriculum/workshop-models.json").read_text())
+for index, example in enumerate(models):
+    audio = subprocess.check_output(["espeak-ng", "--stdout", "-v", "en", "-s", "153", example])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "pipe:0", "-codec:a", "libmp3lame", "-q:a", "6",
+                    str(out / f"workshop-{index}.mp3")], input=audio, check=True)

@@ -35,11 +35,12 @@ final class Planner
                 });
                 $featured = Bank::SKILLS[$rotation % 4];
                 $skills = array_values(array_unique(array_merge([$ordered[0], $featured], $ordered)));
+                $pool = $rotation % 2 ? 'community' : 'practice';
                 $tasks = [];
                 $target = (int) array_search($p['target'], Bank::LEVELS, true);
                 foreach ($skills as $s) {
                     $level = Bank::LEVELS[min($target, $ranks[$s] < 0 ? 2 : $ranks[$s] + 1)];
-                    $tasks[] = $s === 'speaking' ? 'workshop.'.($rotation % count(Workshop::LESSONS)) : "practice.$s.$level";
+                    $tasks[] = $s === 'speaking' ? 'workshop.'.($rotation % count(Workshop::LESSONS)) : "$pool.$s.$level";
                 }
                 $plan = DailyPlan::create(['user_id' => $user->id, 'local_date' => $date, 'timezone' => $p['timezone'], 'minutes' => $p['minutes'], 'tasks' => $tasks]);
             }
@@ -49,6 +50,7 @@ final class Planner
             }
             $ids = array_slice($plan->tasks, 0, $minutes === 15 ? 3 : 4);
             $completed = Attempt::where('user_id', $user->id)->where('plan_id', $plan->id)->where('phase', 'initial')->where('state', 'completed')->pluck('task')->all();
+            $samples = Attempt::where('user_id', $user->id)->where('plan_id', $plan->id)->orderByDesc('created_at')->orderByDesc('id')->get()->unique('task')->keyBy('task');
             $tasks = [];
             $base = intdiv($minutes - 3, count($ids));
             $remainder = ($minutes - 3) % count($ids);
@@ -57,10 +59,13 @@ final class Planner
                 if (in_array($task['skill'], ['speaking', 'writing'], true) && ! empty($p['interests'])) {
                     $task['prompt'] .= ' If it fits, use an example from your interests: '.$p['interests'].'.';
                 }
-                $tasks[] = $task + ['minutes' => $base + ($i === 0 ? $remainder + 3 : 0), 'done' => in_array($id, $completed, true)];
+                $tasks[] = $task + ['minutes' => $base + ($i === 0 ? $remainder + 3 : 0), 'done' => in_array($id, $completed, true), 'latest_attempt' => $samples->get($id)?->id];
             }
 
-            return ['id' => $plan->id, 'local_date' => $date, 'minutes' => $minutes, 'tasks' => $tasks, 'goal' => $p['goal'], 'interests' => $p['interests']];
+            $latest = AssessmentRun::where('user_id', $user->id)->whereNotNull('finished_at')->latest('finished_at')->first();
+            $due = $latest && $latest->pool !== 'checkpoint' && ($latest->finished_at->copy()->addWeeks(2)->isPast() || Attempt::where('user_id', $user->id)->where('created_at', '>', $latest->finished_at)->where('phase', 'initial')->where('state', 'completed')->distinct()->count('task') >= 6);
+
+            return ['reassess_after' => $due ? $latest->id : null, 'id' => $plan->id, 'local_date' => $date, 'minutes' => $minutes, 'tasks' => $tasks, 'goal' => $p['goal'], 'interests' => $p['interests']];
         });
     }
 }

@@ -358,5 +358,185 @@
         "Everyone declined to vote"
       ]
     ]
+  },
+  "community": {
+    "reading": [
+      [
+        "The shop has bread today. Come to the side door.",
+        "Which door should you use?",
+        "The side door",
+        "The front door",
+        "The garage door"
+      ],
+      [
+        "Bring a clean jar on Saturday. The club will fill it with seeds.",
+        "What should you bring?",
+        "An empty jar",
+        "Some flowers",
+        "A small bag of soil"
+      ],
+      [
+        "Our bike workshop starts outside. If the weather changes, look for a note on the gate.",
+        "How can visitors find a new meeting point?",
+        "Read the note at the gate",
+        "Call the local newspaper",
+        "Wait by the bus stop"
+      ],
+      [
+        "The survey cost less online, but several residents asked for paper copies. The team added both formats.",
+        "Why add paper forms?",
+        "To include residents who preferred them",
+        "To shorten the survey",
+        "To stop taking online responses"
+      ],
+      [
+        "A rise in subscriptions followed the new timetable. As fares fell in the same month, the change in timing cannot take all the credit.",
+        "Which claim needs more evidence?",
+        "That the timetable alone caused new subscriptions",
+        "That fares fell",
+        "That more people subscribed"
+      ],
+      [
+        "The minutes describe the vote as a fresh start, yet preserve every previous obligation in a footnote. Renewal here seems chiefly a matter of typography.",
+        "What does the last sentence imply?",
+        "Presentation has changed more than policy",
+        "The footnote cancels the vote",
+        "The writer praises the new typeface"
+      ]
+    ],
+    "listening": [
+      [
+        "Please leave the lamp by the bed.",
+        "Where should the lamp go?",
+        "By the bed",
+        "On the stairs",
+        "Near the stove"
+      ],
+      [
+        "The dance class is full, but you can try the music class at six.",
+        "Which class has space?",
+        "Music",
+        "Dance",
+        "Painting"
+      ],
+      [
+        "I can cover your shift on Friday if you take my Monday morning. Let me know tonight.",
+        "What is the condition for the swap?",
+        "Working Monday morning",
+        "Finishing early Friday",
+        "Calling the manager tomorrow"
+      ],
+      [
+        "A shared desk saves space, but we need to clean it between users. Build that time into the rota.",
+        "What does the speaker want the schedule to include?",
+        "Time for cleaning",
+        "More desks",
+        "Longer meetings"
+      ],
+      [
+        "I welcome the translation, although the difficult part was understanding the form even in my first language.",
+        "What further change is implied?",
+        "Simpler wording",
+        "More languages only",
+        "A larger print run"
+      ],
+      [
+        "It is a remarkably open consultation. Everyone may choose the colour of a bridge whose route has already been fixed.",
+        "What is the speaker implying?",
+        "The meaningful choices were settled earlier",
+        "The bridge will have many routes",
+        "The colours affect its safety"
+      ]
+    ]
+  },
+  "checkpoint": {
+    "reading": [
+      [
+        "The café is next to the bank. I will wait there.",
+        "Where is the café?",
+        "Next to the bank",
+        "Inside the library",
+        "Behind the pool"
+      ],
+      [
+        "Pay for your lunch at the till. Then take the receipt to the kitchen.",
+        "What must you take to the kitchen?",
+        "The receipt",
+        "A menu",
+        "A tray"
+      ],
+      [
+        "The concert ticket includes the bus home. Keep it after you leave the hall.",
+        "Why keep the ticket?",
+        "To travel home",
+        "To book a seat next week",
+        "To buy a drink"
+      ],
+      [
+        "Two suppliers quoted the same fee. One included delivery; the other required collection during office hours.",
+        "Which detail affects the real cost?",
+        "Whether the buyer must collect the order",
+        "The number of quotations",
+        "The name on the invoice"
+      ],
+      [
+        "The report records every appointment offered, including those the patients could not attend. Its claim about access therefore rests on a narrow definition.",
+        "What does the measure leave out?",
+        "Whether patients could actually use the appointment",
+        "How many slots were offered",
+        "The existence of the report"
+      ],
+      [
+        "The exhibition promises to recover forgotten voices. Their words appear only as captions beneath portraits of the collectors, a hierarchy the catalogue calls incidental.",
+        "What does the arrangement suggest?",
+        "The display still privileges the collectors",
+        "The captions contain no original words",
+        "The catalogue rejects the exhibition"
+      ]
+    ],
+    "listening": [
+      [
+        "My shoes are wet. Please bring the dry pair.",
+        "Which shoes are needed?",
+        "The dry pair",
+        "The red pair",
+        "The new pair"
+      ],
+      [
+        "The lift is out of order. The other lift near the café is working.",
+        "How can a visitor go upstairs by lift?",
+        "Use the lift near the café",
+        "Wait for closing time",
+        "Take the bus"
+      ],
+      [
+        "We need a volunteer to open the gate. The caretaker will close it after the game.",
+        "Which task is still available?",
+        "Opening the gate",
+        "Closing the gate",
+        "Playing the final game"
+      ],
+      [
+        "The trial needs a longer run. We started during a holiday, when our usual customers were away.",
+        "Why extend the trial?",
+        "To observe a more typical period",
+        "To hire holiday staff",
+        "To replace the equipment"
+      ],
+      [
+        "I agree with the aim. My reservation is that the staff expected to deliver it were never asked about the timetable.",
+        "What is the speaker concerned about?",
+        "Whether the plan is feasible for those doing the work",
+        "Whether the aim has any value",
+        "Whether staff understand the aim"
+      ],
+      [
+        "They call the new hall a gift. An unusual gift, perhaps, when the recipient must pay to keep the doors open for the donor's events.",
+        "What assumption is being questioned?",
+        "That the arrangement benefits the recipient without obligations",
+        "That the hall will ever open",
+        "That the donor owns the old hall"
+      ]
+    ]
   }
 }

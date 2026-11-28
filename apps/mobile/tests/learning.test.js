@@ -1,48 +1,112 @@
 import React from "react";
-import {render,screen,fireEvent} from "@testing-library/react-native";
-import {Diagnostic} from "../src/features/Diagnostic";
-import {Session} from "../src/features/Practice";
-import {Today} from "../src/features/Today";
-import {SignIn} from "../src/features/Account";
-import {api} from "../src/lib/api";
-jest.mock("../src/lib/api",()=>({api:jest.fn(),base:"http://127.0.0.1:8187/api/v1",sessionKey:"test"}));
-beforeEach(()=>jest.clearAllMocks());
-const reading={id:"practice.reading.B1",skill:"reading",prompt:"Where will the class meet?",descriptor:"Find a detail",passage:"Join us in the hall.",options:["Hall","Garden","Shop"],transfer:"Where will the new group meet?"};
+import { render, screen, fireEvent } from "@testing-library/react-native";
+import { Diagnostic } from "../src/features/Diagnostic";
+import { Session } from "../src/features/Practice";
+import { Today } from "../src/features/Today";
+import { SignIn } from "../src/features/Account";
+import { api } from "../src/lib/api";
+jest.mock("../src/lib/api", () => ({
+  api: jest.fn(),
+  base: "http://127.0.0.1:8187/api/v1",
+  sessionKey: "test",
+}));
+beforeEach(() => jest.clearAllMocks());
+const reading = {
+  id: "practice.reading.B1",
+  skill: "reading",
+  prompt: "Where will the class meet?",
+  descriptor: "Find a detail",
+  passage: "Join us in the hall.",
+  options: ["Hall", "Garden", "Shop"],
+  transfer: "Where will the new group meet?",
+};
 
-test("denied microphone permits skipping and preserves the assessment hub",async()=>{
-  const run={id:"run",next:{speaking:{id:"speech",skill:"speaking",prompt:"Tell a story."}},results:null};
-  api.mockResolvedValue({...run,next:{speaking:null}});
-  await render(<Diagnostic initial={run} back={jest.fn()}/>);
-  await fireEvent.press(screen.getByRole("button",{name:"speaking"}));
-  await fireEvent.press(screen.getByRole("button",{name:"Record a response"}));
+test("denied microphone permits skipping and preserves the assessment hub", async () => {
+  const run = {
+    id: "run",
+    next: {
+      speaking: { id: "speech", skill: "speaking", prompt: "Tell a story." },
+    },
+    results: null,
+  };
+  api.mockResolvedValue({ ...run, next: { speaking: null } });
+  await render(<Diagnostic recordingEnabled initial={run} back={jest.fn()} />);
+  await fireEvent.press(screen.getByRole("button", { name: "speaking" }));
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Record a response" }),
+  );
   expect(await screen.findByText(/Microphone access is off/)).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole("button",{name:"Skip this skill"}));
-  expect(api).toHaveBeenCalledWith("/assessments/run/attempts","POST",expect.objectContaining({skip:true}));
-  expect(await screen.findByRole("button",{name:"speaking · finished"})).toBeDisabled();
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Skip this skill" }),
+  );
+  expect(api).toHaveBeenCalledWith(
+    "/assessments/run/attempts",
+    "POST",
+    expect.objectContaining({ skip: true }),
+  );
+  expect(
+    await screen.findByRole("button", { name: "speaking · finished" }),
+  ).toBeDisabled();
 });
-test("daily comprehension reveals its explanation after submission and supports retry",async()=>{
-  api.mockResolvedValue({id:"sample",state:"completed",response:"Hall",feedback:{strengths:[],issues:[],evidence_limitations:[],explanation:"The passage says hall.",retry_prompt:"Read again.",transfer_prompt:"Try a new place."}});
-  await render(<Session task={reading} plan="plan" back={jest.fn()}/>);
+test("daily comprehension reveals its explanation after submission and supports retry", async () => {
+  api.mockResolvedValue({
+    id: "sample",
+    state: "completed",
+    response: "Hall",
+    feedback: {
+      strengths: [],
+      issues: [],
+      evidence_limitations: [],
+      explanation: "The passage says hall.",
+      retry_prompt: "Read again.",
+      transfer_prompt: "Try a new place.",
+    },
+  });
+  await render(<Session task={reading} plan="plan" back={jest.fn()} />);
   expect(screen.queryByText("The passage says hall.")).toBeNull();
-  await fireEvent.press(screen.getByRole("button",{name:"Hall"}));
+  await fireEvent.press(screen.getByRole("button", { name: "Hall" }));
   expect(await screen.findByText("The passage says hall.")).toBeOnTheScreen();
-  await fireEvent.press(screen.getByRole("button",{name:"Retry this pattern"}));
-  expect(screen.getByRole("button",{name:"Garden"})).toBeOnTheScreen();
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Retry this pattern" }),
+  );
+  expect(screen.getByRole("button", { name: "Garden" })).toBeOnTheScreen();
 });
-test("Today recovers from an offline load and opens the persisted plan task",async()=>{
-  api.mockImplementation(async(route)=>{if(route==="/reviews")return {reviews:[]};throw Error("Offline")});
-  const openTask=jest.fn();
-  await render(<Today profile={{goal:"Give directions"}} openTask={openTask} />);
+test("Today recovers from an offline load and opens the persisted plan task", async () => {
+  api.mockImplementation(async (route) => {
+    if (route === "/reviews") return { reviews: [] };
+    throw Error("Offline");
+  });
+  const openTask = jest.fn();
+  await render(
+    <Today profile={{ goal: "Give directions" }} openTask={openTask} />,
+  );
   expect(await screen.findByText("Offline")).toBeOnTheScreen();
-  api.mockImplementation(async(route)=>route==="/reviews"?{reviews:[]}:{id:"p",minutes:20,local_date:"2026-11-28",tasks:[{...reading,minutes:5,done:false}]});
-  await fireEvent.press(screen.getByRole("button",{name:"Reload plan"}));
-  await fireEvent.press(await screen.findByRole("button",{name:"Start reading"}));
-  expect(openTask).toHaveBeenCalledWith(expect.objectContaining({id:reading.id}),"p");
+  api.mockImplementation(async (route) =>
+    route === "/reviews"
+      ? { reviews: [] }
+      : {
+          id: "p",
+          minutes: 20,
+          local_date: "2026-11-28",
+          tasks: [{ ...reading, minutes: 5, done: false }],
+        },
+  );
+  await fireEvent.press(screen.getByRole("button", { name: "Reload plan" }));
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Start reading" }),
+  );
+  expect(openTask).toHaveBeenCalledWith(
+    expect.objectContaining({ id: reading.id }),
+    "p",
+  );
 });
-test("sign-in failure stays accessible and does not create a local session",async()=>{
-  api.mockRejectedValue(Error("Check your passphrase."));const onLogin=jest.fn();
-  await render(<SignIn onLogin={onLogin}/>);
-  await fireEvent.press(screen.getByRole("button",{name:"Sign in"}));
-  expect(await screen.findByRole("alert")).toHaveTextContent("Check your passphrase.");
+test("sign-in failure stays accessible and does not create a local session", async () => {
+  api.mockRejectedValue(Error("Check your passphrase."));
+  const onLogin = jest.fn();
+  await render(<SignIn onLogin={onLogin} />);
+  await fireEvent.press(screen.getByRole("button", { name: "Sign in" }));
+  expect(await screen.findByRole("alert")).toHaveTextContent(
+    "Check your passphrase.",
+  );
   expect(onLogin).not.toHaveBeenCalled();
 });

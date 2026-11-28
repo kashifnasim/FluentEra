@@ -19,7 +19,12 @@ final class Diagnostic
                 return null;
             }
             $level = array_search($last['level'], Bank::LEVELS, true) + ($last['met'] === true ? 1 : -1);
-            if ($level < 0 || $level > 5 || in_array(Bank::LEVELS[$level], array_column($entries, 'level'), true)) {
+            // At a reversal, collect a lower neighbouring item to corroborate the boundary.
+            $seen = array_column($entries, 'level');
+            if (isset(Bank::LEVELS[$level]) && in_array(Bank::LEVELS[$level], $seen, true) && $last['met'] === true) {
+                $level = array_search($last['level'], Bank::LEVELS, true) - 1;
+            }
+            if ($level < 0 || $level > 5 || in_array(Bank::LEVELS[$level], $seen, true)) {
                 return null;
             }
         }
@@ -45,7 +50,7 @@ final class Diagnostic
             }
             $results[$skill] = ['range' => $range, 'reason' => $range ? 'Limited independent evidence on neighbouring tasks. This fixture estimate is uncalibrated.' : 'Insufficient independent evidence at neighbouring levels.',
                 'observations' => array_map(fn ($e) => ['task' => $e['item'], 'observed' => $e['observation'], 'at' => $e['at'], 'excerpt' => $e['excerpt']], $entries),
-                'next' => Bank::DESCRIPTORS[min(5, ($levels ? max($levels) : 1) + 1)], 'rubric' => 'skill-1', 'provider' => 'fixture-1',
+                'next' => Bank::ability($skill, min(5, ($levels ? max($levels) : 1) + 1)), 'rubric' => 'skill-1', 'provider' => 'fixture-1',
                 'limitations' => $skill === 'speaking' ? ['Interaction, pronunciation, timing and intonation are unassessed.'] : []];
         }
 

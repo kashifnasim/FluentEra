@@ -10,7 +10,7 @@ final class Subscription
 {
     public static function state(User $user): array
     {
-        $row = DB::table('entitlements')->where('user_id', $user->id)->first();
+        $row = DB::table('entitlements')->where('user_id', $user->id)->where('source', config('learning.billing'))->first();
         $active = $row && CarbonImmutable::parse($row->expires_at)->isFuture();
         $tier = $active ? 'subscriber' : 'free';
 
@@ -28,7 +28,7 @@ final class Subscription
                 return;
             }
             $row = DB::table('entitlements')->where('user_id', $userId)->first();
-            if ($row && ($row->event_ms > $when || ($row->event_ms === $when && CarbonImmutable::parse($row->expires_at)->lte($expiry)))) {
+            if ($row && $row->source === $source && ($row->event_ms > $when || ($row->event_ms === $when && CarbonImmutable::parse($row->expires_at)->lte($expiry)))) {
                 return;
             }
             DB::table('entitlements')->updateOrInsert(['user_id' => $userId], ['source' => $source, 'event_ms' => $when, 'expires_at' => $expiry->utc()]);

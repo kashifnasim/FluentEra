@@ -1,32 +1,126 @@
-import {useEffect,useState} from "react";
+import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
-import {api,sessionKey,type Profile} from "../lib/api";
-import {SignIn,Preferences} from "../features/Account";
-import {Page,Body,Button,useAction} from "../components/UI";
-import {Diagnostic,type Run} from "../features/Diagnostic";
-import {Today} from "../features/Today";
-import {Session,type Task} from "../features/Practice";
-import {Privacy,cancelReminder} from "../features/Privacy";
-export default function Home(){
-  const [privacy,setPrivacy]=useState(false);
-  async function clearSession(){await SecureStore.deleteItemAsync(sessionKey);setPrivacy(false);setProfile(null);await cancelReminder()}
-  const [plan,setPlan]=useState("");
-  const [task,setTask]=useState<Task|null>(null);
-  const [diagnostic,setDiagnostic]=useState<Run|null>(null);
-  const [p,setProfile]=useState<Profile|null>(null),[editing,setEditing]=useState(false),[loading,setLoading]=useState(true),[loadError,setLoadError]=useState("");
-  const {run,status}=useAction();
-  const [reload,requestReload]=useState(0);
-  useEffect(()=>{
-    let active=true;
-    async function load(){return await SecureStore.getItemAsync(sessionKey)?api<Profile>("/me/profile"):null}
-    load().then(value=>{if(active){setProfile(value);setLoadError("")}}).catch(e=>{if(active)setLoadError(e.message)}).finally(()=>{if(active)setLoading(false)});
-    return ()=>{active=false};
-  },[reload]);
-  if(loading||loadError)return <Page title="Opening your workspace"><Body>{loadError||"Loading your preferences…"}</Body>{loadError&&<><Button label="Try again" onPress={()=>{setLoading(true);requestReload(reload+1)}}/><Button secondary label="Sign in again" onPress={()=>run(async()=>{await SecureStore.deleteItemAsync(sessionKey);setLoadError("");setProfile(null)})}/>{status}</>}</Page>;
-  if(!p)return <SignIn onLogin={setProfile}/>;
-  if(editing||!p.consent_version)return <Preferences initial={p} onSave={v=>{setProfile(v);setEditing(false)}}/>;
-  if(privacy)return <Privacy back={()=>setPrivacy(false)} deleted={clearSession}/>;
-  if(task)return <Session task={task} plan={plan} back={()=>setTask(null)}/>;
-  if(diagnostic)return <Diagnostic initial={diagnostic} back={()=>setDiagnostic(null)}/>;
-  return <Today profile={p} openTask={(t,id)=>{setTask(t);setPlan(id)}} assess={setDiagnostic} settings={()=>setEditing(true)} account={()=>setPrivacy(true)} logout={async()=>{await api("/logout","POST");await clearSession()}}/>
+import { api, sessionKey, type Profile } from "../lib/api";
+import { SignIn, Preferences } from "../features/Account";
+import { Page, Body, Button, useAction } from "../components/UI";
+import { Diagnostic, type Run } from "../features/Diagnostic";
+import { Today } from "../features/Today";
+import { Session, type Task } from "../features/Practice";
+import { Privacy, cancelReminder } from "../features/Privacy";
+export default function Home() {
+  const [privacy, setPrivacy] = useState(false);
+  async function clearSession() {
+    await SecureStore.deleteItemAsync(sessionKey);
+    setPrivacy(false);
+    setProfile(null);
+    await cancelReminder();
+  }
+  const [plan, setPlan] = useState("");
+  const [task, setTask] = useState<Task | null>(null);
+  const [diagnostic, setDiagnostic] = useState<Run | null>(null);
+  const [p, setProfile] = useState<Profile | null>(null),
+    [editing, setEditing] = useState(false),
+    [loading, setLoading] = useState(true),
+    [loadError, setLoadError] = useState("");
+  const { run, status } = useAction();
+  const [reload, requestReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      return (await SecureStore.getItemAsync(sessionKey))
+        ? api<Profile>("/me/profile")
+        : null;
+    }
+    load()
+      .then((value) => {
+        if (active) {
+          setProfile(value);
+          setLoadError("");
+        }
+      })
+      .catch((e) => {
+        if (active) setLoadError(e.message);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [reload]);
+  if (loading || loadError)
+    return (
+      <Page title="Opening your workspace">
+        <Body>{loadError || "Loading your preferences…"}</Body>
+        {loadError && (
+          <>
+            <Button
+              label="Try again"
+              onPress={() => {
+                setLoading(true);
+                requestReload(reload + 1);
+              }}
+            />
+            <Button
+              secondary
+              label="Sign in again"
+              onPress={() =>
+                run(async () => {
+                  await SecureStore.deleteItemAsync(sessionKey);
+                  setLoadError("");
+                  setProfile(null);
+                })
+              }
+            />
+            {status}
+          </>
+        )}
+      </Page>
+    );
+  if (!p) return <SignIn onLogin={setProfile} />;
+  if (editing || !p.consent_version)
+    return (
+      <Preferences
+        initial={p}
+        onSave={(v) => {
+          setProfile(v);
+          setEditing(false);
+        }}
+      />
+    );
+  if (privacy)
+    return <Privacy back={() => setPrivacy(false)} deleted={clearSession} />;
+  if (task)
+    return (
+      <Session
+        recordingEnabled={p.microphone && p.ai}
+        task={task}
+        plan={plan}
+        back={() => setTask(null)}
+      />
+    );
+  if (diagnostic)
+    return (
+      <Diagnostic
+        recordingEnabled={p.microphone && p.ai}
+        initial={diagnostic}
+        back={() => setDiagnostic(null)}
+      />
+    );
+  return (
+    <Today
+      profile={p}
+      openTask={(t, id) => {
+        setTask(t);
+        setPlan(id);
+      }}
+      assess={setDiagnostic}
+      settings={() => setEditing(true)}
+      account={() => setPrivacy(true)}
+      logout={async () => {
+        await api("/logout", "POST");
+        await clearSession();
+      }}
+    />
+  );
 }

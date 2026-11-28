@@ -12,10 +12,10 @@ final class Practice
         if ($task === 'duration-speaking') {
             return ['id' => $task, 'skill' => 'speaking', 'level' => null, 'descriptor' => 'Explain a duration', 'prompt' => $phase === 'transfer' ? 'Tell a new colleague how long you have studied a subject.' : 'Tell a neighbour how long you have lived somewhere.', 'transfer' => 'Tell a new colleague how long you have studied a subject.'];
         }
-        abort_unless(preg_match('/^practice\.(speaking|writing|listening|reading)\.(A1|A2|B1|B2|C1|C2)$/D', $task, $m), 422, 'Unknown practice task.');
-        $index = array_search($m[2], Bank::LEVELS, true);
-        $transfer = Bank::item('transfer', $m[1], $index);
-        $item = $phase === 'transfer' ? $transfer : Bank::item('practice', $m[1], $index);
+        abort_unless(preg_match('/^(practice|community)\.(speaking|writing|listening|reading)\.(A1|A2|B1|B2|C1|C2)$/D', $task, $m), 422, 'Unknown practice task.');
+        $index = array_search($m[3], Bank::LEVELS, true);
+        $transfer = Bank::item('transfer', $m[2], $index);
+        $item = $phase === 'transfer' ? $transfer : Bank::item($m[1], $m[2], $index);
 
         return array_merge($item, ['id' => $task, 'transfer' => $transfer['prompt']]);
     }
@@ -29,12 +29,13 @@ final class Practice
             $view['audio'] = '/stimuli/'.Bank::VERSION.'.'.$task.'.mp3';
         }
         $view['transfer'] = $item['transfer'];
+        $view += array_intersect_key($item, array_flip(['example', 'model_audio', 'picture']));
         if (isset($item['options'])) {
             $secondary = self::item($task, 'transfer');
             $view['transfer_item'] = Bank::present($secondary);
             if ($item['skill'] === 'listening') {
                 $view['caption'] = $item['stimulus'];
-                $view['transfer_item']['audio'] = '/stimuli/'.Bank::VERSION.'.'.str_replace('practice.', 'transfer.', $task).'.mp3';
+                $view['transfer_item']['audio'] = '/stimuli/'.Bank::VERSION.'.'.preg_replace('/^[^.]+/', 'transfer', $task).'.mp3';
             }
         }
 

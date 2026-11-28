@@ -15,6 +15,14 @@
     "transfer": {
       "speaking": "a volunteer briefing",
       "writing": "a skills exchange"
+    },
+    "community": {
+      "speaking": "a neighbourhood concert",
+      "writing": "a volunteer induction"
+    },
+    "checkpoint": {
+      "speaking": "a local makers fair",
+      "writing": "a community open day"
     }
   },
   "tasks": [

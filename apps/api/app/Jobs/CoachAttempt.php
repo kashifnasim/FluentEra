@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Learning\FixtureCoach;
+use App\Learning\LearningProvider;
 use App\Learning\Practice;
 use App\Learning\Review;
 use App\Models\Attempt;
@@ -52,10 +53,29 @@ final class CoachAttempt implements ShouldQueue
                 }
                 $provided = $text !== '';
                 if (! $provided) {
-                    $text = FixtureCoach::transcript($rec->fingerprint) ?? '';
+                    $text = app(LearningProvider::class)->transcript($rec->fingerprint) ?? '';
                 }
             }
-            $feedback = isset($item['options']) ? Practice::comprehension($item, $text) : FixtureCoach::coach($text, $item['transfer']);
+            if (isset($item['options'])) {
+                $feedback = Practice::comprehension($item, $text);
+            } else {
+                try {
+                    $raw = app(LearningProvider::class)->coach($text, $item['transfer']);
+                    if (strlen($raw) > 32768) {
+                        throw new \UnexpectedValueException('Output exceeds limit.');
+                    }
+                    $payload = json_decode($raw, true, 16, JSON_THROW_ON_ERROR);
+                    if (! is_array($payload)) {
+                        throw new \UnexpectedValueException('Invalid response.');
+                    }
+                    $feedback = FixtureCoach::validate($payload, $text);
+                } catch (\JsonException|\UnexpectedValueException $error) {
+                    Budget::end($a->id, false);
+                    $a->update(['state' => 'failed']);
+
+                    return;
+                }
+            }
             if ($a->skill === 'speaking') {
                 $feedback['transcript'] = $text ?: null;
                 $feedback['transcript_source'] = $provided ? 'learner-entered' : ($text ? 'synthetic audio fixture' : 'unavailable');

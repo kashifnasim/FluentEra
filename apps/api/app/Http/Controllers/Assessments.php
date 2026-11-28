@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Learning\Bank;
 use App\Learning\Diagnostic;
-use App\Learning\FixtureCoach;
+use App\Learning\LearningProvider;
 use App\Models\AssessmentRun;
 use App\Models\Recording;
 use App\Models\User;
@@ -31,7 +31,7 @@ final class Assessments
 
     public function start(Request $r)
     {
-        $r->validate(['followup' => 'sometimes|boolean']);
+        $r->validate(['followup' => 'sometimes|boolean', 'after' => 'nullable|uuid']);
         abort_unless($r->user()->settings()['adult'], 403, 'Complete your learning preferences.');
 
         return DB::transaction(function () use ($r) {
@@ -39,6 +39,13 @@ final class Assessments
             $pool = $r->boolean('followup') ? 'followup' : 'diagnostic';
             if ($pool === 'followup') {
                 abort_unless(AssessmentRun::where('user_id', $r->user()->id)->where('pool', 'diagnostic')->whereNotNull('finished_at')->exists(), 409, 'Finish the initial diagnostic first.');
+            }
+            if ($r->filled('after')) {
+                $previous = $this->owned($r, $r->input('after'))->whereNotNull('finished_at')->firstOrFail();
+                $pool = match ($previous->pool) {
+                    'diagnostic' => 'followup','followup' => 'checkpoint',default => null
+                };
+                abort_unless($pool, 409, 'You have completed this edition of the held-out item bank.');
             }
             $run = AssessmentRun::firstOrCreate(['user_id' => $r->user()->id, 'pool' => $pool], ['evidence' => []]);
 
@@ -72,14 +79,14 @@ final class Assessments
             if (! $skipped && $skill === 'speaking') {
                 abort_unless(isset($v['recording_id']) && $r->user()->settings()['microphone'], 422, 'Record a response or skip.');
                 $recording = Recording::available($r->user()->id, $v['recording_id']);
-                $text = FixtureCoach::transcript($recording->fingerprint) ?? '';
+                $text = app(LearningProvider::class)->transcript($recording->fingerprint) ?? '';
             }
             abort_if(! $skipped && $skill !== 'speaking' && $text === '', 422, 'Enter a response or skip.');
             $met = $skipped ? null : Bank::evaluate($item, $text);
             $observation = match ($met) {
                 true => isset($item['options']) ? 'Selected the source-supported answer.' : 'Matched the task-specific synthetic reference response.',false => 'The source does not support the selected answer.',null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
             };
-            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
+            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'recording_id' => $recording->id ?? null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
             $run->evidence = $e;
             $run->save();
 

@@ -32,6 +32,7 @@ final class Recordings
     public function upload(Request $r, string $id)
     {
         abort_unless($r->user()->settings()['microphone'], 403);
+        Recording::where('user_id', $r->user()->id)->findOrFail($id, ['id']);
         $r->validate(['audio' => 'required|file|max:3072']);
         $file = $r->file('audio');
         $media = $file->getRealPath();
@@ -44,14 +45,16 @@ final class Recordings
         abort_unless($probe->isSuccessful() && count($streams) === 1 && $streams[0]['codec_name'] === 'aac' && $streams[0]['codec_type'] === 'audio' && $seconds > 0 && $seconds <= 91, 422, 'Use an AAC recording of up to 90 seconds.');
 
         return DB::transaction(function () use ($r, $id, $file, $seconds) {
-            $rec = Recording::where('user_id', $r->user()->id)->lockForUpdate()->findOrFail($id);
+            $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless($user->settings()['microphone'], 403);
+            $rec = Recording::where('user_id', $user->id)->lockForUpdate()->findOrFail($id);
             abort_if($rec->expires_at?->isPast(), 410, 'Recording expired.');
             $bytes = $file->get();
             $hash = hash('sha256', $bytes);
             if ($rec->fingerprint) {
                 abort_unless(hash_equals($rec->fingerprint, $hash), 409, 'The recording has already been uploaded.');
             } else {
-                $rec->forceFill(['audio' => base64_encode($bytes), 'fingerprint' => $hash, 'seconds' => $seconds, 'expires_at' => $r->user()->settings()['save_audio'] ? null : now()->addDays(30)])->save();
+                $rec->forceFill(['audio' => base64_encode($bytes), 'fingerprint' => $hash, 'seconds' => $seconds, 'expires_at' => $user->settings()['save_audio'] ? null : now()->addDays(30)])->save();
             }
 
             return ['id' => $rec->id, 'seconds' => $rec->seconds];

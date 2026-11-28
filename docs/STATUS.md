@@ -76,3 +76,13 @@ The worker reserves per-user/global day and month budgets before dispatch, settl
 - PostgreSQL exposed foreign-key creation order that SQLite accepted. Deferring the self-reference until the attempts table has a primary key fixed the migration; all outstanding PostgreSQL migrations ran successfully.
 - `npm test` passed four React Native interaction tests covering microphone denial/skip, response and retry, an offline plan recovery and accessible sign-in errors.
 - Earlier remote PHP lint failed on four files; a fresh Pint cache identified and corrected their formatting. Removed an unused server-component peer from test dependencies and replaced a vulnerable glob dependency chain with the React Native Jest preset. npm reported zero advisories. Draft PR #1 is open. Native simulator CI and clean-checkout verification are next.
+
+## M7 hardening and native dependency correction
+
+The first macOS 26/Xcode 26.6 simulator job could not install RevenueCat 12's required PurchasesHybridCommon 21.0.0. CocoaPods trunk had published through 20.15.0. RevenueCat React Native 11.1.0 pins that version and supports Test Store. Its types and the full npm audit pass.
+
+Hardening added account-level consent checks before native capture, HTTPS enforcement outside loopback, redacted exception logging, mode-isolated entitlements, malformed/refused coach output rejection and recovery, original model audio, picture description, shadowing, sample resume, a second held-out reassessment, and lower-boundary diagnostic corroboration. A second practice pool varies the learning context. The Today screen offers a fresh check after two weeks or six distinct completed contexts. After both held-out pools are used, additional calibrated items are needed.
+
+- `composer test` passed 15 tests and 395 assertions. Newly covers malformed provider output, invalid media, cross-owner writes, expiry pruning, beginner ranges and held-out exhaustion.
+- `scripts/check-restore` passed on PostgreSQL. It created two temporary scratch databases, backed up a synthetic encrypted learner profile, restored and decrypted it, and removed both scratch databases.
+- `npm audit` reported zero vulnerabilities; `npm run lint && npm run typecheck` and four mobile interaction tests passed. The earlier branch's Linux API and iOS bundle jobs passed. Simulator evidence for the corrected dependency is pending.

@@ -4,9 +4,7 @@
     "slug": "fluentera",
     "version": "0.1.0",
     "scheme": "fluentera",
-    "platforms": [
-      "ios"
-    ],
+    "platforms": ["ios"],
     "ios": {
       "bundleIdentifier": "com.fluentera.dev"
     },

@@ -14,6 +14,8 @@ final class Workshop
         ['Statement–Reason–Example', 'State your idea, explain why and give one concrete example.', 'Give a short opinion about working outside.', 'Give a short opinion about learning with a partner.'],
         ['Three-word story', 'Connect three words in one short fictional story.', 'Tell a story with a key, a ticket and a window.', 'Tell another story with a map, a letter and a bell.'],
         ['Think in English', 'Describe one immediate action, then add a detail in English.', 'Imagine making tea. Narrate each step.', 'Imagine packing a bag. Narrate each step.'],
+        ['Listen and shadow', 'Listen once, then repeat a short phrase at your own pace.', 'Repeat the invitation, then make it your own.', 'Invite a friend to a different place.'],
+        ['Picture description', 'Separate what you see from what you imagine.', 'Describe this park scene. What can you observe, and what might have happened?', 'Imagine arriving at a different meeting place. Describe what you might find.'],
     ];
 
     public static function item(int $i, string $phase): array
@@ -21,6 +23,8 @@ final class Workshop
         abort_unless(isset(self::LESSONS[$i]), 422);
         [$framework,$instruction,$prompt,$transfer] = self::LESSONS[$i];
 
-        return ['id' => 'workshop.'.$i, 'skill' => 'speaking', 'descriptor' => $framework.' · '.$instruction, 'level' => null, 'prompt' => $phase === 'transfer' ? $transfer : $prompt, 'transfer' => $transfer];
+        $examples = json_decode(file_get_contents(resource_path('curriculum/workshop-models.json')), true, flags: JSON_THROW_ON_ERROR);
+
+        return ['example' => $examples[$i], 'model_audio' => "/stimuli/workshop-$i.mp3", 'picture' => $i === 10 ? '/stimuli/park-bench.png' : null, 'id' => 'workshop.'.$i, 'skill' => 'speaking', 'descriptor' => $framework.' · '.$instruction, 'level' => null, 'prompt' => $phase === 'transfer' ? $transfer : $prompt, 'transfer' => $transfer];
     }
 }
