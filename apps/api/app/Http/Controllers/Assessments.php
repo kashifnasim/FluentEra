@@ -84,7 +84,9 @@ final class Assessments
             abort_if(! $skipped && $skill !== 'speaking' && $text === '', 422, 'Enter a response or skip.');
             $met = $skipped ? null : Bank::evaluate($item, $text);
             $observation = match ($met) {
-                true => isset($item['options']) ? 'Selected the source-supported answer.' : 'Matched the task-specific synthetic reference response.',false => 'The source does not support the selected answer.',null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
+                true => isset($item['options']) ? 'Selected the source-supported answer.' : 'Matched the task-specific synthetic reference response.',
+                false => $item['partial_observation'] ?? 'The source does not support the selected answer.',
+                null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
             };
             $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'recording_id' => $recording->id ?? null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
             $run->evidence = $e;

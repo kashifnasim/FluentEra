@@ -15,7 +15,7 @@ final class Diagnostic
         $level = 2;
         if ($entries) {
             $last = end($entries);
-            if ($last['skipped']) {
+            if ($last['skipped'] || $last['met'] === null) {
                 return null;
             }
             $level = array_search($last['level'], Bank::LEVELS, true) + ($last['met'] === true ? 1 : -1);

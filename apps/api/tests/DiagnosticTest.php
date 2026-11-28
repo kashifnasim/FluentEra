@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Learning\Bank;
+use App\Learning\FixtureCoach;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -53,6 +54,37 @@ final class DiagnosticTest extends TestCase
                     }
                 }
             }
+        }
+    }
+
+    public function test_productive_branching_distinguishes_missing_evidence_from_an_observable_omission(): void
+    {
+        $user = User::create(['email' => 'fixture@example.test', 'password' => 'synthetic-password']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true]])->save();
+        Sanctum::actingAs($user);
+        $run = $this->postJson('/api/v1/assessments')->json();
+        $url = '/api/v1/assessments/'.$run['id'];
+        foreach ([2, 1, 0] as $level) {
+            $task = Bank::item('diagnostic', 'writing', $level);
+            $this->postJson("$url/attempts", ['skill' => 'writing', 'item' => $task['id'], 'answer' => $level === 2 ? $task['partial'] : $task['anchor']])->assertOk();
+        }
+        $this->postJson("$url/finish")->assertJsonPath('results.writing.range', ['A1', 'A2'])->assertJsonPath('results.writing.observations.0.observed', Bank::item('diagnostic', 'writing', 2)['partial_observation']);
+        $follow = $this->postJson('/api/v1/assessments', ['after' => $run['id']])->json();
+        $url = '/api/v1/assessments/'.$follow['id'];
+        $this->postJson("$url/attempts", ['skill' => 'writing', 'item' => $follow['next']['writing']['id'], 'answer' => 'An uncalibrated original response.'])->assertOk()->assertJsonPath('next.writing', null);
+        $this->postJson("$url/finish")->assertJsonPath('results.writing.range', null);
+    }
+
+    public function test_each_speaking_assessment_has_grounded_audio_at_every_level(): void
+    {
+        foreach (['diagnostic', 'followup', 'checkpoint'] as $pool) {
+            foreach (array_keys(Bank::LEVELS) as $index) {
+                $task = Bank::item($pool, 'speaking', $index);
+                $path = __DIR__."/Fixtures/$pool-$index.m4a";
+                $this->assertSame($task['anchor'], FixtureCoach::transcript(hash_file('sha256', $path)));
+                $this->assertArrayNotHasKey('partial', Bank::present($task));
+            }
+            $this->assertSame(Bank::item($pool, 'speaking', 2)['partial'], FixtureCoach::transcript(hash_file('sha256', __DIR__."/Fixtures/$pool-partial-2.m4a")));
         }
     }
 }

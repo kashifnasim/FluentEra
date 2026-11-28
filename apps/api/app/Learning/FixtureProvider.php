@@ -16,6 +16,10 @@ final class FixtureProvider implements LearningProvider
 
     public function matchesReference(array $task, string $response): ?bool
     {
-        return trim($response) === $task['anchor'] ? true : null;
+        return match (trim($response)) {
+            $task['anchor'] => true,
+            $task['partial'] => false,
+            default => null,
+        };
     }
 }

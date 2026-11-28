@@ -39,8 +39,9 @@ final class Bank
         $data = self::data('production');
         [$prompt,$anchor] = $data['tasks'][$level];
         $context = $data['contexts'][$pool][$skill];
+        [$partial,$observation] = $data['partial_examples'][$level];
 
-        return $base + ['prompt' => sprintf($prompt, $context), 'anchor' => sprintf($anchor, $context)];
+        return $base + ['prompt' => sprintf($prompt, $context), 'anchor' => sprintf($anchor, $context), 'partial' => sprintf($partial, $context), 'partial_observation' => $observation];
     }
 
     private static function data(string $name): array

@@ -110,3 +110,13 @@ Today reserves three minutes for a due review inside the selected session length
 At 8e5e9f0 the isolated validation checkout applied both subsequent PostgreSQL migrations, passed all three HTTP journey groups, restored and decrypted the synthetic profile, and passed fresh Pint, 18 tests / 415 assertions and Composer audit. [GitHub fixture verification](https://github.com/kashifnasim/FluentEra/actions/runs/46194072784)
 
 Sandbox restore now configures the learner's SDK identity independently of the current offering. Both the RevenueCat Test Store and development-signed Apple sandbox paths passed mocked native SDK restore tests. `npm run lint && npm run typecheck && npm test` passed with eight mobile tests. External purchase and webhook verification still require the account and device prerequisites in RELEASE.md.
+
+## Independent reassessment verification
+
+The HTTP journey now finishes a second four-skill assessment on unseen items, then reads both results and their disjoint task evidence from history. The synthetic responses support B1–B2 initially and B2–C1 on the follow-up. This comparison verifies the evidence pipeline. Learning efficacy in people requires a pilot.
+
+Original synthetic recordings cover all six levels in each independent speaking pool. The fixture assessor recognizes exact full and partial references. A known omission can select an easier task and cites the missing element. An unrecognized response stops sampling that skill and supplies no evidence to lower an estimate. The original recording fingerprints remain valid.
+
+- `python3 scripts/render-assessment-fixtures.py` rendered the additional AAC files offline. Fresh Pint and `composer test` passed (20 tests, 462 assertions).
+- `node scripts/journey.mjs` passed all three groups on local PostgreSQL, Redis and Mailpit with a separate queue worker, including both completed assessments and export of six playable recordings.
+- In the clean checkout, `npm ci && npm run lint && npm run typecheck && npm test && npm run bundle && npm audit` passed. Eight mobile tests ran, Metro exported 1,271 iOS modules and npm reported zero vulnerabilities.

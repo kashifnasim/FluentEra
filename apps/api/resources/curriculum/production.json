@@ -25,6 +25,14 @@
       "writing": "a community open day"
     }
   },
+  "partial_examples": [
+    ["I can come to %s.", "The response confirms attendance and leaves the time unspecified."],
+    ["Let's meet at ten for %s.", "The response gives a time and leaves the meeting place unspecified."],
+    ["I suggest moving %s to Friday.", "The response proposes a change and leaves the reason unspecified."],
+    ["For %s, I recommend the hall.", "The response recommends a venue and leaves the comparison unspecified."],
+    ["The upper room is quieter for %s.", "The response mentions quiet and leaves the access concern unaddressed."],
+    ["For %s, everyone should get the same time.", "The response proposes equal time and leaves the requested qualification unspecified."]
+  ],
   "tasks": [
     [
       "Say when you can join %s.",
