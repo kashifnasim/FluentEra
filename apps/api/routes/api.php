@@ -47,6 +47,7 @@ Route::get('practice/{task}', fn (string $task) => Practice::present($task))->mi
 
 Route::middleware(['auth:sanctum', 'throttle:100,1,learning'])->controller(Progress::class)->group(function () {
     Route::get('daily-plans/today', 'today');
+    Route::post('daily-plans/{id}/skip', 'skip')->whereUuid('id');
     Route::get('reviews', 'queue');
     Route::post('reviews/{id}', 'review')->whereUuid('id');
     Route::get('me/history', 'history');

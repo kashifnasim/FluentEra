@@ -13,11 +13,13 @@ type Review = {
   recurring: boolean;
 };
 type Plan = {
+  review?: (Review & { done: boolean }) | null;
+  review_minutes?: number;
   reassess_after?: string;
   id: string;
   minutes: number;
   local_date: string;
-  tasks: (Task & { minutes: number; done: boolean })[];
+  tasks: (Task & { minutes: number; done: boolean; skipped?: boolean })[];
 };
 type History = {
   samples: Sample[];
@@ -46,7 +48,6 @@ export function Today({
   logout: () => Promise<void>;
 }) {
   const [plan, setPlan] = useState<Plan | null>(null),
-    [reviews, setReviews] = useState<Review[]>([]),
     [answer, write] = useState(""),
     [notice, setNotice] = useState(""),
     [failure, fail] = useState(""),
@@ -56,14 +57,10 @@ export function Today({
   const { run, status, busy } = useAction();
   useEffect(() => {
     let active = true;
-    Promise.all([
-      api<Plan>("/daily-plans/today?light=" + (light ? "1" : "0")),
-      api<{ reviews: Review[] }>("/reviews"),
-    ])
-      .then(([p, q]) => {
+    api<Plan>("/daily-plans/today?light=" + (light ? "1" : "0"))
+      .then((p) => {
         if (active) {
           setPlan(p);
-          setReviews(q.reviews);
           fail("");
         }
       })
@@ -83,7 +80,7 @@ export function Today({
         }}
       />
     );
-  const due = reviews[0];
+  const due = plan?.review?.done ? null : plan?.review;
   return (
     <Page title="Today">
       <Body>{profile.goal}</Body>
@@ -99,7 +96,11 @@ export function Today({
               {plan.minutes} min · {plan.local_date}
             </Body>
             <Body>
-              {plan.tasks.filter((t) => t.done).length} of {plan.tasks.length}{" "}
+              {plan.tasks.filter((t) => t.done).length +
+                (plan.review?.done ? 1 : 0)}{" "}
+              of{" "}
+              {plan.tasks.filter((t) => !t.skipped).length +
+                (plan.review ? 1 : 0)}{" "}
               tasks complete
             </Body>
             <Button
@@ -129,7 +130,7 @@ export function Today({
             <Card>
               <Body>
                 {due.recurring ? "Recurring pattern" : "Due for review"} ·{" "}
-                {due.pattern}
+                {due.pattern} · {plan.review_minutes} min
               </Body>
               <Body>{due.prompt}</Body>
               <Field label="Missing word" value={answer} onChange={write} />
@@ -155,7 +156,8 @@ export function Today({
           {plan.tasks.map((t) => (
             <Card key={t.id}>
               <Body>
-                {t.skill} · {t.minutes} min{t.done ? " · completed" : ""}
+                {t.skill} · {t.minutes} min
+                {t.done ? " · completed" : t.skipped ? " · skipped" : ""}
               </Body>
               <Body>{t.descriptor}</Body>
               <Button
@@ -164,6 +166,20 @@ export function Today({
                 }
                 onPress={() => openTask(t, plan.id)}
               />
+              {t.skill === "speaking" && !t.done && !t.skipped && (
+                <Button
+                  secondary
+                  label="Skip speaking today"
+                  onPress={() =>
+                    run(async () => {
+                      await api("/daily-plans/" + plan.id + "/skip", "POST", {
+                        task: t.id,
+                      });
+                      reload(version + 1);
+                    })
+                  }
+                />
+              )}
             </Card>
           ))}
         </>

@@ -13,6 +13,6 @@ final class DailyPlan extends Model
 
     protected function casts(): array
     {
-        return ['tasks' => 'encrypted:array'];
+        return ['tasks' => 'encrypted:array', 'review' => 'encrypted:array', 'skipped' => 'array'];
     }
 }

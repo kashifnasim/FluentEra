@@ -1,11 +1,17 @@
 # Implementation status
 
-Branch `codex/fluentera-mvp`. Local fixture implementation in progress. Live beta and public release are pending the gates in RELEASE.md.
+Branch `codex/fluentera-mvp`, [draft PR #1](https://github.com/kashifnasim/FluentEra/pull/1). The implementation uses deterministic local providers. The final native simulator check is in progress. Live beta and public release have separate gates in [RELEASE.md](RELEASE.md).
 
 | Milestone | Evidence and status |
 |---|---|
-| M0 | Local services, CI definition and Expo development shell verified. Fresh clone check scheduled for M7. |
-| M1–M7 | In progress, see dated entries below. |
+| M0 | Clean checkout, isolated database migrations, development mail, Redis, mobile bundle and CI passed. |
+| M1 | Verified email, private onboarding, consent and token revocation passed. |
+| M2 | Resumable four-skill diagnostic and two held-out checks passed with synthetic evidence. Human calibration is pending. |
+| M3 | Speaking upload, replay, async fixture feedback, retry and transfer passed. Physical iPhone audio verification is pending. |
+| M4 | Writing, listening and reading passed the original-task, retry and transfer checks. |
+| M5 | Local-date plans, time allocation, microphone skips, recurring patterns, spaced review and evidence history passed. |
+| M6 | Local entitlement, recovery, budget reservation, export and deletion passed. StoreKit purchase, restore and external webhook delivery require sandbox credentials. |
+| M7 | Clean setup, Linux CI, fixture HTTP journey, database restore, accessibility component checks and audits passed. Native simulator evidence is tracked below. |
 
 ## November 28, 2026 · M0
 
@@ -94,3 +100,9 @@ At 86c843e a fresh GitHub clone on Lexar installed both lockfiles, initialized i
 Additional acceptance work preserves the original practice prompt and bank version with each response. Targeted retries and transfers now cover embedded-question word order and verb patterns. Idempotency conflicts reject a changed payload, and quotations stay outside the narrow fixture correction rules. The OpenAPI contract documents the implemented routes. Added an unsigned native writing/feedback/retry flow using a seeded synthetic verified account and ephemeral SQLite API on the macOS runner. No actual learner or store account is used.
 
 - `composer test` passed 17 tests and 407 assertions. `npm test` passed six component tests including server-side subscription restore and withheld microphone consent; lint and typecheck passed. The additional native interaction run awaits CI.
+
+## Daily review and microphone acceptance
+
+Today reserves three minutes for a due review inside the selected session length. The same prompt remains attached to that local day's plan after completion. Skipping speaking leaves the task available to resume and creates no attempt or proficiency evidence. Existing plans and fresh migrations are supported.
+
+- `composer test` passed 18 tests and 415 assertions, including persisted review allocation, idempotent microphone skip and rejection of an ineligible skip. `vendor/bin/pint --test` passed with a fresh cache. Mobile lint, typecheck and all six component tests passed.

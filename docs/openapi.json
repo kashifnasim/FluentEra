@@ -589,6 +589,16 @@
                           "type": "null"
                         }
                       ]
+                    },
+                    "review_minutes": {
+                      "type": "integer"
+                    },
+                    "review": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "description": "The single fresh review reserved for this local-date plan, with its completion state."
                     }
                   }
                 }
@@ -1590,6 +1600,48 @@
           }
         }
       }
+    },
+    "/daily-plans/{id}/skip": {
+      "post": {
+        "summary": "Skip a plan task without creating learner evidence",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "task"
+                ],
+                "properties": {
+                  "task": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Task marked skipped."
+          },
+          "default": {
+            "description": "Invalid, unauthorized or missing plan task."
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2124,6 +2176,9 @@
                 "type": "integer"
               },
               "done": {
+                "type": "boolean"
+              },
+              "skipped": {
                 "type": "boolean"
               }
             }

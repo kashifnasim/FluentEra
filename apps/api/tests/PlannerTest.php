@@ -56,4 +56,21 @@ final class PlannerTest extends TestCase
         $this->travel(3)->days();
         $this->assertNotSame($prompt['prompt_id'], $this->getJson('/api/v1/reviews')->json('reviews.0.prompt_id'));
     }
+
+    public function test_due_review_fits_the_time_budget_and_skipping_records_no_evidence(): void
+    {
+        $u = User::create(['email' => 'agenda@example.test', 'password' => 'synthetic-password']);
+        $u->forceFill(['profile' => ['adult' => true, 'minutes' => 20]])->save();
+        Sanctum::actingAs($u);
+        ReviewItem::create(['user_id' => $u->id, 'pattern' => 'since_duration', 'sources' => [], 'due' => now()->toDateString()]);
+        $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        $this->assertSame(20, $plan['review_minutes'] + array_sum(array_column($plan['tasks'], 'minutes')));
+        $review = $plan['review'];
+        $this->postJson('/api/v1/reviews/'.$review['id'], ['prompt_id' => $review['prompt_id'], 'answer' => 'for'])->assertOk();
+        $task = collect($plan['tasks'])->firstWhere('skill', 'speaking')['id'];
+        $this->postJson('/api/v1/daily-plans/'.$plan['id'].'/skip', ['task' => $task])->assertNoContent();
+        $fresh = $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('review.done', true)->json();
+        $this->assertTrue(collect($fresh['tasks'])->firstWhere('id', $task)['skipped']);
+        $this->assertDatabaseCount('attempts', 0);
+    }
 }
