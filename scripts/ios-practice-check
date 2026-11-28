@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+[[ -f "$RUNNER_TEMP/fluentera-launched" ]] || { echo "The native app did not launch."; exit 1; }
 cd "$(dirname "$0")/../apps/api"
 export APP_ENV=testing APP_DEBUG=false DB_CONNECTION=sqlite DB_DATABASE="$RUNNER_TEMP/simulator.sqlite"
 export QUEUE_CONNECTION=database CACHE_STORE=array SESSION_DRIVER=array LOG_CHANNEL=stderr

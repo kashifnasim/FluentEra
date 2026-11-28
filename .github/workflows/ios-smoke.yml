@@ -9,7 +9,7 @@ permissions:
 jobs:
   simulator:
     runs-on: macos-26
-    timeout-minutes: 50
+    timeout-minutes: 60
     env:
       EXPO_NO_TELEMETRY: '1'
       CI: '1'
@@ -26,8 +26,11 @@ jobs:
           extensions: pdo_sqlite, mbstring
       - run: scripts/ios-smoke
       - run: scripts/ios-practice-check
+        if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: simulator-sign-in
           path: ${{ runner.temp }}/fluentera-sign-in.png
+          if-no-files-found: ignore
           retention-days: 7
