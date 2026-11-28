@@ -32,6 +32,6 @@ cd apps/api
 php artisan serve --host=127.0.0.1 --port=8187
 ```
 
-In a second terminal, run `cd apps/mobile && npm ci && npm run ios`. The simulator uses the API on loopback. Use synthetic inputs. The example environment has no live credentials. Local state persists across restarts. Run `composer test` and `vendor/bin/pint --test` from apps/api, and `npm run lint && npm run typecheck && npm run bundle` from apps/mobile. An iOS JavaScript export checks bundling only. See implementation status for device and release evidence.
+In a second terminal, run `cd apps/mobile && npm ci && npm run ios`. The simulator uses the API on loopback. The local verification inbox is available at `http://127.0.0.1:58087`. Use synthetic inputs. The example environment has no live credentials. Local state persists across restarts. Run `composer test` and `vendor/bin/pint --test` from apps/api, and `npm run lint && npm run typecheck && npm run bundle` from apps/mobile. An iOS JavaScript export checks bundling only. See implementation status for device and release evidence.
 
 This is a public repository. Never commit secrets, actual learner recordings, transcripts, private datasets, or personal information. All committed examples must be synthetic or appropriately licensed.

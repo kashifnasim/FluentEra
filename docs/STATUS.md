@@ -16,3 +16,12 @@ The clean baseline was d86285a. Locked Laravel 13.44.1, Sanctum 4.5.0 and Expo 5
 - In apps/mobile, `npm run lint && npm run typecheck && CI=1 EXPO_NO_TELEMETRY=1 npm run bundle` passed. Metro exported an iOS Hermes bundle (1,129 modules).
 - `xcodebuild -version` reports CommandLineTools only. No simulator or physical-device evidence. npm reported three moderate dependency advisories for review at M7.
 - Next action: implement verified email sign-in, onboarding and consent.
+
+## November 28, 2026 · M1
+
+Email registration requires adult confirmation, an expiring hashed code and the original passphrase. Development mail is captured on loopback by Mailpit. Sanctum stores hashed expiring tokens; Expo uses device-only Keychain storage. Learners can save timezone, duration, goals, interests, separate microphone/AI permissions and retention preferences. Authenticated profile routes derive identity from the bearer and ignore client identity fields.
+
+- `scripts/setup-api` reported all three services healthy and the learner migration DONE on PostgreSQL.
+- `vendor/bin/pint && composer test` passed (3 tests, 16 assertions). Covers registration, denied access, verification, encrypted profile persistence and session revocation.
+- `npm run lint && npm run typecheck` passed after moving session restoration into an asynchronous effect with an unmount guard. Native UI awaits iOS verification.
+- Next action: add versioned four-skill assessment content, independent evidence and resume.
