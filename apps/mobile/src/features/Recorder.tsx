@@ -6,6 +6,7 @@ import { Playback } from "../components/Playback";
 import { speech, type SpeechObservation, type Tier } from "../lib/speech";
 
 export function Measures({ value }: { value: SpeechObservation }) {
+  const [expanded, expand] = useState(false);
   return (
     <Card>
       <Body>
@@ -38,6 +39,42 @@ export function Measures({ value }: { value: SpeechObservation }) {
       <Body>
         Noise can resemble speech. Pauses can help listeners follow an idea.
       </Body>
+      <Button
+        secondary
+        label={expanded ? "Hide timing details" : "Show timing details"}
+        onPress={() => expand(!expanded)}
+      />
+      {expanded && (
+        <>
+          {value.speechToSilence != null && (
+            <Body>
+              Estimated voice activity to remaining time ·{" "}
+              {value.speechToSilence.toFixed(2)} to 1
+            </Body>
+          )}
+          {value.confidence != null && (
+            <Body>
+              Mean recognizer confidence · {value.confidence.toFixed(2)} on its
+              0–1 scale
+            </Body>
+          )}
+          {!!value.pauseDurations.length && (
+            <Body>
+              Internal pause lengths ·{" "}
+              {value.pauseDurations.map((s) => s.toFixed(2) + " s").join(", ")}
+            </Body>
+          )}
+          {value.segments.map((s, i) => (
+            <Body key={i}>
+              {s.start.toFixed(2)}–{s.end.toFixed(2)} s · {s.text}
+            </Body>
+          ))}
+          <Body>
+            Recognition can omit short fillers. Confidence describes the
+            transcription, and varies by engine.
+          </Body>
+        </>
+      )}
     </Card>
   );
 }
@@ -66,11 +103,13 @@ export function Recorder({
   owner,
   onUse,
   offline = false,
+  canSave = false,
 }: {
   enabled: boolean;
   owner: string;
   onUse: (value: SpeechObservation) => Promise<void> | void;
   offline?: boolean;
+  canSave?: boolean;
 }) {
   const { run, status, busy } = useAction();
   const [clip, setClip] = useState(""),
@@ -237,7 +276,7 @@ export function Recorder({
                 label="Delete after review"
                 onPress={() => setTier("review")}
               />
-              {!offline && (
+              {(!offline || canSave) && (
                 <>
                   <Button
                     secondary

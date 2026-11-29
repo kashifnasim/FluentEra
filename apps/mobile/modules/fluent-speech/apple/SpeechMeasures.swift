@@ -64,7 +64,7 @@ struct SpeechMeasures {
     func observe(text: String, pieces: [SpeechPiece], engine: String) -> SpeechObservation {
         let ordered = energy.sorted()
         let floor = ordered[ordered.count / 10]
-        let threshold = min(-30, max(-48, floor + 10))
+        let threshold = max(-48, floor + 10)
         var active = energy.map { $0 > threshold }
         // Suppress isolated clicks shorter than 60 ms and bridge sub-160 ms gaps within a phrase.
         var i = 0

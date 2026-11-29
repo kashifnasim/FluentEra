@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { LocalLibrary } from "./LocalLibrary";
 import { speech } from "../lib/speech";
 import { useEffect, useState } from "react";
@@ -75,6 +76,7 @@ export function Privacy({
   deleted: () => Promise<void>;
   owner: string;
 }) {
+  const router = useRouter();
   const [ent, set] = useState<Entitlement | null>(null),
     [pack, setPack] = useState<PurchasesPackage | null>(null),
     [note, notify] = useState(""),
@@ -243,6 +245,11 @@ export function Privacy({
             setReminder(!remind);
           })
         }
+      />
+      <Button
+        secondary
+        label="Offline speaking practice"
+        onPress={() => router.push("/offline")}
       />
       <LocalLibrary owner={owner} />
       <Body>

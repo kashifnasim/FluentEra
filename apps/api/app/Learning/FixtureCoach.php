@@ -19,6 +19,7 @@ final class FixtureCoach
             ['past_time', '/^Yesterday I go to (work|school)(?=[.!?]?$)/i', 'Yesterday I went to $1', 'Use the past form “went” for this completed action.'],
             ['question_order', '/^Could you tell me where is the (station|library)\?$/i', 'Could you tell me where the $1 is?', 'In an embedded question, the subject comes before the verb.'],
             ['verb_pattern', '/^I look forward to meet you\.$/i', 'I look forward to meeting you.', 'After “look forward to”, use the -ing form for an activity.'],
+            ['decision_collocation', '/^Yesterday I did a decision about (the delivery|the schedule)(?=[.!?]?$)/i', 'Yesterday I made a decision about $1', 'The usual verb with “a decision” here is “make”. Its past form is “made”.'],
             ['article_sound', '/^I have a appointment(?=[.!?]?$)/i', 'I have an appointment', 'Use “an” before the opening vowel sound in “appointment”.'],
         ];
         foreach ($rules as [$category,$pattern,$replacement,$explanation]) {
@@ -30,6 +31,7 @@ final class FixtureCoach
                 $output['transfer_prompt'] = match ($category) {
                     'since_duration' => 'Tell a colleague how long you have practised a hobby.',
                     'past_time' => 'Describe a trip you took last week in one complete sentence.',
+                    'decision_collocation' => 'Tell a teammate about a different decision you made this week.',
                     'article_sound' => 'Tell a neighbour about one object you need for a picnic.',
                     'question_order' => 'Politely ask a visitor where the library is.',
                     'verb_pattern' => 'Tell a teammate about an activity you look forward to.',
@@ -41,6 +43,11 @@ final class FixtureCoach
             $output['strengths'][] = 'You identified the activity and its duration.';
             $output['natural_text'] = "I've lived here for three years.";
             $output['articulate_text'] = 'For the past three years, I have lived here.';
+        }
+        if ($text === 'I agree with this plan because it saves time.') {
+            $output['strengths'][] = 'You gave your position and a reason.';
+            $output['natural_text'] = 'I agree with the plan because it saves time.';
+            $output['articulate_text'] = 'The time savings are why I agree with this plan.';
         }
         if (! $output['issues'] && ! $output['strengths']) {
             $output['evidence_limitations'][] = 'No reviewed correction applies to this sample.';

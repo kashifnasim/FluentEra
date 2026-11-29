@@ -25,6 +25,8 @@ final class SpeakingTest extends TestCase
         $user->forceFill(['profile' => ['microphone' => true, 'ai' => true, 'adult' => true]])->save();
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => $speech + ['audio' => 'unwanted']]))->assertUnprocessable();
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['longestPause' => 5])]))->assertUnprocessable();
+        $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => $speech + ['unexpected' => str_repeat('x', 65536)]]))->assertUnprocessable()->assertJsonValidationErrors('speech');
+        $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['segments' => [['text' => 'here', 'start' => 3, 'end' => 2]]])]))->assertUnprocessable();
         $a = $this->postJson('/api/v1/attempts', $data)->assertOk()->assertJsonPath('feedback.issues.0.category', 'since_duration')->json();
         $this->postJson('/api/v1/attempts', $data)->assertJsonPath('id', $a['id']);
         (new CoachAttempt($a['id']))->handle();
@@ -51,6 +53,23 @@ final class SpeakingTest extends TestCase
         $this->deleteJson('/api/v1/me/speech', ['password' => 'synthetic-pass'])->assertNoContent();
         $this->assertDatabaseCount('attempts', 0);
         $this->travelBack();
+    }
+
+    public function test_workshop_guidance_and_observable_vocabulary_use(): void
+    {
+        $user = User::create(['email' => 'words@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['microphone' => true, 'ai' => true, 'adult' => true]])->save();
+        Sanctum::actingAs($user);
+        $sample = ['request_id' => (string) Str::uuid(), 'task' => 'workshop.0', 'phase' => 'initial', 'answer' => 'Yesterday I did a decision about the schedule.'];
+        $this->postJson('/api/v1/attempts', $sample)->assertOk()
+            ->assertJsonPath('feedback.issues.0.category', 'decision_collocation')
+            ->assertJsonPath('feedback.corrected_text', 'Yesterday I made a decision about the schedule.')
+            ->assertJsonPath('feedback.transcript_source', 'learner-entered')
+            ->assertJsonPath('feedback.framework', 'PREP · Make a point, give a reason and an example, then return to your point.');
+        $feedback = FixtureCoach::coach('I agree with this plan because it saves time.', 'Explain another plan.');
+        $this->assertSame([], $feedback['issues']);
+        $this->assertNull($feedback['corrected_text']);
+        $this->assertNotNull($feedback['articulate_text']);
     }
 
     public function test_coach_accepts_regional_variants_and_rejects_unanchored_issues(): void

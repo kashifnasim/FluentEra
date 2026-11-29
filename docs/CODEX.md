@@ -5,11 +5,11 @@ You are the lead engineer for FluentEra. Read AGENTS.md and every document linke
 
 ## Phase prompts (use if a session needs a narrower objective)
 M0: Bootstrap the compatible Expo iOS app and Laravel API, PostgreSQL/Redis, Docker Compose, fixture configuration, CI and clean setup. Run and record actual commands. Then continue.
-M1–M2: Build secure onboarding and per-skill adaptive assessment with original versioned content, independent evidence, uncertainty, answer isolation and resumability. Test unknown levels and no fake estimates. Then continue.
-M3–M4: Build four learning flows, starting with audio recording/upload/transcription/coaching and retry. Add writing, keyed comprehension, TTS/listening and reading. Validate output schemas; never infer pronunciation from transcripts. Then continue.
+M1–M2: Build secure onboarding and per-skill adaptive assessment with original versioned content, independent evidence, uncertainty, answer isolation and resumability. Test unknown levels and the separation of edited transcripts from independent evidence. Then continue.
+M3–M4: Build four learning flows, starting with device recording, offline Apple recognition, review, deletion and text coaching. Add writing, keyed comprehension, TTS/listening and reading. Validate output schemas; never infer pronunciation from transcripts. Then continue.
 M5: Implement deterministic adaptive daily planning, due review, transfer, framework lessons, skill history and conservative reassessment using fresh tasks. Test timezone, idempotency, missing data and no score UX. Then continue.
 M6: Add sandbox subscription, server entitlements, cost limits, secure deletion/export, provider failures and operational visibility. Default to no live spending. Then continue.
-M7: Conduct an independent defect/security/accessibility review, fix findings, run full regression and clean setup, verify iOS where available, produce beta handoff and draft PR with exact test evidence and unresolved gates.
+M7: Conduct an independent defect/security/accessibility review, fix findings, run full regression and clean setup, verify iOS where available, run the Apple speech proof and record which environments were exercised, then produce the beta handoff and draft PR with exact test evidence and unresolved gates.
 
 ## Resume prompt
 Read AGENTS.md, docs/STATUS.md and roadmap; inspect git and actual test results. Continue from the first incomplete/unblocked acceptance criterion. Do not redo completed work or assume prior claims are verified. Follow the master execution loop; checkpoint and continue until MVP exit gate or genuine blocker.

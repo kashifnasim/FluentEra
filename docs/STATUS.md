@@ -1,6 +1,6 @@
 # Implementation status
 
-The previous server-audio fixture MVP passed its exit gate on `codex/fluentera-mvp` at b7d1065. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) is ready for owner review. Live beta and public release remain gated by the external checks in [RELEASE.md](RELEASE.md).
+The original fixture MVP predates the on-device architecture revision. It passed its local exit gate on `codex/fluentera-mvp` at b7d1065. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) is ready for owner review. Live beta and public release remain gated by the external checks in [RELEASE.md](RELEASE.md).
 
 ## On-device architecture revision · November 28, 2026
 
@@ -9,7 +9,9 @@ The local-first implementation supersedes the historical audio design below. The
 - The Swift proof measured synthetic silence and known acoustic intervals, tested fillers, repeated phrases and account-isolated file expiry, and removed interrupted review files on restart. The local Mac initially reported a downloadable analyzer model and an available local compatibility recognizer. Apple’s free English model installed successfully.
 - Installed SpeechAnalyzer transcribed synthetic American, British and Australian voices at varying speeds and a noisy rendition. They yielded 10, 10, 11 and 10 timestamped segments. It recognized the intended “um” in one of the four renditions. The same results were observed when the proof process was denied network access. Operating-system services ran normally. These measurements are from macOS. Physical iPhone accuracy, interruption behavior and airplane-mode recognition remain unverified.
 - The revised real HTTP journey passed all three groups on PostgreSQL using the durable worker. It submitted synthetic structured speech, completed both four-skill assessments, exported encrypted-at-rest observations, erased speech independently of other skills and deleted the account. New media upload endpoints are absent. The additive migration ran on the local fixture database.
-- PHP tests passed 22 tests and 504 assertions. Mobile lint, typecheck and 12 tests passed. Expo autolinking resolved FluentSpeech. The revised iOS build and offline microphone workflow are pending. There is no local full Xcode installation or detected USB iPhone.
+- The synthetic 11-word inputs had one, one, zero and one word edits against their script. A noise-only control exposed a false estimate of two active seconds. Removing the upper cap on the noise threshold reduced this to zero. Known 1.2 seconds of activity and a 0.4-second pause remained within 50 and 30 ms. The Apple detector comparison produced no usable positive intervals in these controls. The app labels timing and recognized filler observations as estimates.
+- Signed-in offline practice can retain individual recordings and reopen the current account’s local library. A changed local session cannot open the previous account’s library. Guest practice defaults to ephemeral review. Workshop feedback labels optional sentence alternatives, offers the selected communication framework and uses a reviewed vocabulary correction for follow-up practice.
+- `vendor/bin/pint --test && composer test` passed 23 tests and 516 assertions. All 29 OpenAPI route/method pairs matched Laravel. Mobile lint, typecheck, 17 interaction tests and the iOS Hermes export (1,275 modules) passed. Composer and npm audits reported zero advisories. Expo autolinking resolved FluentSpeech. The [Linux fixture workflow](https://github.com/kashifnasim/FluentEra/actions/runs/46210722366) passed on 64bb2f8. The revised simulator run is in progress. There is no local full Xcode installation or detected USB iPhone.
 
 ## Earlier MVP milestone evidence
 

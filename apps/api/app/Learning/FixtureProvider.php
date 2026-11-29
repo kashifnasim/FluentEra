@@ -9,10 +9,11 @@ final class FixtureProvider implements LearningProvider
         return FixtureCoach::transcript($fingerprint);
     }
 
-    public function coach(string $learnerText, string $transferPrompt, array $speech = []): string
+    public function coach(string $learnerText, string $transferPrompt, array $observations = [], ?string $framework = null): string
     {
         $feedback = FixtureCoach::coach($learnerText, $transferPrompt);
-        if ($speech && $speech['pauseDurations']) {
+        $feedback['framework'] = $framework;
+        if (! empty($observations['pauseDurations'])) {
             $feedback['evidence_limitations'][] = 'The recording contains quieter intervals. Listen for where a pause helps separate ideas.';
         }
 

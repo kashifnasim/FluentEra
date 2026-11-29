@@ -13,6 +13,9 @@ final class DeviceSpeech
         if ($value === null) {
             return null;
         }
+        if (! is_array($value) || strlen(json_encode($value, JSON_THROW_ON_ERROR)) > 65536) {
+            throw ValidationException::withMessages(['speech' => 'Speech observations exceed the supported format or size.']);
+        }
         $validated = Validator::make(['speech' => $value], [
             'speech' => 'required|array:version,engine,transcript,segments,duration,speakingSeconds,wordCount,wpm,pauseDurations,longestPause,speechToSilence,confidence,fillers,repetitions',
             'speech.version' => 'required|in:local-speech-1',
@@ -52,7 +55,7 @@ final class DeviceSpeech
         }
         $d = (float) $validated['duration'];
         $pauses = $validated['pauseDurations'];
-        if (strlen(json_encode($validated)) > 65536 || abs($validated['wpm'] - 60 * $validated['wordCount'] / $d) > 0.1
+        if (abs($validated['wpm'] - 60 * $validated['wordCount'] / $d) > 0.1
             || abs($validated['longestPause'] - ($pauses ? max($pauses) : 0)) > 0.01 || array_sum($pauses) + $validated['speakingSeconds'] > $d + 0.02) {
             throw ValidationException::withMessages(['speech' => 'Inconsistent speech measurements.']);
         }

@@ -1,3 +1,4 @@
+import { forgetLocalOwner, rememberLocalOwner } from "../lib/local-owner";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
@@ -13,6 +14,7 @@ export default function Home() {
   const [privacy, setPrivacy] = useState(false);
   async function clearSession() {
     await SecureStore.deleteItemAsync(sessionKey);
+    await forgetLocalOwner().catch(() => {});
     setPrivacy(false);
     setProfile(null);
     await cancelReminder();
@@ -29,9 +31,12 @@ export default function Home() {
   useEffect(() => {
     let active = true;
     async function load() {
-      return (await SecureStore.getItemAsync(sessionKey))
-        ? api<Profile>("/me/profile")
-        : null;
+      const token = await SecureStore.getItemAsync(sessionKey);
+      if (!token) return null;
+      const profile = await api<Profile>("/me/profile");
+      if (active)
+        await rememberLocalOwner(token, profile.account_id).catch(() => {});
+      return profile;
     }
     load()
       .then((value) => {
@@ -74,6 +79,7 @@ export default function Home() {
               onPress={() =>
                 run(async () => {
                   await SecureStore.deleteItemAsync(sessionKey);
+                  await forgetLocalOwner().catch(() => {});
                   setLoadError("");
                   setProfile(null);
                 })

@@ -8,6 +8,10 @@ jest.mock("expo-secure-store", () => ({
 }));
 jest.mock("expo-crypto", () => ({
   randomUUID: () => require("node:crypto").randomUUID(),
+  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+  digestStringAsync: jest.fn(async (_, v) =>
+    require("node:crypto").createHash("sha256").update(v).digest("hex"),
+  ),
 }));
 jest.mock("expo-file-system", () => ({ File: jest.fn() }));
 jest.mock("expo-audio", () => ({
@@ -37,4 +41,8 @@ jest.mock("../src/lib/speech", () => ({
     speak: jest.fn(async () => {}),
     stopSpeech: jest.fn(async () => {}),
   },
+}));
+
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn() }),
 }));

@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\DB;
 final class Review
 {
     private const PROMPTS = [
+        'decision_collocation' => [
+            ['Yesterday the group ___ a decision about the route. Use make.', 'made'],
+            ['Tomorrow we will ___ a decision about the room.', 'make'],
+            ['They have ___ a decision about the date.', 'made'],
+            ['She is ___ a decision about the next stop.', 'making'],
+        ],
         'question_order' => [
             ['Where is the shop? Complete the polite question: Could you tell me where ___?', 'the shop is'],
             ['Where is the office? Could you tell me where ___?', 'the office is'],

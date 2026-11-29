@@ -24,7 +24,7 @@ FluentEra is an AI-powered English learning and communication coach for adults. 
 
 ## Run locally
 
-Install PHP 8.4 with PDO PostgreSQL and SQLite, Composer 2, Docker with Compose, ffmpeg/ffprobe, Node 24 LTS or newer and npm. On Homebrew installations with multiple PHP versions, put the PHP 8.4 bin directory first on PATH. Install Xcode and CocoaPods to run the native development build.
+Install PHP 8.4 with PDO PostgreSQL and SQLite, Composer 2, Docker with Compose, Node 24 LTS or newer and npm. On Homebrew installations with multiple PHP versions, put the PHP 8.4 bin directory first on PATH. Install Xcode 26 or newer and CocoaPods for the iOS development build. The standalone Mac audio proof also uses ffmpeg.
 
 ```sh
 ./scripts/setup-api
@@ -44,9 +44,15 @@ The simulator uses the API on loopback. Open the local verification inbox at `ht
 
 This is a public repository. Never commit secrets, actual learner recordings, transcripts, private datasets, or personal information. All committed examples must be synthetic or appropriately licensed.
 
-Durable database queue insertion shares the attempt transaction. Redis handles API rate limits. Recordings are capped AAC files, encrypted inside the local database so deleting an account removes both its content and its recording data transactionally. The fixture transcriber recognizes only the synthetic audio fixtures. Other recordings can receive feedback on a learner-entered transcript during practice.
+## Speaking on this device
 
-Run `php artisan schedule:work` alongside the worker to prune expired recordings and sessions, or invoke `php artisan learning:prune` manually. `php artisan learning:usage` returns aggregate queue reservations and actual fixture cost. All real provider spending is disabled. The free fixture allowance includes 12 responses daily and 90 monthly. Plus includes 40 daily and 700 monthly. Daily/period limits and simulated reservation budgets live in apps/api/config/learning.php.
+Open **Offline speaking practice** on the sign-in screen to record, analyze and replay a response without an account or API connection. Install an English speech model before going offline if the app offers that option. After review the app deletes the recording. From a signed-in session, including offline practice, you can keep an individual take for seven days or until you delete it from Account and privacy. The local library is specific to each account and device.
+
+Signed-in assessments and coaching submit a transcript and versioned observations after your confirmation. Laravel encrypts the submitted speech data, queues feedback transactionally, and supports export, separate speaking-history erasure and account deletion. Existing server recordings retain their private playback and deletion controls. New audio stays on the device. Redis handles rate limits. The fixture coach runs without paid inference.
+
+For the Apple proof, run `scripts/check-device-speech <existing-output-directory>` on macOS. Append `--install-model` to request Apple’s system-managed English asset. [Architecture decision and metric definitions](docs/decisions/0001-device-speech.md)
+
+Run `php artisan schedule:work` alongside the worker to prune legacy server recordings and expired sessions, or invoke `php artisan learning:prune` manually. `php artisan learning:usage` returns aggregate queue reservations and actual fixture cost. All real provider spending is disabled. The free fixture allowance includes 12 responses daily and 90 monthly. Plus includes 40 daily and 700 monthly. Daily/period limits and simulated reservation budgets live in apps/api/config/learning.php.
 
 Billing defaults to the local simulation. The iOS development build supports the `fluentera_monthly` product with the `plus` entitlement. Set exactly one public SDK key in the mobile environment for optional sandbox testing. Use `EXPO_PUBLIC_RC_TEST_KEY` for RevenueCat Test Store or `EXPO_PUBLIC_RC_APPLE_SANDBOX_KEY` for an Apple development-signed build with a Sandbox Apple Account. The API requires `BILLING_MODE=sandbox`, the corresponding `RC_SANDBOX_APP` and server-only webhook authorization `RC_SANDBOX_AUTH`. Access is read from the server after authenticated SANDBOX events. The default setup needs no store credentials. See the [sandbox verification procedure](docs/RELEASE.md).
 

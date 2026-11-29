@@ -1,3 +1,4 @@
+import { rememberLocalOwner } from "../lib/local-owner";
 import { useState } from "react";
 import * as SecureStore from "expo-secure-store";
 import { api, sessionKey, type Profile } from "../lib/api";
@@ -32,6 +33,9 @@ export function SignIn({
     await SecureStore.setItemAsync(sessionKey, result.token, {
       keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
     });
+    await rememberLocalOwner(result.token, result.profile.account_id).catch(
+      () => {},
+    );
     onLogin(result.profile);
   }
   return (

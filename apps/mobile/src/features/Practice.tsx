@@ -14,6 +14,7 @@ type Feedback = {
   corrected_text?: string;
   natural_text?: string;
   articulate_text?: string;
+  framework?: string | null;
   retry_prompt: string;
   transfer_prompt: string;
   evidence_limitations: string[];
@@ -253,6 +254,7 @@ export function Session({
             {f.articulate_text && (
               <Body>Optional structured phrasing · {f.articulate_text}</Body>
             )}
+            {f.framework && <Body>Try this structure · {f.framework}</Body>}
             {f.evidence_limitations.map((v) => (
               <Body key={v}>{v}</Body>
             ))}

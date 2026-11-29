@@ -110,20 +110,22 @@ private final class CaptureSession: NSObject, AVAudioRecorderDelegate {
         utterance.voice = voice
         synthesizer.speak(utterance)
     }
+    func sweep() throws { try vault().sweep(restart: capture == nil) }
+    func saved(_ owner: String) throws -> [[String: String]] { try vault().saved(owner) }
     func stopSpeech() { synthesizer.stopSpeaking(at: .immediate) }
 }
 
 public final class FluentSpeechModule: Module {
     public func definition() -> ModuleDefinition {
         Name("FluentSpeech")
-        AsyncFunction("sweep") { () async throws in try await CaptureSession.shared.vault().sweep(restart: false) }
+        AsyncFunction("sweep") { () async throws in try await CaptureSession.shared.sweep() }
         AsyncFunction("capability") { () async -> [String: String] in await DeviceRecognition.capability() }
         AsyncFunction("install") { () async throws in try await DeviceRecognition.install() }
         AsyncFunction("begin") { (owner: String, id: String) async throws -> String in try await CaptureSession.shared.begin(owner, id) }
         AsyncFunction("finish") { (owner: String, id: String) async throws -> String in try await CaptureSession.shared.finish(owner, id) }
         AsyncFunction("retain") { (owner: String, id: String, tier: String) async throws in try await CaptureSession.shared.retain(owner, id, tier) }
         AsyncFunction("discard") { (owner: String, id: String) async throws in try await CaptureSession.shared.discard(owner, id) }
-        AsyncFunction("saved") { (owner: String) async throws -> [[String: String]] in try await CaptureSession.shared.vault().saved(owner) }
+        AsyncFunction("saved") { (owner: String) async throws -> [[String: String]] in try await CaptureSession.shared.saved(owner) }
         AsyncFunction("erase") { (owner: String, id: String?) async throws in try await CaptureSession.shared.erase(owner, id) }
         AsyncFunction("speak") { (text: String) async throws in try await CaptureSession.shared.speak(text) }
         AsyncFunction("stopSpeech") { () async in await CaptureSession.shared.stopSpeech() }

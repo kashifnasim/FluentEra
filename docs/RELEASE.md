@@ -21,7 +21,13 @@ USD 9.99/month is a pricing hypothesis. At 1,000 paying users gross MRR is USD 9
 
 ## Device and sandbox verification
 
-Use a development-signed app on a physical iPhone, an HTTPS test API and a synthetic learner. Check microphone denial, grant in Settings, capture, local playback, interrupted upload, retry, retention and deletion. Reopen a previously issued playback link after deletion and verify it is unavailable.
+Use a development-signed app, a physical iPhone and synthetic practice material. Record the OS version, device model, engine, locale and asset status. Perform the following before a closed beta.
+
+1. With connectivity, explicitly install the English model. Enable airplane mode and turn Wi-Fi off. Cold-launch Offline speaking practice. Record, transcribe, inspect timestamps, replay and finish review. Verify deletion in the app container. Repeat on a compatible older phone using the local-only recognizer. Test a denied permission and unavailable assets.
+2. Check quiet and noisy rooms, silence, natural pauses, two speaking rates and different English accents. Compare recognized words and boundaries with the known script and timed references. Record omissions and false activity. Use consented human samples for any human accuracy claim.
+3. Interrupt a take, background and force-quit the app, reopen it, and check for abandoned files. Exercise default, seven-day and selected retention, account isolation, individual deletion and delete-all. Inspect backup exclusion and iOS file protection with the device locked. Test a fresh installation and a previously retained recording.
+4. Inspect a synthetic signed-in submission. Verify that only the approved transcript and structured data reach the API, the export includes that evidence, and speech erasure removes the affected feedback and estimates. Delete the account and check token revocation and cleanup on the initiating phone. Record the backup expiry policy and erasure procedure for restored backups.
+5. Evaluate synthesized examples with VoiceOver, the mute switch, speaker and headphones. Confirm independent listening retains its sealed original passages. Record the difference between synthetic host tests and physical-device acceptance.
 
 For Apple sandbox billing, configure the monthly product and a Sandbox Apple Account. Select the Apple public SDK key in the development build and configure the matching RevenueCat app and webhook on the test API. Verify Apple's purchase sheet displays the sandbox environment, then check localized price, purchase, event delivery, restore after a reinstall, cancellation and expiry. Only the server entitlement grants access. Keep test identifiers in private evidence. [Apple sandbox instructions](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
 

@@ -65,7 +65,9 @@ final class CoachAttempt implements ShouldQueue
                 $feedback = Practice::comprehension($item, $text);
             } else {
                 try {
-                    $raw = app(LearningProvider::class)->coach($text, $item['transfer'], $a->speech ?? []);
+                    $observations = array_intersect_key($a->speech ?? [], array_flip(['duration', 'speakingSeconds', 'pauseDurations', 'longestPause', 'wpm']));
+                    $framework = str_starts_with($a->task, 'workshop.') ? $item['descriptor'] : null;
+                    $raw = app(LearningProvider::class)->coach($text, $item['transfer'], $observations, $framework);
                     if (strlen($raw) > 32768) {
                         throw new \UnexpectedValueException('Output exceeds limit.');
                     }

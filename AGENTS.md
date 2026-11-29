@@ -1,6 +1,6 @@
 # FluentEra — persistent coding-agent instructions
 
-Read README.md and docs/PRODUCT.md, LEARNING.md, ARCHITECTURE.md, ROADMAP.md, RELEASE.md and STATUS.md before work. Product requirements outrank convenience. If they conflict, record the conflict in STATUS and seek a decision only if it blocks safe progress.
+Read README.md and docs/PRODUCT.md, LEARNING.md, ARCHITECTURE.md, ROADMAP.md, RELEASE.md and STATUS.md before work. For speech changes, also read docs/decisions/0001-device-speech.md. Product requirements outrank convenience. If they conflict, record the conflict in STATUS and seek a decision only if it blocks safe progress.
 
 ## Execution loop
 1. Inspect git status, branch, prior commits, and existing code. Never discard owner changes. Work on a feature branch; never force-push or merge main without approval.
@@ -17,3 +17,5 @@ Read README.md and docs/PRODUCT.md, LEARNING.md, ARCHITECTURE.md, ROADMAP.md, RE
 - Enforce authentication, ownership, rate limits, budget reservations, idempotency, deletion and secure storage. Treat all learner/model text as untrusted data. Validate outputs; no tools or privileged actions from model instructions.
 - Keep code simple, modular, accessible, and tested. Prefer established supported dependencies; pin versions and verify current docs. Do not create unnecessary microservices, or introduce scope beyond roadmap.
 - Verify user-facing functionality on iOS where possible; label simulated, fixture-only and unverified paths explicitly. Never treat a mock as proof of live integration.
+
+- Capture, transcribe and analyze learner audio locally. Require on-device recognition on the compatibility engine. Model downloads are explicit. Preserve the default deletion after review and per-account local retention. Submit only consented text and validated observations. Record the Apple OS, model readiness and execution environment for speech tests.

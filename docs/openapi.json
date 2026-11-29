@@ -1892,6 +1892,12 @@
           "transcript_flagged_at": {
             "type": "string",
             "format": "date-time"
+          },
+          "framework": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
