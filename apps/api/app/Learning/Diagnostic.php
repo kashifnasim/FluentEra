@@ -19,12 +19,15 @@ final class Diagnostic
                 return null;
             }
             $level = array_search($last['level'], Bank::LEVELS, true) + ($last['met'] === true ? 1 : -1);
-            // At a reversal, collect a lower neighbouring item to corroborate the boundary.
             $seen = array_column($entries, 'level');
-            if (isset(Bank::LEVELS[$level]) && in_array(Bank::LEVELS[$level], $seen, true) && $last['met'] === true) {
-                $level = array_search($last['level'], Bank::LEVELS, true) - 1;
+            if (isset(Bank::LEVELS[$level]) && in_array(Bank::LEVELS[$level], $seen, true)) {
+                $supported = array_column(array_filter($entries, fn ($entry) => $entry['met'] === true), 'level');
+                if (count($supported) !== 1) {
+                    return null;
+                }
+                $level = array_search($supported[0], Bank::LEVELS, true) - 1;
             }
-            if ($level < 0 || $level > 5 || in_array(Bank::LEVELS[$level], $seen, true)) {
+            if (! isset(Bank::LEVELS[$level]) || in_array(Bank::LEVELS[$level], $seen, true)) {
                 return null;
             }
         }

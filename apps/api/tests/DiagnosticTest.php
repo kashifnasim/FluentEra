@@ -76,6 +76,26 @@ final class DiagnosticTest extends TestCase
         $this->postJson("$url/finish")->assertJsonPath('results.writing.range', null);
     }
 
+    public function test_resume_offers_an_unused_neighbour_after_a_higher_task_is_missed(): void
+    {
+        $user = User::create(['email' => 'boundary@example.test', 'password' => 'synthetic-password']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true]])->save();
+        Sanctum::actingAs($user);
+        $url = '/api/v1/assessments/'.$this->postJson('/api/v1/assessments')->assertOk()->json('id');
+        $respond = function (int $index, string $response) use ($url) {
+            $task = Bank::item('diagnostic', 'writing', $index);
+
+            return $this->postJson("$url/attempts", ['skill' => 'writing', 'item' => $task['id'], 'answer' => $task[$response]])->assertOk();
+        };
+
+        $respond(2, 'anchor')->assertJsonPath('next.writing.level', 'B2');
+        $respond(3, 'partial');
+        $this->getJson($url)->assertOk()->assertJsonPath('next.writing.level', 'A2')->assertJsonPath('next.reading.level', 'B1');
+        $respond(1, 'anchor')->assertJsonPath('next.writing', null);
+        $this->postJson("$url/finish")->assertOk()->assertJsonPath('results.writing.range', ['A2', 'B1'])
+            ->assertJsonCount(3, 'results.writing.observations')->assertJsonPath('results.reading.range', null);
+    }
+
     public function test_each_speaking_assessment_has_grounded_audio_at_every_level(): void
     {
         foreach (['diagnostic', 'followup', 'checkpoint'] as $pool) {
