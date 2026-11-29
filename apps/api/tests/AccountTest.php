@@ -34,4 +34,28 @@ final class AccountTest extends TestCase
         $this->postJson('/api/v1/register', ['adult' => false])->assertUnprocessable();
         $this->assertDatabaseCount('users', 0);
     }
+
+    public function test_expired_unverified_signup_can_restart_with_a_new_passphrase(): void
+    {
+        $original = ['email' => 'restart@example.test', 'password' => 'First synthetic passphrase', 'adult' => true];
+        $replacement = array_replace($original, ['password' => 'Second synthetic passphrase']);
+        $messages = Mail::mailer()->getSymfonyTransport()->messages();
+        $this->postJson('/api/v1/register', $original)->assertAccepted();
+        $this->postJson('/api/v1/register', $replacement)->assertAccepted();
+        $this->assertCount(1, $messages);
+
+        $this->travel(11)->minutes();
+        $this->postJson('/api/v1/register', $replacement)->assertAccepted();
+        $this->assertCount(2, $messages);
+        preg_match('/\b\d{6}\b/', $messages->last()->getOriginalMessage()->getTextBody(), $matches);
+        $this->postJson('/api/v1/login', $original + ['code' => $matches[0]])->assertUnauthorized();
+        $this->postJson('/api/v1/login', $replacement)->assertForbidden();
+        $this->postJson('/api/v1/login', $replacement + ['code' => $matches[0]])->assertOk();
+
+        $this->travel(11)->minutes();
+        $this->postJson('/api/v1/register', $original)->assertAccepted();
+        $this->assertCount(2, $messages);
+        $this->postJson('/api/v1/login', $original)->assertUnauthorized();
+        $this->postJson('/api/v1/login', $replacement)->assertOk();
+    }
 }

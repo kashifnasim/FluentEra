@@ -25,14 +25,27 @@ final class Account
     {
         $data = $this->credentials($r);
         $r->validate(['adult' => 'accepted']);
-        // Existing accounts can only request a fresh code after authenticating.
-        $user = User::firstOrCreate(['email' => $data['email']], ['password' => $data['password']]);
-        if (! $user->email_verified_at && Hash::check($data['password'], $user->password)) {
+        $code = DB::transaction(function () use ($data) {
+            $pending = User::firstOrCreate(['email' => $data['email']], ['password' => $data['password']]);
+            $user = User::whereKey($pending->id)->lockForUpdate()->firstOrFail();
+            if ($user->email_verified_at) {
+                return null;
+            }
+            if (! Hash::check($data['password'], $user->password)) {
+                if ($user->verification_expires_at?->isFuture()) {
+                    return null;
+                }
+                $user->password = $data['password'];
+            }
             $code = (string) random_int(100000, 999999);
             $user->verification_hash = Hash::make($code);
             $user->verification_expires_at = now()->addMinutes(10);
             $user->save();
-            Mail::raw("Your FluentEra verification code is $code. It expires in ten minutes.", fn ($m) => $m->to($user->email)->subject('Verify your FluentEra email'));
+
+            return $code;
+        }, 3);
+        if ($code !== null) {
+            Mail::raw("Your FluentEra verification code is $code. It expires in ten minutes.", fn ($m) => $m->to($data['email'])->subject('Verify your FluentEra email'));
         }
 
         return response()->json(['message' => 'Check your verification inbox, or sign in if already verified.'], 202);
