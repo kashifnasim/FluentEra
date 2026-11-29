@@ -6,7 +6,9 @@ use App\Jobs\CoachAttempt;
 use App\Learning\DeviceSpeech;
 use App\Learning\FixtureCoach;
 use App\Models\Attempt;
+use App\Models\DailyPlan;
 use App\Models\Recording;
+use App\Models\ReviewItem;
 use App\Models\User;
 use App\Operations\Budget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,6 +32,7 @@ final class SpeakingTest extends TestCase
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['longestPause' => 5])]))->assertUnprocessable();
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => $speech + ['unexpected' => str_repeat('x', 65536)]]))->assertUnprocessable()->assertJsonValidationErrors('speech');
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['segments' => [['text' => 'here', 'start' => 3, 'end' => 2]]])]))->assertUnprocessable();
+        $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['wpm' => '70'])]))->assertUnprocessable();
         $numbered = array_replace($speech, ['version' => 'local-speech-2', 'transcript' => 'I paid 3.50, 3.50 for 2 apples.', 'repetitions' => ['3.50' => 1], 'segments' => []]);
         $this->assertSame(['3.50' => 1], DeviceSpeech::read($numbered)['repetitions']);
         $a = $this->postJson('/api/v1/attempts', $data)->assertOk()->assertJsonPath('feedback.issues.0.category', 'since_duration')->json();
@@ -57,6 +60,26 @@ final class SpeakingTest extends TestCase
         $this->deleteJson('/api/v1/me/speech', ['password' => 'incorrect password'])->assertForbidden();
         $this->deleteJson('/api/v1/me/speech', ['password' => 'synthetic-pass'])->assertNoContent();
         $this->assertDatabaseCount('attempts', 0);
+        $this->assertDatabaseCount('review_items', 0);
+        $this->travelBack();
+    }
+
+    public function test_speech_erasure_preserves_writing_sources_and_corrects_saved_review_claims(): void
+    {
+        $user = User::create(['email' => 'mixed@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['microphone' => true, 'ai' => true, 'adult' => true]])->save();
+        Sanctum::actingAs($user);
+        foreach (['duration-speaking', 'practice.writing.B1'] as $task) {
+            $this->postJson('/api/v1/attempts', ['request_id' => (string) Str::uuid(), 'task' => $task, 'phase' => 'initial', 'answer' => 'I have lived here since three years.'])->assertOk();
+        }
+        $this->travel(1)->day();
+        $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('review.recurring', true);
+        $this->deleteJson('/api/v1/me/speech', ['password' => 'synthetic-pass'])->assertNoContent();
+        $plan = DailyPlan::where('user_id', $user->id)->sole();
+        $this->assertFalse($plan->review['recurring']);
+        $item = ReviewItem::where('user_id', $user->id)->sole();
+        $this->assertSame(['practice.writing.B1'], array_column($item->sources, 'task'));
+        $this->assertDatabaseCount('attempts', 1);
         $this->travelBack();
     }
 

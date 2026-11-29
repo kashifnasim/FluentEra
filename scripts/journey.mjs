@@ -283,6 +283,8 @@ async function fixtureJourney() {
   await api("/me/speech", "DELETE", { password }, 204);
   const erased = await api("/me/export");
   assert.ok(erased.attempts.every((a) => a.skill !== "speaking"));
+  assert.ok(erased.patterns.every((item) => item.pattern !== "since_duration"));
+  assert.ok(erased.patterns.some((item) => item.pattern === "past_time"));
   assert.ok(
     erased.assessments.every(
       (a) =>

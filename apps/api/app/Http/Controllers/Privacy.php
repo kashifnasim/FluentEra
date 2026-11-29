@@ -53,19 +53,28 @@ final class Privacy
             abort_unless(Hash::check($r->input('password'), $u->password), 403, 'Re-enter your passphrase.');
             $attempts = Attempt::where('user_id', $u->id)->where('skill', 'speaking');
             $ids = $attempts->lockForUpdate()->pluck('id')->flip();
+            $reviewChanges = [];
             foreach (ReviewItem::where('user_id', $u->id)->lockForUpdate()->get() as $item) {
                 $sources = array_values(array_filter($item->sources, fn ($s) => ! $ids->has($s['attempt_id'])));
-                if ($sources !== $item->sources) {
-                    if ($sources) {
-                        $item->update(['sources' => $sources]);
-                    } else {
-                        foreach (DailyPlan::where('user_id', $u->id)->whereNotNull('review')->lazyById() as $plan) {
-                            if (($plan->review['id'] ?? null) === $item->id) {
-                                $plan->update(['review' => null]);
-                            }
-                        }
-                        $item->delete();
+                // A disputed transcript may have withdrawn the last source before erasure.
+                if ($sources === $item->sources && ($sources || ! $item->withdrawn_at)) {
+                    continue;
+                }
+                $reviewChanges[$item->id] = $sources ? count($sources) > 1 : null;
+                if ($sources) {
+                    $item->update(['sources' => $sources]);
+                } else {
+                    $item->delete();
+                }
+            }
+            if ($reviewChanges) {
+                foreach (DailyPlan::where('user_id', $u->id)->whereNotNull('review')->lockForUpdate()->lazyById() as $plan) {
+                    $review = $plan->review;
+                    if (! array_key_exists($review['id'], $reviewChanges)) {
+                        continue;
                     }
+                    $review['recurring'] = $reviewChanges[$review['id']];
+                    $plan->update(['review' => $review['recurring'] === null ? null : $review]);
                 }
             }
             DB::table('provider_usage')->whereIn('attempt_id', (clone $attempts)->select('id'))->where('state', 'reserved')->update(['state' => 'released', 'reserved_cents' => 0]);

@@ -19,6 +19,8 @@ The independent checkout at 80f5bf9 passed both recognition-to-API and determini
 
 The real Apple transcript “I've lived here since 3 years.” exposed a word-count omission. The original measurement counted five tokens. `local-speech-2` also counts the recognized numeral and reports six. The prior version remains readable. The network-denied Swift proof passed normalized numbers, punctuation-only output and account-isolated delete-all, and the API journey passed with the regenerated version-two observations. Pint and all 24 backend tests passed with 523 assertions. All 19 mobile tests and TypeScript passed.
 
+Erasure testing found that a pattern withdrawn after a disputed transcript could survive in export with no remaining source. Speaking erasure now removes that orphan and clears its cached plan prompts. A mixed-source review retains the writing evidence and updates its recurrence label. The end-to-end export retained the unrelated writing pattern. The API also rejects string-encoded measurements before they reach numeric renderers. The two regressions first failed as expected, then passed with Pint, 25 API tests (533 assertions), the deterministic journey and the Apple-recognized journey. [Fixture CI for the versioned observations](https://github.com/kashifnasim/FluentEra/actions/runs/46213169777)
+
 ## Earlier MVP milestone evidence
 
 | Milestone | Evidence and status |
