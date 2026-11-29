@@ -1,6 +1,6 @@
 # Implementation status
 
-Branch `codex/fluentera-mvp`, [draft PR #1](https://github.com/kashifnasim/FluentEra/pull/1). The implementation uses deterministic local providers. The final native simulator check is in progress. Live beta and public release have separate gates in [RELEASE.md](RELEASE.md).
+The local fixture MVP passed its exit gate on `codex/fluentera-mvp` at b7d1065. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) is ready for owner review. Live beta and public release remain gated by the external checks in [RELEASE.md](RELEASE.md).
 
 | Milestone | Evidence and status |
 |---|---|
@@ -11,7 +11,15 @@ Branch `codex/fluentera-mvp`, [draft PR #1](https://github.com/kashifnasim/Fluen
 | M4 | Writing, listening and reading passed the original-task, retry and transfer checks. |
 | M5 | Local-date plans, time allocation, microphone skips, recurring patterns, spaced review and evidence history passed. |
 | M6 | Local entitlement, recovery, budget reservation, export and deletion passed. Store verification is PARTIAL pending Apple sandbox purchase, restore and actual webhook delivery. |
-| M7 | Clean setup, Linux CI, fixture HTTP journey, database restore, accessibility component checks and audits passed. Native simulator evidence is tracked below. |
+| M7 | Clean setup, fixture HTTP journey, database restore, accessibility component checks, audits and the iPhone simulator writing journey passed. |
+
+## Local acceptance and beta handoff
+
+- `vendor/bin/pint --test && composer test` passed 22 backend tests with 501 assertions. `npm run lint && npm run typecheck && npm test && npm run bundle` passed 12 mobile tests and exported the iOS bundle. `composer audit` and `npm audit` reported zero known vulnerabilities. [Final fixture CI](https://github.com/kashifnasim/FluentEra/actions/runs/46206836182)
+- `node scripts/journey.mjs` completed verified registration, onboarding, two independent four-skill assessments with distinct evidence, personalized practice, recording upload, feedback, retry, transfer, history, fixture restore, export, deletion and access revocation. `scripts/check-restore` restored and decrypted a synthetic profile in a separate PostgreSQL database. The local operations ledger reported 32 settled reservations, zero actual provider cost and no queued or failed attempts.
+- `scripts/ios-smoke` and `scripts/ios-practice-check` passed on an iPhone 17 Pro simulator with Xcode 26.6. The app authenticated, restored its session from Keychain after relaunch, opened writing practice, displayed the correction “Yesterday I went to work.”, accepted the revised sentence and reopened the saved feedback from Today. The workflow captured the sign-in and resumed feedback screens. [Passing native run](https://github.com/kashifnasim/FluentEra/actions/runs/46206836174)
+- The fixture provider recognizes reviewed synthetic speaking and writing references. Unknown samples can remain unassessed. Human learning outcomes and CEFR calibration require a qualified assessor and a consenting pilot.
+- The next device check requires a development-signed physical iPhone. Follow the microphone denial, capture, replay, retry and deletion procedure in [RELEASE.md](RELEASE.md). Apple sandbox purchase, restore and webhook delivery require configured test accounts and products. Live AI requires a selected server adapter, test credentials and an explicitly approved budget. Complete the external privacy, assessment and release reviews before inviting learners.
 
 ## November 28, 2026 · M0
 
