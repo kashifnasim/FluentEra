@@ -66,19 +66,29 @@ final class Assessments
             $skill = $v['skill'];
             $e = $run->evidence;
             abort_if($r->has('audio') || $r->hasFile('audio') || ($skill !== 'speaking' && $r->filled('speech')), 422);
-            if (in_array($v['item'], array_column($e[$skill] ?? [], 'item'), true)) {
+            $skipped = $r->boolean('skip');
+            $text = $v['answer'] ?? '';
+            $speech = ! $skipped && $skill === 'speaking' ? DeviceSpeech::read($r->input('speech')) : null;
+            $index = array_search($v['item'], array_column($e[$skill] ?? [], 'item'), true);
+            if ($index !== false) {
+                $saved = $e[$skill][$index];
+                $matches = $saved['skipped'] === $skipped;
+                if ($matches && ! $skipped) {
+                    $matches = $skill === 'speaking'
+                        ? $text === '' && ($saved['recording_id'] ?? null) === ($v['recording_id'] ?? null) && DeviceSpeech::same($saved['speech'] ?? null, $speech)
+                        : $saved['response'] === $text;
+                }
+                abort_unless($matches, 409, 'A different response is already saved. Resume the assessment.');
+
                 return $this->view($run);
             }
             $item = Diagnostic::next($run, $skill);
             abort_unless($item && $item['id'] === $v['item'], 409, 'This task has changed. Resume the assessment.');
-            $skipped = $r->boolean('skip');
-            $text = $v['answer'] ?? '';
             if (! $skipped && in_array($skill, ['writing', 'speaking'], true)) {
                 abort_unless($r->user()->settings()['ai'], 403, 'Enable response processing or skip this task.');
             }
             if (! $skipped && $skill === 'speaking') {
                 abort_unless($r->user()->settings()['microphone'] && ! isset($v['recording_id']) && $text === '', 422, 'Use an independent device transcript or skip.');
-                $speech = DeviceSpeech::read($r->input('speech'));
                 abort_unless($speech, 422, 'Record a response or skip.');
                 $text = $speech['transcript'];
             }
@@ -89,7 +99,7 @@ final class Assessments
                 false => $item['partial_observation'] ?? 'The source does not support the selected answer.',
                 null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
             };
-            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'speech' => $speech ?? null, 'recording_id' => null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
+            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'speech' => $speech, 'recording_id' => null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
             $run->evidence = $e;
             $run->save();
 

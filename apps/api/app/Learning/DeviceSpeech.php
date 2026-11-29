@@ -7,6 +7,30 @@ use Illuminate\Validation\ValidationException;
 
 final class DeviceSpeech
 {
+    // JSON object order and equivalent numbers do not distinguish a retry. List order and text do.
+    public static function same(?array $stored, ?array $submitted): bool
+    {
+        if ($stored === null || $submitted === null) {
+            return $stored === $submitted;
+        }
+
+        return json_encode(self::orderKeys($stored), JSON_THROW_ON_ERROR) === json_encode(self::orderKeys($submitted), JSON_THROW_ON_ERROR);
+    }
+
+    private static function orderKeys(array $fields): array
+    {
+        if (! array_is_list($fields)) {
+            ksort($fields, SORT_STRING);
+        }
+        foreach ($fields as $key => $value) {
+            if (is_array($value)) {
+                $fields[$key] = self::orderKeys($value);
+            }
+        }
+
+        return $fields;
+    }
+
     // Every value is a client observation. This schema accepts no media, file URI or model instructions.
     public static function read(mixed $value): ?array
     {

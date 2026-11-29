@@ -28,6 +28,9 @@ final class DiagnosticTest extends TestCase
             $body = ['skill' => 'reading', 'item' => $item['id'], 'answer' => $item['answer']];
             $this->postJson("$url/attempts", $body)->assertOk();
             $this->postJson("$url/attempts", $body)->assertOk();
+            $other = array_values(array_diff($item['options'], [$item['answer']]))[0];
+            $this->postJson("$url/attempts", array_replace($body, ['answer' => $other]))->assertConflict();
+            $this->postJson("$url/attempts", array_replace($body, ['skip' => true]))->assertConflict();
         }
         $this->getJson($url)->assertJsonPath('next.reading.level', 'C1');
         $this->postJson("$url/finish")->assertJsonPath('results.reading.range', ['B1', 'B2'])->assertJsonPath('results.speaking.range', null)->assertJsonCount(2, 'results.reading.observations');
@@ -94,6 +97,28 @@ final class DiagnosticTest extends TestCase
         $respond(1, 'anchor')->assertJsonPath('next.writing', null);
         $this->postJson("$url/finish")->assertOk()->assertJsonPath('results.writing.range', ['A2', 'B1'])
             ->assertJsonCount(3, 'results.writing.observations')->assertJsonPath('results.reading.range', null);
+    }
+
+    public function test_recorded_assessment_retries_preserve_the_original_observations_after_finish(): void
+    {
+        $user = User::create(['email' => 'replay@example.test', 'password' => 'synthetic-password']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true, 'microphone' => true]])->save();
+        Sanctum::actingAs($user);
+        $run = $this->postJson('/api/v1/assessments')->assertOk()->json();
+        $url = '/api/v1/assessments/'.$run['id'];
+        $speech = ['version' => 'local-speech-2', 'engine' => 'apple-analyzer', 'transcript' => '01', 'duration' => 1, 'speakingSeconds' => 1, 'wordCount' => 1, 'wpm' => 60, 'pauseDurations' => [], 'longestPause' => 0, 'fillers' => [], 'repetitions' => [], 'segments' => [['text' => '01', 'start' => 0, 'end' => 1]]];
+        $body = ['skill' => 'speaking', 'item' => $run['next']['speaking']['id'], 'speech' => $speech];
+        $this->postJson("$url/attempts", $body)->assertOk();
+        $this->postJson("$url/finish")->assertOk();
+        $reordered = array_reverse($speech, true);
+        $reordered['segments'][0] = array_reverse($speech['segments'][0], true);
+        $this->postJson("$url/attempts", array_replace($body, ['speech' => $reordered]))->assertOk();
+        $changed = array_replace($speech, ['transcript' => '1']);
+        $this->postJson("$url/attempts", array_replace($body, ['speech' => $changed]))->assertConflict();
+        $changed = $speech;
+        $changed['segments'][0]['text'] = '1';
+        $this->postJson("$url/attempts", array_replace($body, ['speech' => $changed]))->assertConflict();
+        $this->getJson($url)->assertJsonCount(1, 'results.speaking.observations')->assertJsonPath('results.speaking.observations.0.excerpt', '01');
     }
 
     public function test_each_speaking_assessment_has_grounded_audio_at_every_level(): void

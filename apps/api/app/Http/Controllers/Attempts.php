@@ -33,7 +33,7 @@ final class Attempts
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             $previous = Attempt::where('user_id', $user->id)->where('request_id', $v['request_id'])->first();
             if ($previous) {
-                abort_unless($previous->speech == $speech && $previous->task === $v['task'] && $previous->phase === $v['phase'] && ($previous->response ?? '') === ($v['answer'] ?? '') && $previous->recording_id === ($v['recording_id'] ?? null) && $previous->parent_id === ($v['parent_id'] ?? null) && $previous->plan_id === ($v['plan_id'] ?? null), 409, 'This request ID belongs to a different response.');
+                abort_unless(DeviceSpeech::same($previous->speech, $speech) && $previous->task === $v['task'] && $previous->phase === $v['phase'] && ($previous->response ?? '') === ($v['answer'] ?? '') && $previous->recording_id === ($v['recording_id'] ?? null) && $previous->parent_id === ($v['parent_id'] ?? null) && $previous->plan_id === ($v['plan_id'] ?? null), 409, 'This request ID belongs to a different response.');
 
                 return self::view($previous);
             }
