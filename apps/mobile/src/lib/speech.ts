@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from "expo";
 export type SpeechObservation = {
-  version: "local-speech-1";
+  version: "local-speech-1" | "local-speech-2";
   engine: "apple-analyzer" | "apple-legacy" | "unavailable";
   transcript: string;
   segments: { text: string; start: number; end: number; confidence?: number }[];

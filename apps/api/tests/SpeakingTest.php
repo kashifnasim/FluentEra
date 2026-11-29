@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Jobs\CoachAttempt;
+use App\Learning\DeviceSpeech;
 use App\Learning\FixtureCoach;
 use App\Models\Attempt;
 use App\Models\Recording;
@@ -29,6 +30,8 @@ final class SpeakingTest extends TestCase
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['longestPause' => 5])]))->assertUnprocessable();
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => $speech + ['unexpected' => str_repeat('x', 65536)]]))->assertUnprocessable()->assertJsonValidationErrors('speech');
         $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['segments' => [['text' => 'here', 'start' => 3, 'end' => 2]]])]))->assertUnprocessable();
+        $numbered = array_replace($speech, ['version' => 'local-speech-2', 'transcript' => 'I paid 3.50, 3.50 for 2 apples.', 'repetitions' => ['3.50' => 1], 'segments' => []]);
+        $this->assertSame(['3.50' => 1], DeviceSpeech::read($numbered)['repetitions']);
         $a = $this->postJson('/api/v1/attempts', $data)->assertOk()->assertJsonPath('feedback.issues.0.category', 'since_duration')->json();
         $this->postJson('/api/v1/attempts', $data)->assertJsonPath('id', $a['id']);
         (new CoachAttempt($a['id']))->handle();

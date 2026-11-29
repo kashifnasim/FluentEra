@@ -17,6 +17,8 @@ A subsequent network-denied Mac proof also verified backup exclusion, native-for
 
 The independent checkout at 80f5bf9 passed both recognition-to-API and deterministic journeys, PostgreSQL restore, Pint and 24 API tests. Both [branch checks](https://github.com/kashifnasim/FluentEra/actions/runs/46212007149) and the pull-request checks passed. Retrying local file deletion after foregrounding now preserves multiple pending owners and signs out a deleted account even when iOS has locked an audio file. Nineteen mobile tests, lint, types and iOS bundling passed. The final native rerun is pending.
 
+The real Apple transcript “I've lived here since 3 years.” exposed a word-count omission. The original measurement counted five tokens. `local-speech-2` also counts the recognized numeral and reports six. The prior version remains readable. The network-denied Swift proof passed normalized numbers, punctuation-only output and account-isolated delete-all, and the API journey passed with the regenerated version-two observations. Pint and all 24 backend tests passed with 523 assertions. All 19 mobile tests and TypeScript passed.
+
 ## Earlier MVP milestone evidence
 
 | Milestone | Evidence and status |

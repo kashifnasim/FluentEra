@@ -85,6 +85,10 @@ import Speech
         precondition(abs(result.speakingSeconds - 1.2) < 0.05 && result.pauseDurations.count == 1)
         precondition(abs(result.longestPause - 0.4) < 0.03 && result.fillers["um"] == 1 && result.repetitions["i think"] == 1 && result.repetitions["we"] == 1)
         precondition(result.confidence == 0.75 && result.wordCount == 8 && abs(result.wpm! - 8*60/result.duration) < 0.01)
+        let numbers = voiced.observe(text: "I paid 3.50, 3.50 for 2 apples.", pieces: [], engine: "test")
+        precondition(numbers.wordCount == 7 && numbers.repetitions["3.50"] == 1)
+        let punctuation = voiced.observe(text: "...", pieces: [], engine: "test")
+        precondition(punctuation.transcript.isEmpty && punctuation.wordCount == nil)
         for name in ["slow", "fast", "australian", "noisy"] {
             let sound = try SpeechMeasures(file: dir.appendingPathComponent(name + ".wav"))
             let metrics = sound.observe(text: "", pieces: [], engine: "unavailable")
@@ -129,6 +133,15 @@ import Speech
         try vault.remove(owner, id)
         let removed = try vault.saved(owner)
         precondition(removed.isEmpty)
+        for (account, tier) in [(owner, "week"), (owner, "keep"), (other, "keep")] {
+            let take = UUID().uuidString
+            try Data([5]).write(to: vault.prepare(account, take))
+            try vault.save(account, take, tier)
+        }
+        try vault.remove(owner, nil)
+        let cleared = try vault.saved(owner), preserved = try vault.saved(other)
+        precondition(cleared.isEmpty && preserved.count == 1)
+        try vault.remove(other, nil)
         print("PASS immediate deletion, seven-day expiry, selected retention, account isolation, interruption/restart orphan cleanup and deletion")
         try await verifyPlayback(dir.appendingPathComponent("capture.m4a"))
         try await verifySynthesis()

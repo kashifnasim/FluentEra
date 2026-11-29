@@ -2241,7 +2241,7 @@
         ],
         "properties": {
           "version": {
-            "const": "local-speech-1"
+            "enum": ["local-speech-1", "local-speech-2"]
           },
           "engine": {
             "enum": [

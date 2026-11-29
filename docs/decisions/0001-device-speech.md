@@ -14,13 +14,15 @@ Only consenting submissions reach Laravel. Device-supplied text, segments and me
 
 This reduces server media storage, transfer and transcription costs and keeps new recordings under the learner’s control. Device speed, language assets, microphone conditions and accessibility requirements affect availability. Apple’s outputs and the acoustic detector require independent calibration before stronger claims. Local audio is specific to the device, and remote deletion cannot reach a disconnected second device or an export already saved by the learner.
 
-## Metrics for local-speech-1
+## Metrics for local-speech-2
+
+The original `local-speech-1` prototype counted alphabetic tokens. The current version also counts normalized numerals, which Apple produced in the synthetic curriculum recordings. Existing observations retain their original version and values. The API accepts both versions.
 
 | Observation | Meaning and limits |
 |---|---|
 | Duration, speaking time | Duration comes from decoded frames divided by sample rate. Estimated voice activity sums active 20 ms RMS frames in the first channel. The threshold is the tenth-percentile noise floor plus 10 dB, with a lower bound of −48 dBFS. The detector suppresses bursts under 60 ms and bridges internal gaps under 160 ms. It operates independently of transcription. Noise, music, quiet speech and competing speakers can affect it. |
 | Pauses and ratio | Pauses are inactive intervals of at least 250 ms bounded by active regions. Leading and trailing silence are excluded from pauses. The ratio divides estimated active seconds by all inactive seconds, including those endpoints. It is unavailable when under 10 ms of inactivity was measured. A pause may serve phrasing or turn-taking. |
-| Words and rate | Count recognized word tokens, allowing internal apostrophes. Words per minute divides count by full recording duration in minutes. Missing text gives an unknown count and rate. A higher rate conveys no judgment about fluency. |
+| Words and rate | Count recognized words, allowing internal apostrophes. A normalized number such as 3 or 3.50 counts as one written token. Apple may render several spoken words as one number. Words per minute divides count by full recording duration in minutes. Missing text gives an unknown count and rate. A higher rate conveys no judgment about fluency. |
 | Segment time and confidence | Store Apple’s reported start and end in seconds relative to the recording. Modern recognizer runs can include more than a word. The summary confidence is the unweighted mean of available segment confidences. Unavailable confidence is omitted. Engines and model versions may differ. |
 | Fillers and repetitions | Count recognized English tokens um, uh, erm and er, and adjacent repeated sequences of one to three words. Repetition may be rhetorical. Engines can omit fillers even in clear recordings. The measures describe recognized text and provide no pronunciation rating. |
 

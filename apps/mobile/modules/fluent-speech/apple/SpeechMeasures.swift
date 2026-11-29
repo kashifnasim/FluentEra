@@ -18,7 +18,7 @@ enum LocalSpeechError: String, LocalizedError {
 }
 
 struct SpeechObservation: Encodable {
-    let version = "local-speech-1"
+    let version = "local-speech-2"
     let engine: String
     let transcript: String
     let segments: [SpeechPiece]
@@ -85,7 +85,7 @@ struct SpeechMeasures {
                 voice += width
             } else { gap += width }
         }
-        let words = text.lowercased().matches(of: #/[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/#).map { String($0.output) }
+        let words = text.lowercased().matches(of: #/\p{Nd}+(?:[.,]\p{Nd}+)*|[\p{L}\p{M}]+(?:['’][\p{L}\p{M}]+)*/#).map { String($0.output) }
         var fillers: [String: Int] = [:], repeats: [String: Int] = [:]
         for (index, word) in words.enumerated() {
             if ["um", "uh", "erm", "er"].contains(word) { fillers[word, default: 0] += 1 }
@@ -98,7 +98,7 @@ struct SpeechMeasures {
         }
         let confidences = pieces.compactMap(\.confidence)
         let hasWords = !words.isEmpty
-        return SpeechObservation(engine: engine, transcript: text, segments: pieces, duration: duration,
+        return SpeechObservation(engine: engine, transcript: hasWords ? text : "", segments: hasWords ? pieces : [], duration: duration,
             speakingSeconds: min(voice, duration), wordCount: hasWords ? words.count : nil,
             wpm: hasWords ? Double(words.count) * 60 / duration : nil, pauseDurations: pauses,
             longestPause: pauses.max() ?? 0, speechToSilence: duration - voice >= 0.01 ? voice / (duration - voice) : nil,

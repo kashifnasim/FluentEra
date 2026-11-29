@@ -18,7 +18,7 @@ final class DeviceSpeech
         }
         $validated = Validator::make(['speech' => $value], [
             'speech' => 'required|array:version,engine,transcript,segments,duration,speakingSeconds,wordCount,wpm,pauseDurations,longestPause,speechToSilence,confidence,fillers,repetitions',
-            'speech.version' => 'required|in:local-speech-1',
+            'speech.version' => 'required|in:local-speech-1,local-speech-2',
             'speech.engine' => 'required|in:apple-analyzer,apple-legacy',
             'speech.transcript' => 'required|string|max:3000',
             'speech.duration' => 'required|numeric|min:0.001|max:91',
@@ -48,8 +48,9 @@ final class DeviceSpeech
             }
             $lastStart = $piece['start'];
         }
+        $word = "(?:[\\p{L}\\p{M}]+(?:['’][\\p{L}\\p{M}]+)*|\\p{Nd}+(?:[.,]\\p{Nd}+)*)";
         foreach (array_keys($validated['repetitions']) as $phrase) {
-            if (! preg_match("/^[\p{L}\p{M}'’]+(?: [\p{L}\p{M}'’]+){0,2}$/uD", $phrase) || mb_strlen($phrase) > 120) {
+            if (mb_strlen((string) $phrase) > 120 || ! preg_match("/^{$word}(?: {$word}){0,2}$/uD", (string) $phrase)) {
                 throw ValidationException::withMessages(['speech' => 'Invalid repeated phrase.']);
             }
         }
