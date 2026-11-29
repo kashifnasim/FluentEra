@@ -45,6 +45,7 @@ final class Practice
             $view['transfer_item'] = Bank::present($secondary);
             if ($item['skill'] === 'listening') {
                 $view['caption'] = $item['stimulus'];
+                $view['transfer_item']['caption'] = $secondary['stimulus'];
                 $view['transfer_item']['audio'] = '/stimuli/'.Bank::VERSION.'.'.preg_replace('/^[^.]+/', 'transfer', $task).'.mp3';
             }
         }

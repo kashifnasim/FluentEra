@@ -100,6 +100,88 @@ test("Today recovers from an offline load and opens the persisted plan task", as
     "p",
   );
 });
+test("listening transfer reveals its own caption only when requested", async () => {
+  const task = {
+    ...reading,
+    skill: "listening",
+    passage: undefined,
+    audio: "/first.mp3",
+    caption: "Meet in the hall.",
+    transfer_item: {
+      skill: "listening",
+      audio: "/second.mp3",
+      caption: "Meet at the gate.",
+      descriptor: "Follow an instruction",
+      options: ["Gate", "Hall"],
+    },
+  };
+  api.mockResolvedValue({
+    id: "original",
+    phase: "initial",
+    state: "completed",
+    feedback: {
+      strengths: [],
+      issues: [],
+      evidence_limitations: [],
+      transfer_prompt: "Where now?",
+    },
+  });
+  await render(<Session task={task} plan="plan" back={jest.fn()} />);
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Practice captions" }),
+  );
+  expect(screen.getByText(task.caption)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "Hall" }));
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Apply it in a new situation" }),
+  );
+  expect(screen.queryByText(task.transfer_item.caption)).toBeNull();
+  await fireEvent.press(
+    screen.getByRole("button", { name: "Practice captions" }),
+  );
+  expect(screen.getByText(task.transfer_item.caption)).toBeOnTheScreen();
+  expect(screen.queryByText(task.caption)).toBeNull();
+});
+
+test("retrying a saved transfer opens the original personalized prompt", async () => {
+  api
+    .mockResolvedValueOnce({
+      id: "transfer",
+      parent_id: "original",
+      phase: "transfer",
+      state: "completed",
+      prompt: "Explain a new example.",
+      feedback: {
+        strengths: [],
+        issues: [],
+        evidence_limitations: [],
+        transfer_prompt: "Explain a new example.",
+      },
+    })
+    .mockResolvedValueOnce({
+      id: "original",
+      prompt: "Explain the library trip.",
+    });
+  await render(
+    <Session
+      task={{
+        id: "task",
+        skill: "writing",
+        latest_attempt: "transfer",
+        prompt: "Explain the garden trip.",
+      }}
+      plan="plan"
+      back={jest.fn()}
+    />,
+  );
+  await fireEvent.press(
+    await screen.findByRole("button", { name: "Retry this pattern" }),
+  );
+  expect(
+    await screen.findByText("Explain the library trip."),
+  ).toBeOnTheScreen();
+  expect(screen.queryByText("Explain the garden trip.")).toBeNull();
+});
 test("sign-in failure stays accessible and does not create a local session", async () => {
   api.mockRejectedValue(Error("Check your passphrase."));
   const onLogin = jest.fn();

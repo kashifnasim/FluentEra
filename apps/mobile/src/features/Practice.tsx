@@ -36,7 +36,7 @@ export type Sample = {
 export type Task = Omit<Item, "level"> & {
   level: string | null;
   transfer: string;
-  transfer_item?: Item;
+  transfer_item?: Item & { caption?: string };
   model_audio?: string;
   example?: string;
   picture?: string;
@@ -130,9 +130,17 @@ export function Session({
     setSample(a);
     if (phase === "initial") setRoot(a.id);
   }
-  function again(p: string) {
-    if (p === "transfer" && sample?.feedback)
+  async function again(p: "retry" | "transfer") {
+    if (!sample?.feedback) return;
+    if (p === "transfer") {
       setTargetPrompt(sample.feedback.transfer_prompt);
+    } else {
+      const original =
+        sample.phase === "transfer" && sample.parent_id
+          ? await api<Sample>("/attempts/" + sample.parent_id)
+          : sample;
+      setTargetPrompt(original.prompt ?? task.prompt);
+    }
     setPhase(p);
     setSample(null);
     write("");
@@ -168,13 +176,16 @@ export function Session({
         {recordingEnabled && (
           <Button
             label="Correct my transcript"
-            onPress={() => {
-              again(sample.phase === "transfer" ? "transfer" : "retry");
-              write(f.transcript ?? "");
-              attach(sample.recording_id ?? "");
-            }}
+            onPress={() =>
+              run(async () => {
+                await again(sample.phase === "transfer" ? "transfer" : "retry");
+                write(f.transcript ?? "");
+                attach(sample.recording_id ?? "");
+              })
+            }
           />
         )}
+        {status}
         <Button secondary label="Return to Today" onPress={back} />
       </Page>
     );
@@ -233,12 +244,15 @@ export function Session({
               <Body key={v}>{v}</Body>
             ))}
             <Body>{f.retry_prompt}</Body>
-            <Button label="Retry this pattern" onPress={() => again("retry")} />
+            <Button
+              label="Retry this pattern"
+              onPress={() => run(() => again("retry"))}
+            />
             <Body>{f.transfer_prompt}</Body>
             <Button
               secondary
               label="Apply it in a new situation"
-              onPress={() => again("transfer")}
+              onPress={() => run(() => again("transfer"))}
             />
           </>
         ) : sample.state === "failed" ? (
@@ -275,7 +289,7 @@ export function Session({
     <Page title={item.skill + " practice"}>
       <Card>
         <Body>{item.descriptor}</Body>
-        <Body>{phase === "transfer" ? targetPrompt : item.prompt}</Body>
+        <Body>{phase === "initial" ? item.prompt : targetPrompt}</Body>
       </Card>
       {task.picture && phase !== "transfer" && (
         <Image
@@ -298,14 +312,14 @@ export function Session({
       )}
       {item.passage && <Body>{item.passage}</Body>}
       {item.audio && <Playback url={item.audio} />}
-      {task.caption && phase !== "transfer" && (
+      {item.caption && (
         <>
           <Button
             secondary
             label="Practice captions"
             onPress={() => showCaption(!caption)}
           />
-          {caption && <Body>{task.caption}</Body>}
+          {caption && <Body>{item.caption}</Body>}
         </>
       )}
       {item.skill === "speaking" && (

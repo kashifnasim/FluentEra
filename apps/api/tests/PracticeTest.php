@@ -44,6 +44,9 @@ final class PracticeTest extends TestCase
                 }
             }
             if ($s === 'listening') {
+                $this->assertSame(Practice::item($id)['stimulus'], $view['caption']);
+                $this->assertSame(Practice::item($id, 'transfer')['stimulus'], $view['transfer_item']['caption']);
+                $this->assertNotSame($view['caption'], $view['transfer_item']['caption']);
                 $this->assertFileExists(public_path($view['audio']));
                 $this->assertFileExists(public_path($view['transfer_item']['audio']));
             }

@@ -22,6 +22,7 @@ final class DiagnosticTest extends TestCase
         $this->assertSame($run['id'], $this->postJson('/api/v1/assessments')->json('id'));
         $this->assertArrayNotHasKey('answer', $run['next']['reading']);
         $this->assertArrayNotHasKey('passage', $run['next']['listening']);
+        $this->assertArrayNotHasKey('caption', $run['next']['listening']);
         foreach ([2, 3] as $level) {
             $item = Bank::item('diagnostic', 'reading', $level);
             $body = ['skill' => 'reading', 'item' => $item['id'], 'answer' => $item['answer']];

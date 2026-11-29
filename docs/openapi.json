@@ -2182,7 +2182,13 @@
                 "type": "string"
               },
               "transfer_item": {
-                "$ref": "#/components/schemas/Item"
+                "$ref": "#/components/schemas/Item",
+                "properties": {
+                  "caption": {
+                    "type": "string",
+                    "description": "Optional transcript of the transfer practice recording."
+                  }
+                }
               },
               "caption": {
                 "type": "string"
