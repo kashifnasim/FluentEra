@@ -10,6 +10,7 @@ for spec in 'slow:Samantha:120' 'fast:Daniel:210' 'australian:Karen:160'; do
     say -v "$voice" -r "$speed" -o "$dest/$name.aiff" "Um, I think, I think we can meet at the library."
     ffmpeg -loglevel error -i "$dest/$name.aiff" -ar 16000 -ac 1 "$dest/$name.wav"
 done
+ffmpeg -loglevel error -i "$dest/slow.wav" -c:a aac -b:a 48k "$dest/capture.m4a"
 ffmpeg -loglevel error -i "$dest/slow.wav" -f lavfi -i 'anoisesrc=color=pink:amplitude=0.08:seed=42' -filter_complex 'amix=duration=first' "$dest/noisy.wav"
 ffmpeg -loglevel error -f lavfi -i 'anoisesrc=color=pink:amplitude=0.25:seed=42:duration=2' -ar 16000 "$dest/noise-only.wav"
 python3 - "$dest" <<'PY'
@@ -26,4 +27,10 @@ PY
 if [[ ${2:-} == --install-model ]]; then
     "$dest/proof" "$dest" --install-model
 fi
-"$dest/proof" "$dest"
+fixtures="$PWD/apps/api/tests/Fixtures"
+if [[ ${2:-} == --offline ]]; then
+    /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)' "$dest/proof" "$dest" "$fixtures"
+else
+    "$dest/proof" "$dest" "$fixtures"
+fi
+echo "Synthetic speech proof files: $dest"

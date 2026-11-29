@@ -5,7 +5,9 @@ namespace Tests;
 use App\Jobs\CoachAttempt;
 use App\Learning\FixtureCoach;
 use App\Models\Attempt;
+use App\Models\Recording;
 use App\Models\User;
+use App\Operations\Budget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -55,6 +57,26 @@ final class SpeakingTest extends TestCase
         $this->travelBack();
     }
 
+    public function test_pre_revision_jobs_read_only_known_legacy_fixtures_and_release_expired_reservations(): void
+    {
+        $user = User::create(['email' => 'legacy@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['microphone' => true, 'ai' => true, 'adult' => true]])->save();
+        $rec = Recording::create(['user_id' => $user->id, 'request_id' => (string) Str::uuid(), 'audio' => base64_encode('synthetic'), 'fingerprint' => hash_file('sha256', __DIR__.'/Fixtures/since.m4a')]);
+        foreach ([true, false] as $available) {
+            if (! $available) {
+                $rec->update(['expires_at' => now()->subMinute()]);
+            }
+            $attempt = Attempt::create(['user_id' => $user->id, 'request_id' => (string) Str::uuid(), 'task' => 'duration-speaking', 'skill' => 'speaking', 'phase' => 'initial', 'recording_id' => $rec->id, 'state' => 'queued', 'runs' => 1]);
+            Budget::reserve($attempt);
+            (new CoachAttempt($attempt->id))->handle();
+            $this->assertSame($available ? 'completed' : 'failed', $attempt->refresh()->state);
+            $this->assertDatabaseHas('provider_usage', ['attempt_id' => $attempt->id, 'state' => $available ? 'settled' : 'released']);
+            if ($available) {
+                $this->assertSame('synthetic audio fixture', $attempt->feedback['transcript_source']);
+            }
+        }
+    }
+
     public function test_workshop_guidance_and_observable_vocabulary_use(): void
     {
         $user = User::create(['email' => 'words@example.test', 'password' => 'synthetic-pass']);
@@ -66,6 +88,8 @@ final class SpeakingTest extends TestCase
             ->assertJsonPath('feedback.corrected_text', 'Yesterday I made a decision about the schedule.')
             ->assertJsonPath('feedback.transcript_source', 'learner-entered')
             ->assertJsonPath('feedback.framework', 'PREP · Make a point, give a reason and an example, then return to your point.');
+        $transcription = FixtureCoach::coach("I've lived here since 3 years.", 'Try another context.');
+        $this->assertSame("I've lived here for 3 years.", $transcription['corrected_text']);
         $feedback = FixtureCoach::coach('I agree with this plan because it saves time.', 'Explain another plan.');
         $this->assertSame([], $feedback['issues']);
         $this->assertNull($feedback['corrected_text']);

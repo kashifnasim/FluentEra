@@ -4,7 +4,7 @@ namespace App\Learning;
 
 final class FixtureCoach
 {
-    public static function transcript(?string $hash): ?string
+    public static function legacyFixtureTranscript(?string $hash): ?string
     {
         $fixtures = json_decode(file_get_contents(resource_path('curriculum/transcripts.json')), true, flags: JSON_THROW_ON_ERROR);
 
@@ -15,7 +15,7 @@ final class FixtureCoach
     {
         $output = ['provider' => 'fixture-1', 'rubric' => 'coach-1', 'strengths' => [], 'issues' => [], 'corrected_text' => null, 'natural_text' => null, 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Try the same idea again in your own words.', 'transfer_prompt' => $transfer, 'evidence_limitations' => ['Fixture feedback covers a small set of reviewed language patterns.']];
         $rules = [
-            ['since_duration', '/^(I have (?:lived|worked|studied) here) since ((?:two|three|four|five|six|ten) years)(?=[.!?]?$)/i', '$1 for $2', 'Use “for” with a length of time. Use “since” with a starting point.'],
+            ['since_duration', '/^((?:I have|I[\'’]ve) (?:lived|worked|studied) here) since ((?:two|three|four|five|six|ten|[2-9]|[1-9][0-9]) years)(?=[.!?]?$)/i', '$1 for $2', 'Use “for” with a length of time. Use “since” with a starting point.'],
             ['past_time', '/^Yesterday I go to (work|school)(?=[.!?]?$)/i', 'Yesterday I went to $1', 'Use the past form “went” for this completed action.'],
             ['question_order', '/^Could you tell me where is the (station|library)\?$/i', 'Could you tell me where the $1 is?', 'In an embedded question, the subject comes before the verb.'],
             ['verb_pattern', '/^I look forward to meet you\.$/i', 'I look forward to meeting you.', 'After “look forward to”, use the -ing form for an activity.'],

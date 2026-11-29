@@ -4,11 +4,6 @@ namespace App\Learning;
 
 final class FixtureProvider implements LearningProvider
 {
-    public function transcript(string $fingerprint): ?string
-    {
-        return FixtureCoach::transcript($fingerprint);
-    }
-
     public function coach(string $learnerText, string $transferPrompt, array $observations = [], ?string $framework = null): string
     {
         $feedback = FixtureCoach::coach($learnerText, $transferPrompt);

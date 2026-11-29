@@ -82,10 +82,10 @@ final class DiagnosticTest extends TestCase
             foreach (array_keys(Bank::LEVELS) as $index) {
                 $task = Bank::item($pool, 'speaking', $index);
                 $path = __DIR__."/Fixtures/$pool-$index.m4a";
-                $this->assertSame($task['anchor'], FixtureCoach::transcript(hash_file('sha256', $path)));
+                $this->assertSame($task['anchor'], FixtureCoach::legacyFixtureTranscript(hash_file('sha256', $path)));
                 $this->assertArrayNotHasKey('partial', Bank::present($task));
             }
-            $this->assertSame(Bank::item($pool, 'speaking', 2)['partial'], FixtureCoach::transcript(hash_file('sha256', __DIR__."/Fixtures/$pool-partial-2.m4a")));
+            $this->assertSame(Bank::item($pool, 'speaking', 2)['partial'], FixtureCoach::legacyFixtureTranscript(hash_file('sha256', __DIR__."/Fixtures/$pool-partial-2.m4a")));
         }
     }
 }

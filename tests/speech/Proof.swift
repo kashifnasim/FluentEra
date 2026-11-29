@@ -18,6 +18,45 @@ import Speech
         }
         print("Apple detector", file.lastPathComponent, "active seconds", (active * 100).rounded()/100, "positive intervals", intervals)
     }
+    @MainActor static func verifyPlayback(_ url: URL) async throws {
+        let player = try AVAudioPlayer(contentsOf: url)
+        player.volume = 0
+        guard player.prepareToPlay(), player.play() else { throw LocalSpeechError.unavailable }
+        try await Task.sleep(nanoseconds: 350_000_000)
+        guard player.currentTime > 0 else { throw LocalSpeechError.interrupted }
+        player.stop()
+        print("PASS muted Apple playback of native-format AAC advanced its playhead")
+    }
+
+    @MainActor static func verifySynthesis() async throws {
+        let synthesizer = AVSpeechSynthesizer()
+        let utterance = AVSpeechUtterance(string: "I have lived here for three years.")
+        guard let voice = AVSpeechSynthesisVoice(language: "en-US") else { throw LocalSpeechError.unavailable }
+        utterance.voice = voice
+        // Collect PCM frame counts without sending speech to the speaker.
+        let buffers = AsyncStream<Int> { continuation in
+            synthesizer.write(utterance) { buffer in
+                guard let pcm = buffer as? AVAudioPCMBuffer, pcm.frameLength > 0 else { continuation.finish(); return }
+                continuation.yield(Int(pcm.frameLength))
+            }
+        }
+        let frames = try await withThrowingTaskGroup(of: Int.self) { group in
+            group.addTask {
+                var count = 0
+                for await n in buffers {count += n}
+                return count
+            }
+            group.addTask {
+                try await Task.sleep(nanoseconds: 15_000_000_000)
+                throw LocalSpeechError.unavailable
+            }
+            defer { group.cancelAll() }
+            return try await group.next() ?? 0
+        }
+        withExtendedLifetime(synthesizer) {}
+        guard frames > 0 else { throw LocalSpeechError.empty }
+        print("PASS AVSpeechSynthesizer rendered model-sentence PCM frames:", frames)
+    }
     static func wordErrors(_ reference: [String], _ hypothesis: [String]) -> Int {
         var row = Array(0...hypothesis.count)
         for (i, expected) in reference.enumerated() {
@@ -67,6 +106,8 @@ import Speech
         print("PASS silence, known acoustic intervals, timestamp and lexical controls, multiple synthetic voices, speeds and background noise")
         let owner = UUID().uuidString, other = UUID().uuidString, id = UUID().uuidString
         let vault = try AudioVault(root: dir.appendingPathComponent("vault"))
+        let excluded = try vault.root.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
+        precondition(excluded == true)
         let review = try vault.prepare(owner, id)
         try Data([1]).write(to: review)
         try vault.save(owner, id, "review")
@@ -89,17 +130,31 @@ import Speech
         let removed = try vault.saved(owner)
         precondition(removed.isEmpty)
         print("PASS immediate deletion, seven-day expiry, selected retention, account isolation, interruption/restart orphan cleanup and deletion")
+        try await verifyPlayback(dir.appendingPathComponent("capture.m4a"))
+        try await verifySynthesis()
         let caps = await DeviceRecognition.capability()
         print("Native host capability:", caps)
         if caps["engine"] == "apple-analyzer" {
-            for name in ["slow", "fast", "australian", "noisy"] {
-                let output = try await DeviceRecognition.analyze(file: dir.appendingPathComponent(name + ".wav"))
+            for file in ["slow.wav", "fast.wav", "australian.wav", "noisy.wav", "capture.m4a"] {
+                let name = file
+                let output = try await DeviceRecognition.analyze(file: dir.appendingPathComponent(file))
                 guard !output.transcript.isEmpty, !output.segments.isEmpty, output.wpm != nil else { throw LocalSpeechError.empty }
                 let expected = "um i think i think we can meet at the library".components(separatedBy: " ")
                 let actual = output.transcript.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init)
                 precondition(output.segments.allSatisfy { $0.start >= 0 && $0.start <= $0.end && $0.end <= output.duration + 0.01 })
                 print("Word edits against 11 reference words:", name, wordErrors(expected, actual))
                 print("PASS installed Apple model:", name, "timestamped segments:", output.segments.count, "recognized words:", output.wordCount ?? 0, "recognized um:", output.fillers["um"] ?? 0)
+            }
+            if let fixtures = CommandLine.arguments.dropFirst(2).first {
+                let samples = URL(fileURLWithPath: fixtures, isDirectory: true)
+                var observations: [String: SpeechObservation] = [:]
+                for key in ["since", "diagnostic-2", "diagnostic-3", "followup-2", "followup-3", "followup-4"] {
+                    let sample = try await DeviceRecognition.analyze(file: samples.appendingPathComponent(key + ".m4a"))
+                    guard !sample.transcript.isEmpty, !sample.segments.isEmpty else { throw LocalSpeechError.empty }
+                    observations[key] = sample
+                }
+                try JSONEncoder().encode(observations).write(to: dir.appendingPathComponent("synthetic-observations.json"), options: .atomic)
+                print("PASS generated native observations for six original synthetic curriculum recordings")
             }
         } else {
             print("SKIP installed-model speech transcription on this host; no asset installation or permission prompt during automated validation.")

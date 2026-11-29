@@ -165,6 +165,23 @@ try {
     ai: true,
     save_audio: false,
   });
+  if (process.env.SPEECH_OBSERVATIONS_PATH) {
+    const observations = JSON.parse(
+      await readFile(process.env.SPEECH_OBSERVATIONS_PATH),
+    );
+    await recognizedJourney(observations);
+  } else await fixtureJourney();
+} finally {
+  if (token && !deleted) await api("/me", "DELETE", { password }, 204);
+  if (message)
+    await fetch(inbox + "/messages", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ IDs: [message.ID] }),
+    });
+}
+
+async function fixtureJourney() {
   const initial = await assess({}, [2, 3], ["B1", "B2"]);
   console.log(
     "PASS verified sign-in, consent, four independent fixture ranges and independent device transcript evidence",
@@ -280,12 +297,60 @@ try {
   console.log(
     "PASS fixture restore, populated export, account deletion, token revocation and separate speech erasure",
   );
-} finally {
-  if (token && !deleted) await api("/me", "DELETE", { password }, 204);
-  if (message)
-    await fetch(inbox + "/messages", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ IDs: [message.ID] }),
+}
+
+async function recognizedJourney(samples) {
+  const recording = samples.since;
+  assert.equal(recording.engine, "apple-analyzer");
+  const attempt = await coach(
+    { id: "duration-speaking" },
+    null,
+    "initial",
+    null,
+    null,
+    recording,
+  );
+  assert.equal(attempt.feedback.transcript, recording.transcript);
+  assert.deepEqual(attempt.speech.segments, recording.segments);
+  assert.equal(attempt.speech.speakingSeconds, recording.speakingSeconds);
+  if (recording.transcript === "I've lived here since 3 years.") {
+    assert.equal(
+      attempt.feedback.corrected_text,
+      "I've lived here for 3 years.",
+    );
+  }
+  for (const pool of ["diagnostic", "followup"]) {
+    let run = await api("/assessments", "POST", {
+      followup: pool === "followup",
     });
+    const path = "/assessments/" + run.id;
+    const item = run.next.speaking;
+    const speech = samples[pool + "-2"];
+    run = await api(path + "/attempts", "POST", {
+      skill: "speaking",
+      item: item.id,
+      speech,
+    });
+    const completed = await api(path + "/finish", "POST");
+    assert.equal(completed.results.speaking.range, null);
+    assert.equal(
+      completed.results.speaking.observations[0].excerpt,
+      speech.transcript,
+    );
+    assert.equal(completed.results.reading.range, null);
+  }
+  const exported = await api("/me/export");
+  assert.equal(exported.recordings.length, 0);
+  assert.equal(exported.attempts[0].speech.transcript, recording.transcript);
+  assert.deepEqual(
+    exported.assessments[0].evidence.speaking[0].speech.segments,
+    samples["diagnostic-2"].segments,
+  );
+  await api("/me/speech", "DELETE", { password }, 204);
+  const erased = await api("/me/export");
+  assert.equal(erased.attempts.length, 0);
+  assert.ok(erased.assessments.every((run) => !run.evidence.speaking));
+  console.log(
+    "PASS Apple-recognized practice and two independent speaking samples, segment persistence, limited-evidence assessment, export and erasure",
+  );
 }

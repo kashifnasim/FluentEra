@@ -11,6 +11,7 @@ use App\Models\Recording;
 use App\Models\User;
 use App\Operations\Budget;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
 
@@ -56,8 +57,15 @@ final class CoachAttempt implements ShouldQueue
                     $source = 'on-device recognition';
                 } elseif ($text === '' && $a->recording_id) {
                     // Only pre-revision jobs can reach this compatibility path.
-                    $rec = Recording::available($user->id, $a->recording_id);
-                    $text = app(LearningProvider::class)->transcript($rec->fingerprint) ?? '';
+                    try {
+                        $rec = Recording::available($user->id, $a->recording_id);
+                    } catch (ModelNotFoundException) {
+                        Budget::end($a->id, false);
+                        $a->update(['state' => 'failed']);
+
+                        return;
+                    }
+                    $text = FixtureCoach::legacyFixtureTranscript($rec->fingerprint) ?? '';
                     $source = $text ? 'synthetic audio fixture' : 'unavailable';
                 }
             }
