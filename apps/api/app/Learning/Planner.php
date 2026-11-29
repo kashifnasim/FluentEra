@@ -7,10 +7,31 @@ use App\Models\Attempt;
 use App\Models\DailyPlan;
 use App\Models\ReviewItem;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class Planner
 {
+    private static function skillRanks(Collection $assessments): array
+    {
+        $ranks = array_fill_keys(Bank::SKILLS, -1);
+        foreach ($assessments->reverse() as $run) {
+            $results = $run->results;
+            $evidence = $run->evidence;
+            foreach (Bank::SKILLS as $skill) {
+                $level = $results[$skill]['range'][0] ?? null;
+                if ($level !== null) {
+                    $ranks[$skill] = array_search($level, Bank::LEVELS, true);
+                } elseif (in_array(false, array_column($evidence[$skill] ?? [], 'skipped'), true)) {
+                    // A fresh but inconclusive response calls for provisional practice.
+                    $ranks[$skill] = -1;
+                }
+            }
+        }
+
+        return $ranks;
+    }
+
     public static function today(User $actor, bool $light): array
     {
         return DB::transaction(function () use ($actor, $light) {
@@ -20,13 +41,13 @@ final class Planner
             $day = now($p['timezone']);
             $date = $day->toDateString();
             $plan = DailyPlan::where('user_id', $user->id)->where('local_date', $date)->first();
-            if (! $plan) {
-                $run = AssessmentRun::where('user_id', $user->id)->whereNotNull('finished_at')->latest('finished_at')->first();
-                $ranks = [];
-                foreach (Bank::SKILLS as $s) {
-                    $level = $run?->results[$s]['range'][0] ?? null;
-                    $ranks[$s] = $level === null ? -1 : array_search($level, Bank::LEVELS, true);
-                }
+            $finished = AssessmentRun::where('user_id', $user->id)->whereNotNull('finished_at')->latest('finished_at')->orderByDesc('id');
+            if ($plan) {
+                $latest = $finished->first(['id', 'pool', 'finished_at']);
+            } else {
+                $assessments = $finished->get();
+                $latest = $assessments->first();
+                $ranks = self::skillRanks($assessments);
                 $rotation = $day->dayOfYear;
                 $ordered = Bank::SKILLS;
                 usort($ordered, function ($a, $b) use ($ranks, $rotation, $p) {
@@ -81,7 +102,6 @@ final class Planner
                 $tasks[] = $task + ['minutes' => $base + ($i === 0 ? $remainder + 3 : 0), 'done' => in_array($id, $completed, true), 'skipped' => in_array($id, $plan->skipped ?? [], true) && ! in_array($id, $completed, true), 'latest_attempt' => $samples->get($id)?->id];
             }
 
-            $latest = AssessmentRun::where('user_id', $user->id)->whereNotNull('finished_at')->latest('finished_at')->first();
             $due = $latest && $latest->pool !== 'checkpoint' && ($latest->finished_at->copy()->addWeeks(2)->isPast() || Attempt::where('user_id', $user->id)->where('created_at', '>', $latest->finished_at)->where('phase', 'initial')->where('state', 'completed')->distinct()->count('task') >= 6);
 
             return ['review' => $review, 'review_minutes' => $reviewMinutes, 'reassess_after' => $due ? $latest->id : null, 'id' => $plan->id, 'local_date' => $date, 'minutes' => $minutes, 'tasks' => $tasks, 'goal' => $p['goal'], 'interests' => $p['interests']];

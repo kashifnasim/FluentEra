@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Learning\Bank;
 use App\Learning\Planner;
 use App\Models\ReviewItem;
 use App\Models\User;
@@ -9,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
+use PHPUnit\Framework\Attributes\TestWith;
 
 final class PlannerTest extends TestCase
 {
@@ -32,6 +34,39 @@ final class PlannerTest extends TestCase
             $skills = array_merge($skills, array_column($l['tasks'], 'skill'));
         }$this->assertCount(4, array_unique($skills));
         $this->assertDatabaseCount('daily_plans', 7);
+    }
+
+    #[TestWith([0])]
+    #[TestWith([1])]
+    public function test_partial_reassessment_changes_only_the_skills_with_new_responses(int $daysBetween): void
+    {
+        $user = User::create(['email' => 'partial@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true, 'target' => 'C2']])->save();
+        Sanctum::actingAs($user);
+        $this->freezeTime();
+        $baseline = $this->postJson('/api/v1/assessments')->assertOk()->json('id');
+        foreach (['reading', 'listening', 'writing'] as $skill) {
+            foreach ([2, 3, 4] as $level) {
+                $item = Bank::item('diagnostic', $skill, $level);
+                $this->postJson("/api/v1/assessments/$baseline/attempts", ['skill' => $skill, 'item' => $item['id'], 'answer' => $item['answer'] ?? $item['anchor']])->assertOk();
+            }
+        }
+        $this->postJson("/api/v1/assessments/$baseline/finish")->assertJsonPath('results.reading.range', ['B2', 'C1']);
+        $this->travel($daysBetween)->days();
+        $followup = $this->postJson('/api/v1/assessments', ['after' => $baseline])->assertOk()->json();
+        $url = '/api/v1/assessments/'.$followup['id'];
+        $this->postJson("$url/attempts", ['skill' => 'reading', 'item' => $followup['next']['reading']['id'], 'skip' => true])->assertOk();
+        $this->postJson("$url/attempts", ['skill' => 'writing', 'item' => $followup['next']['writing']['id'], 'answer' => 'An independent response outside the fixture rubric.'])->assertOk();
+        $this->postJson("$url/finish")->assertOk()->assertJsonPath('results.reading.range', null)
+            ->assertJsonPath('results.listening.range', null)->assertJsonPath('results.writing.range', null);
+        $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        $levels = array_column($plan['tasks'], 'level', 'skill');
+        $this->assertSame('C1', $levels['reading']);
+        $this->assertSame('C1', $levels['listening']);
+        $this->assertSame('B1', $levels['writing']);
+        $this->assertSame($plan['id'], $this->getJson('/api/v1/daily-plans/today')->json('id'));
+        $history = $this->getJson('/api/v1/me/history')->assertOk()->json('assessments');
+        $this->assertSame([$baseline, $followup['id']], array_column($history, 'id'));
     }
 
     public function test_repeated_practice_does_not_advance_review_or_levels(): void

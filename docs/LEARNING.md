@@ -16,6 +16,8 @@ Promotion: use stable performance on fresh independent tasks aligned to the next
 ## Adaptive learning
 Maintain evidence for skills, subskills, recurring patterns, review due dates and learner interests. A deterministic scheduler selects due review, weakest relevant skill, next descriptor and varied tasks; LLM can generate bounded content but cannot set level or mutate state directly. Suggested daily 20 minutes: review 3, reusable pattern 3, listening/shadow 4, speaking/articulation 5, reading/writing 5 (alternate or split). Across seven days include all four skills. Review intervals 1, 3, 7, 14 days are starting heuristics; adjust based on fresh independent success, not repetition alone. Do not give numerical scores in daily UX.
 
+When a learner finishes a partial reassessment, the scheduler uses earlier evidence for skills they skipped or left untouched. A new response with insufficient evidence leads to provisional practice for that skill. Each dated assessment reports only evidence from its own tasks.
+
 ## Coaching techniques
 - Record one minute, listen, retry next day, compare week-old recording.
 - Self-talk: narrate daily actions and summarize the day.
