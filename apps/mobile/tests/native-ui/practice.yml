@@ -19,10 +19,6 @@ appId: com.fluentera.dev
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I go to work."
-- hideKeyboard
-- scrollUntilVisible:
-    element: "Get feedback"
-    direction: DOWN
 - tapOn: "Get feedback"
 - extendedWaitUntil:
     visible: "Your feedback"
@@ -41,10 +37,6 @@ appId: com.fluentera.dev
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I went to work."
-- hideKeyboard
-- scrollUntilVisible:
-    element: "Get feedback"
-    direction: DOWN
 - tapOn: "Get feedback"
 - extendedWaitUntil:
     visible: "Your feedback"
