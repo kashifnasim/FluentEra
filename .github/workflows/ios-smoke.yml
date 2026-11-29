@@ -2,7 +2,7 @@ name: iOS simulator smoke
 on:
   push:
     branches: ['codex/**']
-    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/ios-practice-check', 'scripts/ios-offline-speech-check', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
+    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/ios-practice-check', 'scripts/ios-maestro', 'scripts/ios-offline-speech-check', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,9 +25,11 @@ jobs:
           php-version: '8.4'
           extensions: pdo_sqlite, mbstring
       - run: scripts/ios-smoke
+        id: native_build
       - run: scripts/ios-practice-check
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
       - run: scripts/ios-offline-speech-check
+        if: ${{ !cancelled() && steps.native_build.outcome == 'success' }}
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:

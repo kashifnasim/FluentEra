@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "${RUNNER_TEMP:?}"
+if [[ ! -x maestro/bin/maestro ]]; then
+    curl --fail --location --retry 3 --silent --show-error -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
+    echo '54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  maestro.zip' | shasum -a 256 --check
+    unzip -q maestro.zip
+fi
+export MAESTRO_DRIVER_STARTUP_TIMEOUT="${MAESTRO_DRIVER_STARTUP_TIMEOUT:-300000}"
+export MAESTRO_CLI_NO_ANALYTICS=true
+log=$(mktemp "$RUNNER_TEMP/fluentera-maestro.XXXXXX")
+trap 'rm -f "$log"' EXIT
+for attempt in 1 2; do
+    if ./maestro/bin/maestro test "$@" 2>&1 | tee "$log"; then exit 0; fi
+    if [[ "$attempt" == 2 ]] || ! grep -q 'IOSDriverTimeoutException' "$log" || grep -q ' > Flow ' "$log"; then exit 1; fi
+    echo "The native test driver timed out before entering the flow. Retrying driver startup once."
+    xcrun simctl bootstatus booted -b
+done

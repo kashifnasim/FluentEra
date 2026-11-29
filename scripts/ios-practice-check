@@ -36,10 +36,6 @@ assert.equal(plan.tasks[0].skill, 'writing');
 assert.equal((await fetch(base + '/logout', {method: 'POST', headers})).status, 204);
 console.log('Verified the simulator fixture has a writing-first plan over HTTP.');
 JS
-cd "$RUNNER_TEMP"
-curl --fail --location --retry 3 --silent --show-error -o maestro.zip https://github.com/mobile-dev-inc/maestro/releases/download/cli-2.12.1/maestro.zip
-echo '54dbb0716425626604973cbb374c585ca30272375d9ce15177a1152765ddd9d7  maestro.zip' | shasum -a 256 --check
-unzip -q maestro.zip
 capture_failure() {
     xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-practice-failure.png"
     sqlite3 -readonly "$DB_DATABASE" "SELECT 'Issued sessions', count(*), 'used sessions', count(last_used_at) FROM personal_access_tokens; SELECT 'Writing attempts', phase, state, count(*) FROM attempts WHERE skill='writing' GROUP BY phase,state;"
@@ -55,13 +51,13 @@ wait_for_session() {
     return 1
 }
 flows="$GITHUB_WORKSPACE/apps/mobile/tests/native-ui"
-./maestro/bin/maestro test -e SIMULATOR_PASSPHRASE="$SIMULATOR_PASSPHRASE" "$flows/sign-in.yml" || capture_failure
+"$GITHUB_WORKSPACE/scripts/ios-maestro" -e SIMULATOR_PASSPHRASE="$SIMULATOR_PASSPHRASE" "$flows/sign-in.yml" || capture_failure
 if ! wait_for_session; then
     # Retry only a visible transport error. Credential or application failures
     # remain visible in the screenshot and fail the check.
-    ./maestro/bin/maestro test "$flows/retry-sign-in.yml" && wait_for_session || capture_failure
+    "$GITHUB_WORKSPACE/scripts/ios-maestro" "$flows/retry-sign-in.yml" && wait_for_session || capture_failure
 fi
 echo "The app signed in and used its new session on the API."
 xcrun simctl terminate booted com.fluentera.dev
-./maestro/bin/maestro test "$flows/practice.yml" || capture_failure
+"$GITHUB_WORKSPACE/scripts/ios-maestro" "$flows/practice.yml" || capture_failure
 xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-writing-feedback.png"
