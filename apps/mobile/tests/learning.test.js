@@ -30,7 +30,14 @@ test("denied microphone permits skipping and preserves the assessment hub", asyn
     results: null,
   };
   api.mockResolvedValue({ ...run, next: { speaking: null } });
-  await render(<Diagnostic recordingEnabled initial={run} back={jest.fn()} />);
+  await render(
+    <Diagnostic
+      owner="synthetic"
+      recordingEnabled
+      initial={run}
+      back={jest.fn()}
+    />,
+  );
   await fireEvent.press(screen.getByRole("button", { name: "speaking" }));
   await fireEvent.press(
     screen.getByRole("button", { name: "Record a response" }),

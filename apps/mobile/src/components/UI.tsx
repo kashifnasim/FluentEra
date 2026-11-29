@@ -107,6 +107,7 @@ export function Field({
   );
 }
 export function Toggle({
+  id,
   label,
   value,
   onChange,
@@ -114,11 +115,13 @@ export function Toggle({
   label: string;
   value: boolean;
   onChange: (v: boolean) => void;
+  id?: string;
 }) {
   return (
     <View style={s.row}>
       <Text style={[s.body, { flex: 1 }]}>{label}</Text>
       <Switch
+        testID={id}
         accessibilityLabel={label}
         value={value}
         onValueChange={onChange}

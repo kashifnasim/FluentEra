@@ -5,6 +5,7 @@ namespace Tests;
 use App\Learning\Bank;
 use App\Learning\FixtureCoach;
 use App\Learning\LearningProvider;
+use App\Models\Recording;
 use App\Models\User;
 use App\Operations\Subscription;
 use Carbon\Carbon;
@@ -42,15 +43,18 @@ final class HardeningTest extends TestCase
     public function test_recording_ownership_invalid_media_and_retention_prune(): void
     {
         $one = $this->learner();
-        $intent = $this->postJson('/api/v1/recordings', ['request_id' => (string) Str::uuid()])->json();
         $file = new UploadedFile(__DIR__.'/Fixtures/since.m4a', 'sample.m4a', 'audio/mp4', null, true);
+        $id = (string) Str::uuid();
+        $this->post('/api/v1/recordings/'.$id.'/audio', ['audio' => $file], ['Accept' => 'application/json'])->assertNotFound();
+        $rec = Recording::create(['user_id' => $one->id, 'request_id' => $id, 'audio' => base64_encode($file->get()), 'expires_at' => now()->addDays(30)]);
+        $intent = ['id' => $rec->id];
+        $link = $this->getJson('/api/v1/recordings/'.$rec->id.'/link')->assertOk()->json('url');
+        $this->get($link)->assertOk();
+        $this->get(strtok($link, '?'))->assertForbidden();
         $this->learner();
-        $this->post($intent['upload'], ['audio' => $file], ['Accept' => 'application/json'])->assertNotFound();
-        $this->deleteJson('/api/v1/recordings/'.$intent['id'])->assertNotFound();
+        $this->getJson('/api/v1/recordings/'.$rec->id.'/link')->assertNotFound();
+        $this->deleteJson('/api/v1/recordings/'.$rec->id)->assertNotFound();
         Sanctum::actingAs($one);
-        $bad = UploadedFile::fake()->createWithContent('sample.m4a', 'plain text');
-        $this->post($intent['upload'], ['audio' => $bad], ['Accept' => 'application/json'])->assertUnprocessable();
-        $this->post($intent['upload'], ['audio' => $file], ['Accept' => 'application/json'])->assertOk();
         $this->travel(31)->days();
         $this->getJson('/api/v1/recordings/'.$intent['id'].'/link')->assertNotFound();
         $this->artisan('learning:prune')->assertSuccessful();

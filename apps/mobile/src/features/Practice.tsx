@@ -1,8 +1,9 @@
+import type { SpeechObservation } from "../lib/speech";
 import { useEffect, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import { Page, Body, Button, Field, Card, useAction } from "../components/UI";
 import { Playback } from "../components/Playback";
-import { Recorder } from "./Recorder";
+import { Recorder, Measures, Speak } from "./Recorder";
 import { api, base } from "../lib/api";
 import { Image } from "react-native";
 import type { Item } from "./Diagnostic";
@@ -25,6 +26,7 @@ export type Sample = {
   state: string;
   parent_id: string | null;
   recording_id: string | null;
+  speech?: SpeechObservation | null;
   task: string;
   skill: string;
   prompt?: string;
@@ -47,11 +49,13 @@ export function Session({
   task,
   plan,
   recordingEnabled,
+  owner,
   back,
 }: {
   task: Task;
   plan: string;
   recordingEnabled: boolean;
+  owner: string;
   back: () => void;
 }) {
   const [sample, setSample] = useState<Sample | null>(null),
@@ -59,6 +63,7 @@ export function Session({
     [phase, setPhase] = useState("initial"),
     [targetPrompt, setTargetPrompt] = useState(task.transfer),
     [text, write] = useState(""),
+    [observation, observe] = useState<SpeechObservation | null>(null),
     [recording, attach] = useState(""),
     [key, newKey] = useState(randomUUID),
     [message, setMessage] = useState(""),
@@ -126,6 +131,7 @@ export function Session({
       request_id: key,
       answer,
       recording_id: recording || null,
+      speech: observation,
     });
     setSample(a);
     if (phase === "initial") setRoot(a.id);
@@ -145,6 +151,7 @@ export function Session({
     setSample(null);
     write("");
     attach("");
+    observe(null);
     newKey(randomUUID());
     showCaption(false);
   }
@@ -203,7 +210,9 @@ export function Session({
               <Body>
                 {f.transcript || sample.response || "Recording saved."}
               </Body>
-              {f.transcript_source === "synthetic audio fixture" && (
+              {["synthetic audio fixture", "on-device recognition"].includes(
+                f.transcript_source ?? "",
+              ) && (
                 <Button
                   secondary
                   label="Flag inaccurate transcript"
@@ -224,6 +233,10 @@ export function Session({
                 <Body key={v}>{v}</Body>
               ))}
             </Card>
+            {sample.speech && <Measures value={sample.speech} />}
+            {f.corrected_text && (
+              <Speak text={f.corrected_text} label="Hear corrected sentence" />
+            )}
             {f.explanation && <Body>{f.explanation}</Body>}
             {f.issues.map((i) => (
               <Card key={i.excerpt}>
@@ -301,7 +314,11 @@ export function Session({
       )}
       {task.model_audio && (
         <>
-          <Playback url={task.model_audio} label="Listen to a model answer" />
+          {task.example ? (
+            <Speak text={task.example} label="Listen to a model answer" />
+          ) : (
+            <Playback url={task.model_audio} label="Listen to a model answer" />
+          )}
           <Button
             secondary
             label="Show or hide model transcript"
@@ -311,7 +328,12 @@ export function Session({
         </>
       )}
       {item.passage && <Body>{item.passage}</Body>}
-      {item.audio && <Playback url={item.audio} />}
+      {item.audio &&
+        (item.caption ? (
+          <Speak text={item.caption} label="Play passage" />
+        ) : (
+          <Playback url={item.audio} />
+        ))}
       {item.caption && (
         <>
           <Button
@@ -324,17 +346,24 @@ export function Session({
       )}
       {item.skill === "speaking" && (
         <>
-          {recording ? (
+          {recording || observation ? (
             <>
-              <Body>Recording ready.</Body>
+              <Body>{observation?.transcript ?? "Recording ready."}</Body>
               <Button
                 secondary
                 label="Use a new recording"
-                onPress={() => attach("")}
+                onPress={() => {
+                  attach("");
+                  observe(null);
+                }}
               />
             </>
           ) : (
-            <Recorder enabled={recordingEnabled} onUploaded={attach} />
+            <Recorder
+              enabled={recordingEnabled}
+              owner={owner}
+              onUse={observe}
+            />
           )}
           <Field
             label="Your transcript (optional)"
@@ -367,7 +396,10 @@ export function Session({
         <Button
           label="Get feedback"
           disabled={
-            busy || (item.skill === "speaking" ? !recording : !text.trim())
+            busy ||
+            (item.skill === "speaking"
+              ? !recording && !observation && !text.trim()
+              : !text.trim())
           }
           onPress={() => run(() => submit())}
         />

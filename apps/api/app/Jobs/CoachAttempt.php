@@ -44,23 +44,28 @@ final class CoachAttempt implements ShouldQueue
                 return;
             }
             if ($a->skill === 'speaking') {
-                $rec = $a->recording_id ? Recording::where('user_id', $a->user_id)->whereKey($a->recording_id)->first() : null;
-                if (! $rec || $rec->expires_at?->isPast() || ! $user->settings()['microphone']) {
+                $source = 'learner-entered';
+                if (! $user->settings()['microphone']) {
                     Budget::end($a->id, false);
                     $a->update(['state' => 'failed']);
 
                     return;
                 }
-                $provided = $text !== '';
-                if (! $provided) {
+                if ($text === '' && $a->speech) {
+                    $text = $a->speech['transcript'];
+                    $source = 'on-device recognition';
+                } elseif ($text === '' && $a->recording_id) {
+                    // Only pre-revision jobs can reach this compatibility path.
+                    $rec = Recording::available($user->id, $a->recording_id);
                     $text = app(LearningProvider::class)->transcript($rec->fingerprint) ?? '';
+                    $source = $text ? 'synthetic audio fixture' : 'unavailable';
                 }
             }
             if (isset($item['options'])) {
                 $feedback = Practice::comprehension($item, $text);
             } else {
                 try {
-                    $raw = app(LearningProvider::class)->coach($text, $item['transfer']);
+                    $raw = app(LearningProvider::class)->coach($text, $item['transfer'], $a->speech ?? []);
                     if (strlen($raw) > 32768) {
                         throw new \UnexpectedValueException('Output exceeds limit.');
                     }
@@ -82,7 +87,7 @@ final class CoachAttempt implements ShouldQueue
             }
             if ($a->skill === 'speaking') {
                 $feedback['transcript'] = $text ?: null;
-                $feedback['transcript_source'] = $provided ? 'learner-entered' : ($text ? 'synthetic audio fixture' : 'unavailable');
+                $feedback['transcript_source'] = $source;
                 $feedback['evidence_limitations'][] = 'Only language content can be discussed from a transcript.';
                 if ($text === '') {
                     $feedback['evidence_limitations'][] = 'This recording has no fixture transcript. Enter your own transcript on retry for language feedback.';

@@ -13,6 +13,6 @@ final class Attempt extends Model
 
     protected function casts(): array
     {
-        return ['prompt' => 'encrypted', 'response' => 'encrypted', 'feedback' => 'encrypted:array'];
+        return ['speech' => 'encrypted:array', 'prompt' => 'encrypted', 'response' => 'encrypted', 'feedback' => 'encrypted:array'];
     }
 }

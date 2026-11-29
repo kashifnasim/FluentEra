@@ -472,12 +472,18 @@
                       }
                     ]
                   },
-                  "recording_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  },
                   "skip": {
                     "type": "boolean"
+                  },
+                  "speech": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/DeviceSpeech"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -753,6 +759,17 @@
                       {
                         "type": "null"
                       }
+                    ],
+                    "description": "Historical recording reference for a linked retry."
+                  },
+                  "speech": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/DeviceSpeech"
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   }
                 },
@@ -962,143 +979,6 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
-          }
-        ]
-      }
-    },
-    "/recordings": {
-      "post": {
-        "summary": "Create or resume a private upload intent",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "upload": {
-                      "type": "string"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request rejected or temporarily unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "request_id": {
-                    "type": "string",
-                    "format": "uuid"
-                  }
-                },
-                "required": [
-                  "request_id"
-                ]
-              }
-            }
-          }
-        }
-      }
-    },
-    "/recordings/{id}/audio": {
-      "post": {
-        "summary": "Validate media and finalize the signed upload atomically",
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "seconds": {
-                      "type": "number"
-                    }
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Request rejected or temporarily unavailable",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        },
-        "requestBody": {
-          "required": true,
-          "content": {
-            "multipart/form-data": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "audio": {
-                    "type": "string",
-                    "format": "binary"
-                  }
-                },
-                "required": [
-                  "audio"
-                ]
-              }
-            }
-          }
-        },
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "expires",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "signature",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string"
             }
           }
         ]
@@ -1680,6 +1560,44 @@
           }
         ]
       }
+    },
+    "/me/speech": {
+      "delete": {
+        "summary": "Erase owned speaking transcripts, metrics, feedback and speaking evidence",
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Request rejected or temporarily unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "password": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "password"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -1753,6 +1671,11 @@
                 "type": "null"
               }
             ]
+          },
+          "account_id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
           }
         }
       },
@@ -2167,6 +2090,16 @@
           },
           "created_at": {
             "type": "string"
+          },
+          "speech": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DeviceSpeech"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -2280,6 +2213,128 @@
           },
           "errors": {
             "type": "object"
+          }
+        }
+      },
+      "DeviceSpeech": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "engine",
+          "version",
+          "transcript",
+          "duration",
+          "speakingSeconds",
+          "wordCount",
+          "wpm",
+          "pauseDurations",
+          "longestPause",
+          "segments",
+          "fillers",
+          "repetitions"
+        ],
+        "properties": {
+          "version": {
+            "const": "local-speech-1"
+          },
+          "engine": {
+            "enum": [
+              "apple-analyzer",
+              "apple-legacy"
+            ]
+          },
+          "transcript": {
+            "type": "string",
+            "maxLength": 3000
+          },
+          "segments": {
+            "type": "array",
+            "maxItems": 600,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text",
+                "start",
+                "end"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string"
+                },
+                "start": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "end": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "confidence": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          },
+          "duration": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 91
+          },
+          "speakingSeconds": {
+            "type": "number",
+            "minimum": 0
+          },
+          "wordCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "wpm": {
+            "type": "number",
+            "minimum": 0
+          },
+          "pauseDurations": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "longestPause": {
+            "type": "number",
+            "minimum": 0
+          },
+          "speechToSilence": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "confidence": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "fillers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "repetitions": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
           }
         }
       }

@@ -18,3 +18,23 @@ jest.mock("expo-audio", () => ({
   setAudioModeAsync: jest.fn(async () => {}),
   RecordingPresets: { HIGH_QUALITY: {} },
 }));
+
+jest.mock("../src/lib/speech", () => ({
+  speech: {
+    begin: jest.fn(async () => {
+      throw Error("Microphone access is off. Review permissions in Settings.");
+    }),
+    capability: jest.fn(async () => ({
+      engine: "apple-analyzer",
+      model: "installed",
+    })),
+    install: jest.fn(),
+    finish: jest.fn(),
+    retain: jest.fn(async () => {}),
+    discard: jest.fn(async () => {}),
+    saved: jest.fn(async () => []),
+    erase: jest.fn(async () => {}),
+    speak: jest.fn(async () => {}),
+    stopSpeech: jest.fn(async () => {}),
+  },
+}));

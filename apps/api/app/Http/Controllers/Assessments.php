@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Learning\Bank;
+use App\Learning\DeviceSpeech;
 use App\Learning\Diagnostic;
-use App\Learning\LearningProvider;
 use App\Models\AssessmentRun;
-use App\Models\Recording;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +65,7 @@ final class Assessments
             $run = $this->owned($r, $id)->lockForUpdate()->firstOrFail();
             $skill = $v['skill'];
             $e = $run->evidence;
+            abort_if($r->has('audio') || $r->hasFile('audio') || ($skill !== 'speaking' && $r->filled('speech')), 422);
             if (in_array($v['item'], array_column($e[$skill] ?? [], 'item'), true)) {
                 return $this->view($run);
             }
@@ -77,9 +77,10 @@ final class Assessments
                 abort_unless($r->user()->settings()['ai'], 403, 'Enable response processing or skip this task.');
             }
             if (! $skipped && $skill === 'speaking') {
-                abort_unless(isset($v['recording_id']) && $r->user()->settings()['microphone'], 422, 'Record a response or skip.');
-                $recording = Recording::available($r->user()->id, $v['recording_id']);
-                $text = app(LearningProvider::class)->transcript($recording->fingerprint) ?? '';
+                abort_unless($r->user()->settings()['microphone'] && ! isset($v['recording_id']) && $text === '', 422, 'Use an independent device transcript or skip.');
+                $speech = DeviceSpeech::read($r->input('speech'));
+                abort_unless($speech, 422, 'Record a response or skip.');
+                $text = $speech['transcript'];
             }
             abort_if(! $skipped && $skill !== 'speaking' && $text === '', 422, 'Enter a response or skip.');
             $met = $skipped ? null : Bank::evaluate($item, $text);
@@ -88,7 +89,7 @@ final class Assessments
                 false => $item['partial_observation'] ?? 'The source does not support the selected answer.',
                 null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
             };
-            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'recording_id' => $recording->id ?? null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
+            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'speech' => $speech ?? null, 'recording_id' => null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
             $run->evidence = $e;
             $run->save();
 

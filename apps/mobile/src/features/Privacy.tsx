@@ -1,3 +1,5 @@
+import { LocalLibrary } from "./LocalLibrary";
+import { speech } from "../lib/speech";
 import { useEffect, useState } from "react";
 import { Alert, Linking, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
@@ -67,9 +69,11 @@ async function storePackage(account: string) {
 export function Privacy({
   back,
   deleted,
+  owner,
 }: {
   back: () => void;
   deleted: () => Promise<void>;
+  owner: string;
 }) {
   const [ent, set] = useState<Entitlement | null>(null),
     [pack, setPack] = useState<PurchasesPackage | null>(null),
@@ -240,18 +244,44 @@ export function Privacy({
           })
         }
       />
+      <LocalLibrary owner={owner} />
       <Body>
-        Recordings expire after 30 days unless saved. Export includes responses,
-        recordings, review history and preferences. Anyone with a copy can read
-        it. Account deletion removes this account’s active records and revokes
-        access.
+        Server history retains submitted transcripts, measurements, feedback and
+        progress until account deletion. Your export includes those records and
+        any historical server recordings. New audio stays on this iPhone. Anyone
+        with a copy can read it. Account deletion removes this account’s active
+        records and revokes access.
       </Body>
       <Button label="Export my learning data" onPress={() => run(exportData)} />
       <Field
         secure
-        label="Passphrase to delete account"
+        label="Passphrase for deletion"
         value={pass}
         onChange={password}
+      />
+      <Button
+        secondary
+        label="Erase server speaking history"
+        disabled={!pass || busy}
+        onPress={() =>
+          Alert.alert(
+            "Erase speaking history?",
+            "Remove submitted speech transcripts, measurements, feedback and speaking estimates. Your other skills and local recordings are kept.",
+            [
+              { text: "Cancel", style: "cancel" },
+              {
+                text: "Erase",
+                style: "destructive",
+                onPress: () =>
+                  run(async () => {
+                    await api("/me/speech", "DELETE", { password: pass });
+                    password("");
+                    notify("Server speaking history erased.");
+                  }),
+              },
+            ],
+          )
+        }
       />
       <Button
         secondary
@@ -269,6 +299,14 @@ export function Privacy({
                 onPress: () =>
                   run(async () => {
                     await api("/me", "DELETE", { password: pass });
+                    await SecureStore.setItemAsync(
+                      "fluentera.pendingAudioErase",
+                      owner,
+                    );
+                    await speech?.erase(owner, null);
+                    await SecureStore.deleteItemAsync(
+                      "fluentera.pendingAudioErase",
+                    );
                     await deleted();
                   }),
               },

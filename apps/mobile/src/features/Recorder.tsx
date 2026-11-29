@@ -1,146 +1,288 @@
 import { useEffect, useRef, useState } from "react";
-import {
-  RecordingPresets,
-  useAudioRecorder,
-  useAudioRecorderState,
-  requestRecordingPermissionsAsync,
-  setAudioModeAsync,
-} from "expo-audio";
-import { File } from "expo-file-system";
+import { AppState } from "react-native";
 import { randomUUID } from "expo-crypto";
-import * as SecureStore from "expo-secure-store";
-import { Button, Body, useAction } from "../components/UI";
-import { api, base, sessionKey } from "../lib/api";
+import { Body, Button, Card, useAction } from "../components/UI";
 import { Playback } from "../components/Playback";
-export function Recorder({
-  enabled,
-  onUploaded,
-}: {
-  enabled: boolean;
-  onUploaded: (id: string) => void;
-}) {
-  return enabled ? (
-    <Capture onUploaded={onUploaded} />
-  ) : (
-    <Body>
-      Enable microphone and response processing in learning preferences to
-      record. You can skip this task.
-    </Body>
+import { speech, type SpeechObservation, type Tier } from "../lib/speech";
+
+export function Measures({ value }: { value: SpeechObservation }) {
+  return (
+    <Card>
+      <Body>
+        {value.duration.toFixed(1)} s recorded ·{" "}
+        {value.speakingSeconds.toFixed(1)} s estimated voice activity
+      </Body>
+      {value.wordCount != null && (
+        <Body>
+          {value.wordCount} recognized words · {Math.round(value.wpm ?? 0)}{" "}
+          words per minute across the recording
+        </Body>
+      )}
+      <Body>
+        {value.pauseDurations.length} internal pauses of at least 0.25 s ·
+        longest {value.longestPause.toFixed(1)} s
+      </Body>
+      {Object.keys(value.fillers).length > 0 && (
+        <Body>
+          Possible fillers ·{" "}
+          {Object.entries(value.fillers)
+            .map(([w, n]) => w + " (" + n + ")")
+            .join(", ")}
+        </Body>
+      )}
+      {Object.keys(value.repetitions).length > 0 && (
+        <Body>
+          Repeated wording · {Object.keys(value.repetitions).join(", ")}
+        </Body>
+      )}
+      <Body>
+        Noise can resemble speech. Pauses can help listeners follow an idea.
+      </Body>
+    </Card>
   );
 }
-function Capture({ onUploaded }: { onUploaded: (id: string) => void }) {
-  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY),
-    state = useAudioRecorderState(recorder);
-  const [uri, setUri] = useState(""),
-    [denied, setDenied] = useState(false);
-  const files = useRef(new Set<string>()),
-    request = useRef(""),
-    { run, status, busy } = useAction();
+export function Speak({ text, label }: { text: string; label: string }) {
+  const { run, status } = useAction();
+  useEffect(
+    () => () => {
+      void speech?.stopSpeech().catch(() => {});
+    },
+    [],
+  );
+  const native = speech;
+  return native ? (
+    <>
+      {status}
+      <Button
+        secondary
+        label={label}
+        onPress={() => run(() => native.speak(text))}
+      />
+    </>
+  ) : null;
+}
+export function Recorder({
+  enabled,
+  owner,
+  onUse,
+  offline = false,
+}: {
+  enabled: boolean;
+  owner: string;
+  onUse: (value: SpeechObservation) => Promise<void> | void;
+  offline?: boolean;
+}) {
+  const { run, status, busy } = useAction();
+  const [clip, setClip] = useState(""),
+    [value, setValue] = useState<SpeechObservation | null>(null);
+  const [tier, setTier] = useState<Tier>("review"),
+    [notice, notify] = useState("");
+  const [caps, setCaps] = useState<{ engine: string; model: string } | null>(
+    null,
+  );
+  const current = useRef(""),
+    mounted = useRef(false);
+  const discard = () => {
+    const id = current.current;
+    current.current = "";
+    if (id) void speech?.discard(owner, id).catch(() => {});
+  };
   useEffect(() => {
-    const owned = files.current;
-    return () => {
-      for (const u of owned) {
-        try {
-          new File(u).delete();
-        } catch {
-          /* Cache may already have expired. */
-        }
+    mounted.current = true;
+    let active = true;
+    if (enabled)
+      speech
+        ?.capability()
+        .then((v) => {
+          if (active) setCaps(v);
+        })
+        .catch(() => {});
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "background" && current.current) {
+        const id = current.current;
+        current.current = "";
+        void speech?.discard(owner, id).catch(() => {});
+        setClip("");
+        setValue(null);
+        notify("Recording interrupted. Record a new response.");
       }
-      void setAudioModeAsync({ allowsRecording: false }).catch(() => {});
-    };
-  }, []);
-  async function start() {
-    const permission = await requestRecordingPermissionsAsync();
-    if (!permission.granted) {
-      setDenied(true);
-      return;
-    }
-    setDenied(false);
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
-    await recorder.prepareToRecordAsync();
-    setUri("");
-    request.current = randomUUID();
-    recorder.record({ forDuration: 90 });
-    if (recorder.uri) files.current.add(recorder.uri);
-  }
-  async function stop() {
-    if (recorder.isRecording) await recorder.stop();
-    await setAudioModeAsync({
-      allowsRecording: false,
-      playsInSilentMode: true,
     });
-    if (!recorder.uri)
-      throw new Error("No recording available. Try recording again.");
-    files.current.add(recorder.uri);
-    setUri(recorder.uri);
+    return () => {
+      mounted.current = false;
+      active = false;
+      sub.remove();
+      const id = current.current;
+      current.current = "";
+      if (id) void speech?.discard(owner, id).catch(() => {});
+    };
+  }, [owner, enabled]);
+  if (!enabled)
+    return (
+      <Body>
+        Enable recording in learning preferences or skip this speaking task.
+      </Body>
+    );
+  if (!speech || !owner)
+    return (
+      <Body>
+        Local recording is unavailable in this build. You can skip this task.
+      </Body>
+    );
+  const native = speech;
+  async function record() {
+    discard();
+    setValue(null);
+    setClip("");
+    notify("");
+    setTier("review");
+    const id = randomUUID();
+    current.current = id;
+    try {
+      const url = await native.begin(owner, id);
+      if (!mounted.current || current.current !== id) {
+        await native.discard(owner, id);
+        return;
+      }
+      setClip(url);
+    } catch (e) {
+      if (current.current === id) current.current = "";
+      throw e;
+    }
   }
-  async function upload() {
-    const intent = await api<{ id: string; upload: string }>(
-      "/recordings",
-      "POST",
-      { request_id: request.current },
-    );
-    const token = await SecureStore.getItemAsync(sessionKey);
-    const form = new FormData();
-    form.append("audio", {
-      uri,
-      name: "response.m4a",
-      type: "audio/mp4",
-    } as unknown as Blob);
-    const result = await fetch(
-      base.replace(/\/api\/v1\/?$/, "") + intent.upload,
-      {
-        method: "POST",
-        headers: {
-          Accept: "application/json",
-          Authorization: "Bearer " + token,
-        },
-        body: form,
-        signal: AbortSignal.timeout(30000),
-      },
-    );
-    if (!result.ok)
-      throw new Error(
-        "Upload unavailable. Check permission, recording length and connection, then try again.",
+  async function finish() {
+    const id = current.current;
+    try {
+      const result: SpeechObservation = JSON.parse(
+        await native.finish(owner, id),
       );
-    onUploaded(intent.id);
+      if (mounted.current && current.current === id) setValue(result);
+    } catch (e) {
+      discard();
+      setClip("");
+      setValue(null);
+      throw e;
+    }
+  }
+  async function use() {
+    if (!value) return;
+    if (current.current) {
+      await native.retain(owner, current.current, tier);
+      current.current = "";
+      setClip("");
+    }
+    if (offline || value.transcript.trim()) await onUse(value);
+    if (mounted.current) {
+      setValue(null);
+      notify(
+        offline || !value.transcript.trim()
+          ? "Local review finished."
+          : "Transcript ready.",
+      );
+    }
   }
   return (
     <>
-      {denied && (
+      {caps?.engine === "unavailable" && (
         <Body>
-          Microphone access is off. Enable it in iOS Settings, or leave this
-          task unassessed.
+          English recognition is unavailable on this device. You can still
+          record and review acoustic timing.
         </Body>
       )}
-      {status}
-      {state.isRecording ? (
-        <Button
-          label="Stop recording"
-          disabled={busy}
-          onPress={() => run(stop)}
-        />
-      ) : (
+      {caps && ["downloadable", "downloading"].includes(caps.model) && (
         <Button
           secondary
-          label={uri ? "Record again" : "Record a response"}
-          disabled={busy}
-          onPress={() => run(start)}
+          disabled={busy || !!clip}
+          label="Install English speech model"
+          onPress={() =>
+            run(async () => {
+              await native.install();
+              setCaps(await native.capability());
+            })
+          }
         />
       )}
-      {!state.isRecording && !uri && recorder.uri && (
-        <Button label="Review recording" onPress={() => run(stop)} />
+      {!clip && !value && (
+        <Button
+          disabled={busy}
+          label="Record a response"
+          onPress={() => run(record)}
+        />
       )}
-      {uri && (
+      {clip && !value && (
+        <Button
+          disabled={busy}
+          label="Finish recording and analyze locally"
+          onPress={() => run(finish)}
+        />
+      )}
+      {value && (
         <>
-          <Playback url={uri} label="Replay my recording" />
+          {clip && <Playback url={clip} label="Replay my recording" />}
+          <Body>
+            {value.transcript || "No transcript available for this recording."}
+          </Body>
+          <Measures value={value} />
+          {clip && (
+            <>
+              <Body>
+                After this review ·{" "}
+                {tier === "review"
+                  ? "Delete recording"
+                  : tier === "week"
+                    ? "Keep seven days"
+                    : "Keep until I delete it"}
+              </Body>
+              <Button
+                secondary
+                label="Delete after review"
+                onPress={() => setTier("review")}
+              />
+              {!offline && (
+                <>
+                  <Button
+                    secondary
+                    label="Keep locally for seven days"
+                    onPress={() => setTier("week")}
+                  />
+                  <Button
+                    secondary
+                    label="Keep this recording locally"
+                    onPress={() => setTier("keep")}
+                  />
+                </>
+              )}
+            </>
+          )}
+          {!offline && (
+            <Body>
+              Continuing uses the transcript and measurements for your learning
+              record. The audio stays on this device.
+            </Body>
+          )}
           <Button
-            label="Use this recording"
             disabled={busy}
-            onPress={() => run(upload)}
+            label={
+              offline || !value.transcript.trim()
+                ? "Finish local review"
+                : "Use transcript and measurements"
+            }
+            onPress={() => run(use)}
           />
         </>
       )}
+      {(clip || value) && (
+        <Button
+          secondary
+          label="Discard this take"
+          onPress={() => {
+            discard();
+            setClip("");
+            setValue(null);
+          }}
+        />
+      )}
+      {notice && <Body>{notice}</Body>}
+      {status}
     </>
   );
 }

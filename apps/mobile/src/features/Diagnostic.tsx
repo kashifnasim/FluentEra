@@ -1,3 +1,4 @@
+import type { SpeechObservation } from "../lib/speech";
 import { useState } from "react";
 import { Playback } from "../components/Playback";
 import { Recorder } from "./Recorder";
@@ -33,10 +34,12 @@ export const skills: Skill[] = ["speaking", "writing", "listening", "reading"];
 export function Diagnostic({
   initial,
   recordingEnabled,
+  owner,
   back,
 }: {
   initial: Run;
   recordingEnabled: boolean;
+  owner: string;
   back: () => void;
 }) {
   const [r, set] = useState(initial),
@@ -44,7 +47,11 @@ export function Diagnostic({
     [answer, write] = useState("");
   const { run, status, busy } = useAction();
   const item = chosen ? r.next[chosen] : null;
-  async function submit(skip = false, value = answer, recording_id?: string) {
+  async function submit(
+    skip = false,
+    value = answer,
+    speech?: SpeechObservation,
+  ) {
     if (!item) return;
     set(
       await api<Run>("/assessments/" + r.id + "/attempts", "POST", {
@@ -52,7 +59,7 @@ export function Diagnostic({
         item: item.id,
         answer: value,
         skip,
-        recording_id,
+        speech,
       }),
     );
     write("");
@@ -94,7 +101,8 @@ export function Diagnostic({
         {item.skill === "speaking" && (
           <Recorder
             enabled={recordingEnabled}
-            onUploaded={(id) => run(() => submit(false, "", id))}
+            owner={owner}
+            onUse={(value) => submit(false, "", value)}
           />
         )}
         {status}

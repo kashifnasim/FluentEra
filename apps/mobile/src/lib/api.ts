@@ -13,6 +13,7 @@ if (
 }
 export const sessionKey = "fluentera.session";
 export type Profile = {
+  account_id: string;
   goal: string;
   interests: string | null;
   timezone: string;

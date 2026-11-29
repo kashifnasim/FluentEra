@@ -2,7 +2,7 @@ name: iOS simulator smoke
 on:
   push:
     branches: ['codex/**']
-    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/ios-practice-check', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
+    paths: ['apps/mobile/**', 'scripts/ios-smoke', 'scripts/ios-practice-check', 'scripts/ios-offline-speech-check', 'scripts/check-screen.swift', '.github/workflows/ios-smoke.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,7 @@ jobs:
       - run: scripts/ios-smoke
       - run: scripts/ios-practice-check
         if: ${{ !cancelled() }}
+      - run: scripts/ios-offline-speech-check
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -47,3 +48,10 @@ jobs:
           name: simulator-writing-feedback
           path: ${{ runner.temp }}/fluentera-writing-feedback.png
           retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: offline-speech-diagnostics
+          path: ${{ runner.temp }}/fluentera-offline.png
+          if-no-files-found: ignore
+          retention-days: 3

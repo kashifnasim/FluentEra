@@ -3,7 +3,13 @@ import * as SecureStore from "expo-secure-store";
 import { api, sessionKey, type Profile } from "../lib/api";
 import { Page, Body, Field, Toggle, Button, useAction } from "../components/UI";
 
-export function SignIn({ onLogin }: { onLogin: (p: Profile) => void }) {
+export function SignIn({
+  onLogin,
+  openOffline,
+}: {
+  onLogin: (p: Profile) => void;
+  openOffline?: () => void;
+}) {
   const [email, setEmail] = useState(""),
     [password, setPassword] = useState(""),
     [code, setCode] = useState(""),
@@ -69,6 +75,13 @@ export function SignIn({ onLogin }: { onLogin: (p: Profile) => void }) {
         }
         onPress={() => setRegister(!register)}
       />
+      {openOffline && (
+        <Button
+          secondary
+          label="Offline speaking practice"
+          onPress={openOffline}
+        />
+      )}
     </Page>
   );
 }
@@ -118,8 +131,8 @@ export function Preferences({
       />
       <Body>
         Your responses are private learning records. You can export or delete
-        them. Audio expires after 30 days unless you choose to keep it. The
-        fixture coach runs locally on the API server.
+        them. Audio stays on this device and is deleted after review unless you
+        keep a take. The fixture coach runs locally on the API server.
       </Body>
       <Toggle
         label="I am 18 or older"
@@ -135,11 +148,6 @@ export function Preferences({
         label="Allow AI processing of my responses"
         value={p.ai}
         onChange={(v) => edit("ai", v)}
-      />
-      <Toggle
-        label="Keep recordings beyond 30 days"
-        value={p.save_audio}
-        onChange={(v) => edit("save_audio", v)}
       />
       {status}
       <Button

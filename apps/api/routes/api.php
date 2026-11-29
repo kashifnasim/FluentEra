@@ -30,8 +30,6 @@ Route::middleware(['auth:sanctum', 'throttle:120,1,api'])->controller(Assessment
 });
 
 Route::middleware(['auth:sanctum', 'throttle:60,1,recording'])->controller(Recordings::class)->group(function () {
-    Route::post('recordings', 'intent');
-    Route::post('recordings/{id}/audio', 'upload')->middleware('signed:relative')->name('upload')->whereUuid('id');
     Route::get('recordings/{id}/link', 'link')->whereUuid('id');
     Route::delete('recordings/{id}', 'delete')->whereUuid('id');
 });
@@ -58,6 +56,7 @@ Route::middleware(['auth:sanctum', 'throttle:30,1,account'])->group(function () 
     Route::get('entitlements', [Billing::class, 'status']);
     Route::post('billing/fixture', [Billing::class, 'fixture']);
     Route::get('me/export', [Privacy::class, 'export'])->middleware('throttle:3,60,export');
+    Route::delete('me/speech', [Privacy::class, 'eraseSpeech']);
     Route::delete('me', [Privacy::class, 'delete']);
 });
 Route::post('billing/sandbox/webhook', [Billing::class, 'webhook'])->middleware('throttle:120,1,api');

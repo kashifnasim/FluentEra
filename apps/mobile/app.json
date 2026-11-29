@@ -4,9 +4,14 @@
     "slug": "fluentera",
     "version": "0.1.0",
     "scheme": "fluentera",
-    "platforms": ["ios"],
+    "platforms": [
+      "ios"
+    ],
     "ios": {
-      "bundleIdentifier": "com.fluentera.dev"
+      "bundleIdentifier": "com.fluentera.dev",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Transcribe English speaking practice on this device."
+      }
     },
     "plugins": [
       "expo-router",

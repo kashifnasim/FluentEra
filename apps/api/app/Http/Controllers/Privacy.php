@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Learning\Diagnostic;
 use App\Models\AssessmentRun;
 use App\Models\Attempt;
 use App\Models\DailyPlan;
@@ -42,6 +43,48 @@ final class Privacy
             $reviews = DB::table('review_answers')->join('review_items', 'review_items.id', '=', 'review_id')->where('review_items.user_id', $u->id)->get(['prompt_id', 'met', 'review_answers.created_at']);
             echo ',"reviews":'.json_encode($reviews, JSON_THROW_ON_ERROR).'}';
         }, 'fluentera-export.json', ['Content-Type' => 'application/json', 'Cache-Control' => 'no-store']);
+    }
+
+    public function eraseSpeech(Request $r)
+    {
+        $r->validate(['password' => 'required|string|max:72']);
+        DB::transaction(function () use ($r) {
+            $u = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            abort_unless(Hash::check($r->input('password'), $u->password), 403, 'Re-enter your passphrase.');
+            $attempts = Attempt::where('user_id', $u->id)->where('skill', 'speaking');
+            $ids = $attempts->lockForUpdate()->pluck('id')->flip();
+            foreach (ReviewItem::where('user_id', $u->id)->lockForUpdate()->get() as $item) {
+                $sources = array_values(array_filter($item->sources, fn ($s) => ! $ids->has($s['attempt_id'])));
+                if ($sources !== $item->sources) {
+                    if ($sources) {
+                        $item->update(['sources' => $sources]);
+                    } else {
+                        foreach (DailyPlan::where('user_id', $u->id)->whereNotNull('review')->lazyById() as $plan) {
+                            if (($plan->review['id'] ?? null) === $item->id) {
+                                $plan->update(['review' => null]);
+                            }
+                        }
+                        $item->delete();
+                    }
+                }
+            }
+            DB::table('provider_usage')->whereIn('attempt_id', (clone $attempts)->select('id'))->where('state', 'reserved')->update(['state' => 'released', 'reserved_cents' => 0]);
+            $attempts->delete();
+            Recording::where('user_id', $u->id)->delete();
+            foreach (AssessmentRun::where('user_id', $u->id)->lockForUpdate()->get() as $run) {
+                $evidence = $run->evidence;
+                unset($evidence['speaking']);
+                $changes = ['evidence' => $evidence];
+                if ($run->results) {
+                    $results = $run->results;
+                    $results['speaking'] = Diagnostic::results([])['speaking'];
+                    $changes['results'] = $results;
+                }
+                $run->update($changes);
+            }
+        }, 3);
+
+        return response()->noContent();
     }
 
     public function delete(Request $r)

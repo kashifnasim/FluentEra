@@ -1,6 +1,17 @@
 # Implementation status
 
-The local fixture MVP passed its exit gate on `codex/fluentera-mvp` at b7d1065. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) is ready for owner review. Live beta and public release remain gated by the external checks in [RELEASE.md](RELEASE.md).
+The previous server-audio fixture MVP passed its exit gate on `codex/fluentera-mvp` at b7d1065. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) is ready for owner review. Live beta and public release remain gated by the external checks in [RELEASE.md](RELEASE.md).
+
+## On-device architecture revision · November 28, 2026
+
+The local-first implementation supersedes the historical audio design below. The [decision record](decisions/0001-device-speech.md) defines compatibility, retention, the speech measurements and their limits. The existing draft branch is the integration branch.
+
+- The Swift proof measured synthetic silence and known acoustic intervals, tested fillers, repeated phrases and account-isolated file expiry, and removed interrupted review files on restart. The local Mac initially reported a downloadable analyzer model and an available local compatibility recognizer. Apple’s free English model installed successfully.
+- Installed SpeechAnalyzer transcribed synthetic American, British and Australian voices at varying speeds and a noisy rendition. They yielded 10, 10, 11 and 10 timestamped segments. It recognized the intended “um” in one of the four renditions. The same results were observed when the proof process was denied network access. Operating-system services ran normally. These measurements are from macOS. Physical iPhone accuracy, interruption behavior and airplane-mode recognition remain unverified.
+- The revised real HTTP journey passed all three groups on PostgreSQL using the durable worker. It submitted synthetic structured speech, completed both four-skill assessments, exported encrypted-at-rest observations, erased speech independently of other skills and deleted the account. New media upload endpoints are absent. The additive migration ran on the local fixture database.
+- PHP tests passed 22 tests and 504 assertions. Mobile lint, typecheck and 12 tests passed. Expo autolinking resolved FluentSpeech. The revised iOS build and offline microphone workflow are pending. There is no local full Xcode installation or detected USB iPhone.
+
+## Earlier MVP milestone evidence
 
 | Milestone | Evidence and status |
 |---|---|

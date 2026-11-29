@@ -1,3 +1,4 @@
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import * as SecureStore from "expo-secure-store";
 import { api, sessionKey, type Profile } from "../lib/api";
@@ -8,6 +9,7 @@ import { Today } from "../features/Today";
 import { Session, type Task } from "../features/Practice";
 import { Privacy, cancelReminder } from "../features/Privacy";
 export default function Home() {
+  const router = useRouter();
   const [privacy, setPrivacy] = useState(false);
   async function clearSession() {
     await SecureStore.deleteItemAsync(sessionKey);
@@ -55,6 +57,11 @@ export default function Home() {
         {loadError && (
           <>
             <Button
+              secondary
+              label="Offline speaking practice"
+              onPress={() => router.push("/offline")}
+            />
+            <Button
               label="Try again"
               onPress={() => {
                 setLoading(true);
@@ -77,7 +84,13 @@ export default function Home() {
         )}
       </Page>
     );
-  if (!p) return <SignIn onLogin={setProfile} />;
+  if (!p)
+    return (
+      <SignIn
+        onLogin={setProfile}
+        openOffline={() => router.push("/offline")}
+      />
+    );
   if (editing || !p.consent_version)
     return (
       <Preferences
@@ -89,10 +102,17 @@ export default function Home() {
       />
     );
   if (privacy)
-    return <Privacy back={() => setPrivacy(false)} deleted={clearSession} />;
+    return (
+      <Privacy
+        owner={p.account_id}
+        back={() => setPrivacy(false)}
+        deleted={clearSession}
+      />
+    );
   if (task)
     return (
       <Session
+        owner={p.account_id}
         recordingEnabled={p.microphone && p.ai}
         task={task}
         plan={plan}
@@ -102,6 +122,7 @@ export default function Home() {
   if (diagnostic)
     return (
       <Diagnostic
+        owner={p.account_id}
         recordingEnabled={p.microphone && p.ai}
         initial={diagnostic}
         back={() => setDiagnostic(null)}

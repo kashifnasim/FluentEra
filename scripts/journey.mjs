@@ -53,17 +53,24 @@ async function api(route, method, body, status) {
   const r = await request(origin + "/api/v1" + route, method, body, status);
   return r.status === 204 ? null : r.json();
 }
-async function upload(name) {
-  const data = await readFile(
-    new URL("../apps/api/tests/Fixtures/" + name + ".m4a", import.meta.url),
-  );
-  const intent = await api("/recordings", "POST", { request_id: randomUUID() });
-  const form = new FormData();
-  form.append("audio", new Blob([data], { type: "audio/mp4" }), "response.m4a");
-  await request(origin + intent.upload, "POST", form);
-  return intent.id;
+function speechFixture(transcript) {
+  const words = transcript.trim().split(/\s+/).length;
+  return {
+    version: "local-speech-1",
+    engine: "apple-analyzer",
+    transcript,
+    segments: [{ text: transcript, start: 0, end: 4 }],
+    duration: 5,
+    speakingSeconds: 4,
+    wordCount: words,
+    wpm: words * 12,
+    pauseDurations: [],
+    longestPause: 0,
+    fillers: {},
+    repetitions: {},
+  };
 }
-async function coach(task, plan, phase, answer, parent_id, recording_id) {
+async function coach(task, plan, phase, answer, parent_id, speech) {
   const v = {
     request_id: randomUUID(),
     task: task.id,
@@ -71,7 +78,7 @@ async function coach(task, plan, phase, answer, parent_id, recording_id) {
     phase,
     answer,
     parent_id,
-    recording_id,
+    speech,
   };
   let a = await api("/attempts", "POST", v);
   assert.equal((await api("/attempts", "POST", v)).id, a.id);
@@ -98,7 +105,12 @@ async function assess(options, levels, expected) {
       );
       const data = { skill, item: item.id };
       if (skill === "speaking") {
-        data.recording_id = await upload(run.pool + "-" + index);
+        data.speech = speechFixture(
+          writing.tasks[index][1].replace(
+            "%s",
+            writing.contexts[run.pool].speaking,
+          ),
+        );
       } else if (skill === "writing") {
         data.answer = writing.tasks[index][1].replace(
           "%s",
@@ -155,10 +167,11 @@ try {
   });
   const initial = await assess({}, [2, 3], ["B1", "B2"]);
   console.log(
-    "PASS verified sign-in, consent, four independent fixture ranges and protected audio upload",
+    "PASS verified sign-in, consent, four independent fixture ranges and independent device transcript evidence",
   );
   const plan = await api("/daily-plans/today");
-  const rec = await upload("since");
+  const observed = speechFixture("I have lived here since three years.");
+  await api("/recordings", "POST", { request_id: randomUUID() }, 404);
   for (const task of plan.tasks) {
     const keyed = ["listening", "reading"].includes(task.skill);
     const i = ["A1", "A2", "B1", "B2", "C1", "C2"].indexOf(task.level);
@@ -173,7 +186,7 @@ try {
       "initial",
       answer,
       null,
-      task.skill === "speaking" ? rec : null,
+      task.skill === "speaking" ? observed : null,
     );
     if (task.skill === "speaking") {
       const flagged = await api(
@@ -187,7 +200,7 @@ try {
         "retry",
         "I have lived here for three years.",
         a.id,
-        rec,
+        null,
       );
       assert.equal(revision.feedback.transcript_source, "learner-entered");
     }
@@ -243,16 +256,29 @@ try {
   assert.equal(grant.tier, "subscriber");
   assert.equal((await api("/entitlements")).tier, "subscriber");
   const exported = await api("/me/export");
-  assert.equal(exported.recordings.length, 6);
-  assert.ok(exported.recordings.every((r) => r.aac_base64.length > 0));
-  const link = (await api("/recordings/" + rec + "/link")).url;
-  await request(origin + link);
+  assert.equal(exported.recordings.length, 0);
+  assert.ok(exported.attempts.some((a) => a.speech?.segments.length));
+  assert.ok(
+    exported.assessments.every((a) =>
+      a.evidence.speaking.some((e) => e.speech),
+    ),
+  );
+  await api("/me/speech", "DELETE", { password }, 204);
+  const erased = await api("/me/export");
+  assert.ok(erased.attempts.every((a) => a.skill !== "speaking"));
+  assert.ok(
+    erased.assessments.every(
+      (a) =>
+        !a.evidence.speaking &&
+        !a.results.speaking.range &&
+        a.results.reading.range,
+    ),
+  );
   await api("/me", "DELETE", { password }, 204);
   deleted = true;
   await request(origin + "/api/v1/me/profile", "GET", undefined, 401);
-  await request(origin + link, "GET", undefined, 404);
   console.log(
-    "PASS fixture restore, populated export, account deletion, token revocation and playback revocation",
+    "PASS fixture restore, populated export, account deletion, token revocation and separate speech erasure",
   );
 } finally {
   if (token && !deleted) await api("/me", "DELETE", { password }, 204);

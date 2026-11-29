@@ -1,3 +1,4 @@
+import { Measures } from "./Recorder";
 import { Alert } from "react-native";
 import { useEffect, useState } from "react";
 import { Page, Body, Button, Card, Field, useAction } from "../components/UI";
@@ -296,8 +297,11 @@ function Timeline({ back }: { back: () => void }) {
           </Body>
           {a.prompt && <Body>{a.prompt}</Body>}
           <Body>{a.response || a.feedback?.transcript || a.state}</Body>
-          {a.feedback?.transcript_source === "synthetic audio fixture" &&
-            !a.feedback.transcript_flagged_at && (
+          {a.speech && <Measures value={a.speech} />}
+          {["synthetic audio fixture", "on-device recognition"].includes(
+            a.feedback?.transcript_source ?? "",
+          ) &&
+            !a.feedback?.transcript_flagged_at && (
               <Button
                 secondary
                 label="Flag inaccurate transcript"

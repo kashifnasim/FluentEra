@@ -4,9 +4,9 @@ namespace Tests;
 
 use App\Jobs\CoachAttempt;
 use App\Learning\FixtureCoach;
+use App\Models\Attempt;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
@@ -14,19 +14,17 @@ final class SpeakingTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_secure_upload_coach_retry_transfer_and_playback(): void
+    public function test_private_device_speech_coaching_retry_transfer_and_erasure(): void
     {
         $user = User::create(['email' => 'speaker@example.test', 'password' => 'synthetic-pass']);
         Sanctum::actingAs($user);
-        $this->postJson('/api/v1/recordings', ['request_id' => (string) Str::uuid()])->assertForbidden();
+        $this->postJson('/api/v1/recordings', ['request_id' => (string) Str::uuid()])->assertNotFound();
+        $speech = ['version' => 'local-speech-1', 'engine' => 'apple-analyzer', 'transcript' => 'I have lived here since three years.', 'duration' => 6, 'speakingSeconds' => 4.2, 'wordCount' => 7, 'wpm' => 70, 'pauseDurations' => [.4], 'longestPause' => .4, 'fillers' => [], 'repetitions' => [], 'segments' => [['text' => 'I have lived here', 'start' => .2, 'end' => 2, 'confidence' => .8]]];
+        $data = ['request_id' => (string) Str::uuid(), 'task' => 'duration-speaking', 'phase' => 'initial', 'speech' => $speech];
+        $this->postJson('/api/v1/attempts', $data)->assertForbidden();
         $user->forceFill(['profile' => ['microphone' => true, 'ai' => true, 'adult' => true]])->save();
-        $v = $this->postJson('/api/v1/recordings', ['request_id' => (string) Str::uuid()])->assertOk()->json();
-        $file = new UploadedFile(__DIR__.'/Fixtures/since.m4a', 'response.m4a', 'audio/mp4', null, true);
-        $this->post($v['upload'], ['audio' => $file], ['Accept' => 'application/json'])->assertOk();
-        $url = $this->getJson('/api/v1/recordings/'.$v['id'].'/link')->assertOk()->json('url');
-        $this->get($url)->assertOk();
-        $this->get(strtok($url, '?'))->assertForbidden();
-        $data = ['request_id' => (string) Str::uuid(), 'task' => 'duration-speaking', 'phase' => 'initial', 'recording_id' => $v['id']];
+        $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => $speech + ['audio' => 'unwanted']]))->assertUnprocessable();
+        $this->postJson('/api/v1/attempts', array_replace($data, ['speech' => array_replace($speech, ['longestPause' => 5])]))->assertUnprocessable();
         $a = $this->postJson('/api/v1/attempts', $data)->assertOk()->assertJsonPath('feedback.issues.0.category', 'since_duration')->json();
         $this->postJson('/api/v1/attempts', $data)->assertJsonPath('id', $a['id']);
         (new CoachAttempt($a['id']))->handle();
@@ -47,9 +45,12 @@ final class SpeakingTest extends TestCase
             $this->postJson('/api/v1/attempts/'.$edited->json('id').'/flag-transcript')->assertUnprocessable();
         }
         $this->assertDatabaseCount('assessment_runs', 0);
+        $this->assertStringNotContainsString('lived', Attempt::find($a['id'])->getRawOriginal('speech'));
+        $this->assertDatabaseCount('recordings', 0);
+        $this->deleteJson('/api/v1/me/speech', ['password' => 'incorrect password'])->assertForbidden();
+        $this->deleteJson('/api/v1/me/speech', ['password' => 'synthetic-pass'])->assertNoContent();
+        $this->assertDatabaseCount('attempts', 0);
         $this->travelBack();
-        $this->deleteJson('/api/v1/recordings/'.$v['id'])->assertNoContent();
-        $this->get($url)->assertNotFound();
     }
 
     public function test_coach_accepts_regional_variants_and_rejects_unanchored_issues(): void

@@ -1,0 +1,31 @@
+# Local speech processing
+
+**Decision, November 28, 2026.** Use Apple’s local recognition, acoustic analysis and speech synthesis for the iOS MVP. Physical-device validation remains a beta gate. New speech submissions carry text and a versioned observation. Recording, replay and review can run offline through the Offline speaking practice screen.
+
+## Compatibility and consent
+
+On iOS 26 and later, FluentSpeech checks hardware support, the equivalent English locale and the installed status of SpeechTranscriber. The user can explicitly install Apple’s system-managed English model. Only the model installation requires a network connection. During recognition the app passes a local audio file to SpeechAnalyzer and requests timestamp and confidence attributes. The compatibility recognizer must report local recognition support and availability, and every request requires on-device recognition. iOS controls its permission and installed assets. A failed local decode leaves acoustic review and replay available. Silence and unavailable recognition produce no transcript. A learner may skip an assessment or enter their own text for practice. [Apple SpeechAnalyzer](https://developer.apple.com/documentation/speech/speechanalyzer) · [Apple asset inventory](https://developer.apple.com/documentation/speech/assetinventory) · [Apple local recognition requirement](https://developer.apple.com/documentation/speech/sfspeechrecognitionrequest/requiresondevicerecognition)
+
+The native Expo module uses AVAudioRecorder to capture mono AAC directly in the app sandbox. Review files are protected by iOS Data Protection and excluded from backups. Ending review deletes the file by default. A learner may keep an individual take locally for seven days or until deletion. The app removes interrupted takes, clears abandoned review files at startup and sweeps expired files at startup, foreground and library access. iOS can suspend the app while it is closed. A seven-day file is removed on the next execution and is checked before being listed. Saved audio is scoped to the signed-in account. Offline practice uses an ephemeral scope. [Expo local modules](https://docs.expo.dev/workflow/customizing/)
+
+## What reaches the server
+
+Only consenting submissions reach Laravel. Device-supplied text, segments and measurements are bounded, validated and stored encrypted with the attempt or assessment evidence. The account holder can export or erase speaking history and delete the account. On-device observations are untrusted. CEFR evidence uses the independent task, transparent fixture rubric and multiple samples. Typed edits and coached repetitions are practice. The versioned fixture coach consumes text and structured observations without paid inference. The raw-audio ingestion endpoints have been retired. Existing private recordings remain available to their owners for legacy playback, export and deletion, subject to their prior retention choices.
+
+This reduces server media storage, transfer and transcription costs and keeps new recordings under the learner’s control. Device speed, language assets, microphone conditions and accessibility requirements affect availability. Apple’s outputs and the acoustic detector require independent calibration before stronger claims. Local audio is specific to the device, and remote deletion cannot reach a disconnected second device or an export already saved by the learner.
+
+## Metrics for local-speech-1
+
+| Observation | Meaning and limits |
+|---|---|
+| Duration, speaking time | Duration comes from decoded frames divided by sample rate. Estimated voice activity sums active 20 ms RMS frames in the first channel. The threshold is the tenth-percentile noise floor plus 10 dB, clamped between −48 and −30 dBFS. The detector suppresses bursts under 60 ms and bridges internal gaps under 160 ms. It operates independently of transcription. Noise, music, quiet speech and competing speakers can affect it. |
+| Pauses and ratio | Pauses are inactive intervals of at least 250 ms bounded by active regions. Leading and trailing silence are excluded from pauses. The ratio divides estimated active seconds by all inactive seconds, including those endpoints. It is unavailable when under 10 ms of inactivity was measured. A pause may serve phrasing or turn-taking. |
+| Words and rate | Count recognized word tokens, allowing internal apostrophes. Words per minute divides count by full recording duration in minutes. Missing text gives an unknown count and rate. A higher rate conveys no judgment about fluency. |
+| Segment time and confidence | Store Apple’s reported start and end in seconds relative to the recording. Modern recognizer runs can include more than a word. The summary confidence is the unweighted mean of available segment confidences. Unavailable confidence is omitted. Engines and model versions may differ. |
+| Fillers and repetitions | Count recognized English tokens um, uh, erm and er, and adjacent repeated sequences of one to three words. Repetition may be rhetorical. Engines can omit fillers even in clear recordings. The measures describe recognized text and provide no pronunciation rating. |
+
+AVSpeechSynthesizer provides local playback for corrected sentences, model answers, shadowing and practice listening. Independent listening uses the existing original pre-rendered passages to keep transcripts off the client’s assessment response. Paid cloud voices require a separate decision. [Apple speech synthesis](https://developer.apple.com/documentation/avfaudio/avspeechsynthesizer)
+
+## Proof and release evidence
+
+Run `scripts/check-device-speech` on a Mac with the command-line SDK, ffmpeg and the listed system voices. The optional second argument `--install-model` requests Apple’s free language asset. The first argument selects the parent directory for synthetic proof files. The proof measures controlled PCM speech-like intervals, silence, timing, fills, repetition and retention, then runs installed SpeechAnalyzer on synthetic American, British and Australian voices, differing rates and added noise. No learner recordings belong in git. Refer to [implementation status](../STATUS.md) and the [release protocol](../RELEASE.md) for actual results and outstanding device checks.
