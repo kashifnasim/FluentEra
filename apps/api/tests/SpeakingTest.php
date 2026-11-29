@@ -12,6 +12,7 @@ use App\Models\ReviewItem;
 use App\Models\User;
 use App\Operations\Budget;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 
@@ -62,6 +63,37 @@ final class SpeakingTest extends TestCase
         $this->assertDatabaseCount('attempts', 0);
         $this->assertDatabaseCount('review_items', 0);
         $this->travelBack();
+    }
+
+    public function test_text_only_speaking_practice_uses_response_processing_consent(): void
+    {
+        $user = User::create(['email' => 'typed@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['adult' => true, 'microphone' => false, 'ai' => false]])->save();
+        Sanctum::actingAs($user);
+        $body = ['request_id' => (string) Str::uuid(), 'task' => 'duration-speaking', 'phase' => 'initial', 'answer' => 'I have lived here since three years.'];
+        $this->postJson('/api/v1/attempts', $body)->assertForbidden();
+        $user->forceFill(['profile' => array_replace($user->profile, ['ai' => true])])->save();
+        $this->postJson('/api/v1/attempts', $body + ['recording_id' => (string) Str::uuid()])->assertForbidden();
+        $this->postJson('/api/v1/attempts', $body)->assertOk()->assertJsonPath('state', 'completed')
+            ->assertJsonPath('feedback.transcript_source', 'learner-entered')
+            ->assertJsonPath('feedback.corrected_text', 'I have lived here for three years.')
+            ->assertJsonPath('speech', null);
+        $this->assertDatabaseCount('recordings', 0);
+        $this->assertDatabaseCount('assessment_runs', 0);
+
+        $recorded = array_replace($body, ['request_id' => (string) Str::uuid(), 'speech' => [
+            'version' => 'local-speech-2', 'engine' => 'apple-analyzer', 'transcript' => 'Hello',
+            'duration' => 1, 'speakingSeconds' => 1, 'wordCount' => 1, 'wpm' => 60,
+            'pauseDurations' => [], 'longestPause' => 0, 'fillers' => [], 'repetitions' => [], 'segments' => [],
+        ]]);
+        $this->postJson('/api/v1/attempts', $recorded)->assertForbidden();
+        Queue::fake();
+        $user->forceFill(['profile' => array_replace($user->profile, ['microphone' => true])])->save();
+        $id = $this->postJson('/api/v1/attempts', $recorded)->assertOk()->assertJsonPath('state', 'queued')->json('id');
+        $user->forceFill(['profile' => array_replace($user->profile, ['microphone' => false])])->save();
+        (new CoachAttempt($id))->handle();
+        $this->getJson('/api/v1/attempts/'.$id)->assertOk()->assertJsonPath('state', 'failed')->assertJsonPath('feedback', null);
+        $this->assertDatabaseHas('provider_usage', ['attempt_id' => $id, 'state' => 'released']);
     }
 
     public function test_speech_erasure_preserves_writing_sources_and_corrects_saved_review_claims(): void

@@ -49,12 +49,14 @@ export type Task = Omit<Item, "level"> & {
 export function Session({
   task,
   plan,
+  processingEnabled,
   recordingEnabled,
   owner,
   back,
 }: {
   task: Task;
   plan: string;
+  processingEnabled: boolean;
   recordingEnabled: boolean;
   owner: string;
   back: () => void;
@@ -177,21 +179,23 @@ export function Session({
     return (
       <Page title="Transcript flagged">
         <Body>{f.transcript}</Body>
-        <Body>
-          This sample has been removed from pattern review. You can enter what
-          you said and receive fresh practice feedback.
-        </Body>
-        {recordingEnabled && (
+        <Body>This sample has been removed from pattern review.</Body>
+        {processingEnabled ? (
           <Button
             label="Correct my transcript"
             onPress={() =>
               run(async () => {
                 await again(sample.phase === "transfer" ? "transfer" : "retry");
                 write(f.transcript ?? "");
-                attach(sample.recording_id ?? "");
+                if (recordingEnabled) attach(sample.recording_id ?? "");
               })
             }
           />
+        ) : (
+          <Body>
+            Enable AI processing in learning preferences to get feedback on a
+            correction.
+          </Body>
         )}
         {status}
         <Button secondary label="Return to Today" onPress={back} />
@@ -300,6 +304,19 @@ export function Session({
         <Button secondary label="Return to Today" onPress={back} />
       </Page>
     );
+  if (
+    !processingEnabled &&
+    (item.skill === "speaking" || item.skill === "writing")
+  )
+    return (
+      <Page title={item.skill + " practice"}>
+        <Body>
+          Enable AI processing of your responses in learning preferences to get
+          coaching on this task.
+        </Body>
+        <Button secondary label="Return to Today" onPress={back} />
+      </Page>
+    );
   return (
     <Page title={item.skill + " practice"}>
       <Card>
@@ -360,12 +377,13 @@ export function Session({
                 }}
               />
             </>
+          ) : recordingEnabled ? (
+            <Recorder enabled owner={owner} onUse={observe} />
           ) : (
-            <Recorder
-              enabled={recordingEnabled}
-              owner={owner}
-              onUse={observe}
-            />
+            <Body>
+              Enter what you would say, or enable recording in learning
+              preferences.
+            </Body>
           )}
           <Field
             label="Your transcript (optional)"

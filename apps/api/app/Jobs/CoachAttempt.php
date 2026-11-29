@@ -46,7 +46,7 @@ final class CoachAttempt implements ShouldQueue
             }
             if ($a->skill === 'speaking') {
                 $source = 'learner-entered';
-                if (! $user->settings()['microphone']) {
+                if (($a->speech !== null || $a->recording_id !== null) && ! $user->settings()['microphone']) {
                     Budget::end($a->id, false);
                     $a->update(['state' => 'failed']);
 

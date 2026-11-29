@@ -50,7 +50,9 @@ final class Attempts
                 abort_unless($parent->phase === 'initial', 422, 'Choose the original sample.');
             }
             if ($skill === 'speaking') {
-                abort_unless($user->settings()['microphone'], 403);
+                if ($speech !== null || isset($v['recording_id'])) {
+                    abort_unless($user->settings()['microphone'], 403, 'Enable recording to submit recorded material.');
+                }
                 if (isset($v['recording_id'])) {
                     abort_unless($parent && $parent->recording_id === $v['recording_id'] && $speech === null, 422, 'Use your device to record a new response.');
                     Recording::available($user->id, $v['recording_id']);

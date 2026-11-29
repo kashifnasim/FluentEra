@@ -119,6 +119,7 @@ export default function Home() {
     return (
       <Session
         owner={p.account_id}
+        processingEnabled={p.ai}
         recordingEnabled={p.microphone && p.ai}
         task={task}
         plan={plan}

@@ -171,6 +171,7 @@ test("retrying a saved transfer opens the original personalized prompt", async (
     });
   await render(
     <Session
+      processingEnabled
       task={{
         id: "task",
         skill: "writing",
@@ -189,6 +190,21 @@ test("retrying a saved transfer opens the original personalized prompt", async (
   ).toBeOnTheScreen();
   expect(screen.queryByText("Explain the garden trip.")).toBeNull();
 });
+test("practice explains how to enable coaching when response processing is off", async () => {
+  await render(
+    <Session
+      processingEnabled={false}
+      recordingEnabled={false}
+      task={{ id: "workshop.0", skill: "speaking", prompt: "Tell a story." }}
+      plan="plan"
+      back={jest.fn()}
+    />,
+  );
+  expect(screen.getByText(/Enable AI processing/)).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Get feedback" })).toBeNull();
+  expect(api).not.toHaveBeenCalled();
+});
+
 test("sign-in failure stays accessible and does not create a local session", async () => {
   api.mockRejectedValue(Error("Check your passphrase."));
   const onLogin = jest.fn();
@@ -200,65 +216,73 @@ test("sign-in failure stays accessible and does not create a local session", asy
   expect(onLogin).not.toHaveBeenCalled();
 });
 
-test("a learner can dispute a transcript and retry with the original recording", async () => {
-  const feedback = {
-    transcript: "I go to work.",
-    transcript_source: "synthetic audio fixture",
-    strengths: [],
-    issues: [],
-    evidence_limitations: [],
-    retry_prompt: "Try again.",
-    transfer_prompt: "Tell a new story.",
-  };
-  const sample = {
-    id: "sample",
-    task: "duration-speaking",
-    recording_id: "audio",
-    phase: "initial",
-    state: "completed",
-    feedback,
-  };
-  api
-    .mockResolvedValueOnce(sample)
-    .mockResolvedValueOnce({
-      ...sample,
-      feedback: { ...feedback, transcript_flagged_at: "2026-11-28T12:00:00Z" },
-    })
-    .mockResolvedValueOnce({
-      ...sample,
-      feedback: { ...feedback, transcript_source: "learner-entered" },
-    });
-  await render(
-    <Session
-      recordingEnabled
-      task={{
-        id: sample.task,
-        skill: "speaking",
-        prompt: "Tell a story.",
-        latest_attempt: sample.id,
-      }}
-      plan="plan"
-      back={jest.fn()}
-    />,
-  );
-  await fireEvent.press(
-    await screen.findByRole("button", { name: "Flag inaccurate transcript" }),
-  );
-  await fireEvent.press(
-    await screen.findByRole("button", { name: "Correct my transcript" }),
-  );
-  const entry = screen.getByLabelText("Your transcript (optional)");
-  expect(entry.props.value).toBe(feedback.transcript);
-  await fireEvent.changeText(entry, "I went to work.");
-  await fireEvent.press(screen.getByRole("button", { name: "Get feedback" }));
-  expect(api).toHaveBeenLastCalledWith(
-    "/attempts",
-    "POST",
-    expect.objectContaining({
-      phase: "retry",
-      parent_id: sample.id,
+test.each([true, false])(
+  "a disputed transcript can be corrected with recording permission %s",
+  async (recordingEnabled) => {
+    const feedback = {
+      transcript: "I go to work.",
+      transcript_source: "synthetic audio fixture",
+      strengths: [],
+      issues: [],
+      evidence_limitations: [],
+      retry_prompt: "Try again.",
+      transfer_prompt: "Tell a new story.",
+    };
+    const sample = {
+      id: "sample",
+      task: "duration-speaking",
       recording_id: "audio",
-      answer: "I went to work.",
-    }),
-  );
-});
+      phase: "initial",
+      state: "completed",
+      feedback,
+    };
+    api
+      .mockResolvedValueOnce(sample)
+      .mockResolvedValueOnce({
+        ...sample,
+        feedback: {
+          ...feedback,
+          transcript_flagged_at: "2026-11-28T12:00:00Z",
+        },
+      })
+      .mockResolvedValueOnce({
+        ...sample,
+        feedback: { ...feedback, transcript_source: "learner-entered" },
+      });
+    await render(
+      <Session
+        processingEnabled
+        recordingEnabled={recordingEnabled}
+        task={{
+          id: sample.task,
+          skill: "speaking",
+          prompt: "Tell a story.",
+          latest_attempt: sample.id,
+        }}
+        plan="plan"
+        back={jest.fn()}
+      />,
+    );
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Flag inaccurate transcript" }),
+    );
+    await fireEvent.press(
+      await screen.findByRole("button", { name: "Correct my transcript" }),
+    );
+    const entry = screen.getByLabelText("Your transcript (optional)");
+    expect(entry.props.value).toBe(feedback.transcript);
+    await fireEvent.changeText(entry, "I went to work.");
+    await fireEvent.press(screen.getByRole("button", { name: "Get feedback" }));
+    expect(api).toHaveBeenLastCalledWith(
+      "/attempts",
+      "POST",
+      expect.objectContaining({
+        phase: "retry",
+        parent_id: sample.id,
+        recording_id: recordingEnabled ? "audio" : null,
+        speech: null,
+        answer: "I went to work.",
+      }),
+    );
+  },
+);
