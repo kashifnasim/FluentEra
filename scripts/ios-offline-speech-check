@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
+if curl --silent --connect-timeout 2 --max-time 2 http://127.0.0.1:8187/api/v1/health >/dev/null; then
+    echo "The fixture API is still reachable during the offline check." >&2
+    exit 1
+fi
 app=com.fluentera.dev
 flows="$GITHUB_WORKSPACE/apps/mobile/tests/native-ui"
 xcrun simctl privacy booted grant microphone "$app"
-xcrun simctl openurl booted fluentera:///offline
-if ! "$RUNNER_TEMP/maestro/bin/maestro" test "$flows/offline-speech.yml"; then
-    xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-offline.png"
-    exit 1
-fi
+trap 'xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-offline.png" || true' ERR
+export MAESTRO_CLI_NO_ANALYTICS=true
+"$RUNNER_TEMP/maestro/bin/maestro" test "$flows/offline-speech.yml"
 data=$(xcrun simctl get_app_container booted "$app" data)
 python3 - "$data" <<'PY'
 import pathlib,sys
@@ -15,4 +17,24 @@ vault=pathlib.Path(sys.argv[1])/"Library/Application Support/FluentEraSpeech"
 assert vault.is_dir(), "Native audio vault was not created"
 assert not list(vault.rglob("*.m4a")), "Reviewed audio was retained"
 print("PASS native offline capture, analysis, replay and verified file deletion.")
+PY
+# Terminate while the native recorder owns a temporary file. A fresh launch must sweep it.
+"$RUNNER_TEMP/maestro/bin/maestro" test "$flows/interrupted-speech.yml"
+vault="$data/Library/Application Support/FluentEraSpeech"
+python3 - "$vault" <<'PY'
+import pathlib,sys
+assert any(pathlib.Path(sys.argv[1]).glob("*/review/*.m4a")), "No active recording before interruption"
+PY
+xcrun simctl terminate booted "$app"
+xcrun simctl launch booted "$app"
+python3 - "$vault" <<'PY'
+import pathlib,sys,time
+root=pathlib.Path(sys.argv[1])
+for _ in range(60):
+    if not any(root.glob("*/review/*.m4a")):
+        print("PASS cold launch cleared an interrupted native recording.")
+        break
+    time.sleep(.5)
+else:
+    raise SystemExit("Interrupted recording persisted after relaunch")
 PY

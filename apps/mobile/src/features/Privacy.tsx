@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { LocalLibrary } from "./LocalLibrary";
-import { speech } from "../lib/speech";
+import { retryAudioErasure } from "../lib/audio-erasure";
 import { useEffect, useState } from "react";
 import { Alert, Linking, Platform } from "react-native";
 import * as SecureStore from "expo-secure-store";
@@ -253,11 +253,11 @@ export function Privacy({
       />
       <LocalLibrary owner={owner} />
       <Body>
-        Server history retains submitted transcripts, measurements, feedback and
-        progress until account deletion. Your export includes those records and
-        any historical server recordings. New audio stays on this iPhone. Anyone
-        with a copy can read it. Account deletion removes this account’s active
-        records and revokes access.
+        You can erase your submitted speaking history separately or delete all
+        learning records with your account. Your export includes those records
+        and any historical server recordings. New audio stays on this iPhone.
+        Anyone with a copy can read it. Account deletion removes this account’s
+        active records and revokes access.
       </Body>
       <Button label="Export my learning data" onPress={() => run(exportData)} />
       <Field
@@ -306,15 +306,11 @@ export function Privacy({
                 onPress: () =>
                   run(async () => {
                     await api("/me", "DELETE", { password: pass });
-                    await SecureStore.setItemAsync(
-                      "fluentera.pendingAudioErase",
-                      owner,
-                    );
-                    await speech?.erase(owner, null);
-                    await SecureStore.deleteItemAsync(
-                      "fluentera.pendingAudioErase",
-                    );
-                    await deleted();
+                    try {
+                      await retryAudioErasure(owner);
+                    } finally {
+                      await deleted();
+                    }
                   }),
               },
             ],

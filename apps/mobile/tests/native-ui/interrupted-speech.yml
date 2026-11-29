@@ -1,0 +1,9 @@
+appId: com.fluentera.dev
+---
+- scrollUntilVisible:
+    element: "Record a response"
+    direction: UP
+- tapOn: "Record a response"
+- extendedWaitUntil:
+    visible: "Finish recording and analyze locally"
+    timeout: 12000

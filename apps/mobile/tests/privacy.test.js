@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react-native";
 import { Privacy } from "../src/features/Privacy";
 import { Recorder } from "../src/features/Recorder";
 import { api } from "../src/lib/api";
-import { requestRecordingPermissionsAsync } from "expo-audio";
+import { speech } from "../src/lib/speech";
 import Purchases from "react-native-purchases";
 jest.mock("expo-notifications", () => ({
   getAllScheduledNotificationsAsync: async () => [],
@@ -44,11 +44,11 @@ test("fixture subscription and restore use the server entitlement", async () => 
   ).toBeDisabled();
 });
 test("withheld learner consent prevents invoking the native microphone", async () => {
-  await render(<Recorder enabled={false} onUploaded={jest.fn()} />);
+  await render(<Recorder enabled={false} owner="learner" onUse={jest.fn()} />);
   expect(
     screen.queryByRole("button", { name: "Record a response" }),
   ).toBeNull();
-  expect(requestRecordingPermissionsAsync).not.toHaveBeenCalled();
+  expect(speech.begin).not.toHaveBeenCalled();
 });
 test.each([
   ["EXPO_PUBLIC_RC_TEST_KEY", "test_fixture"],
@@ -86,3 +86,51 @@ test.each([
     }
   },
 );
+test("successful server deletion signs out even when protected audio must be removed later", async () => {
+  const { Alert } = require("react-native");
+  const storage = require("expo-secure-store");
+  const deleted = jest.fn(async () => {});
+  storage.getItemAsync.mockResolvedValue(null);
+  speech.erase.mockRejectedValueOnce(Error("File is currently protected"));
+  api.mockImplementation(async (route) =>
+    route === "/entitlements"
+      ? {
+          account_id: "learner",
+          mode: "fixture",
+          tier: "free",
+          daily_allowance: 12,
+          monthly_allowance: 90,
+        }
+      : undefined,
+  );
+  const confirm = jest
+    .spyOn(Alert, "alert")
+    .mockImplementation((_, __, actions) =>
+      actions.find((action) => action.text === "Delete account").onPress(),
+    );
+  try {
+    await render(
+      <Privacy owner="learner" back={jest.fn()} deleted={deleted} />,
+    );
+    await fireEvent.changeText(
+      await screen.findByLabelText("Passphrase for deletion"),
+      "synthetic-pass",
+    );
+    await fireEvent.press(
+      screen.getByRole("button", { name: "Delete my account" }),
+    );
+    await require("@testing-library/react-native").waitFor(() =>
+      expect(deleted).toHaveBeenCalled(),
+    );
+    expect(api).toHaveBeenCalledWith("/me", "DELETE", {
+      password: "synthetic-pass",
+    });
+    expect(storage.setItemAsync).toHaveBeenCalledWith(
+      "fluentera.pendingAudioErase",
+      JSON.stringify(["learner"]),
+      expect.any(Object),
+    );
+  } finally {
+    confirm.mockRestore();
+  }
+});

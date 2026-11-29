@@ -46,6 +46,14 @@ export function Measures({ value }: { value: SpeechObservation }) {
       />
       {expanded && (
         <>
+          <Body>
+            {value.engine === "apple-analyzer"
+              ? "Apple SpeechAnalyzer"
+              : value.engine === "apple-legacy"
+                ? "Apple on-device compatibility recognizer"
+                : "Acoustic timing only"}{" "}
+            · {value.version}
+          </Body>
           {value.speechToSilence != null && (
             <Body>
               Estimated voice activity to remaining time ·{" "}
@@ -292,10 +300,12 @@ export function Recorder({
               )}
             </>
           )}
-          {!offline && (
+          {!offline && !!value.transcript.trim() && (
             <Body>
-              Continuing uses the transcript and measurements for your learning
-              record. The audio stays on this device.
+              Check that these are the words you said. You can discard this take
+              if the words changed. Continuing adds the transcript and
+              measurements to your learning record. The audio stays on this
+              device.
             </Body>
           )}
           <Button

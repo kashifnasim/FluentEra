@@ -129,3 +129,25 @@ test("an offline library reopens only with its matching device session", async (
   await forgetLocalOwner();
   expect(await localOwner()).toBeNull();
 });
+
+test("a locked file is retried on foreground and another account's cleanup is preserved", async () => {
+  const store = require("expo-secure-store");
+  const { retryAudioErasure } = require("../src/lib/audio-erasure");
+  let pending = "earlier-owner";
+  store.getItemAsync.mockImplementation(async () => pending);
+  store.setItemAsync.mockImplementation(async (_, value) => {
+    pending = value;
+  });
+  store.deleteItemAsync.mockImplementation(async () => {
+    pending = null;
+  });
+  speech.erase.mockRejectedValueOnce(
+    Error("protected file temporarily unavailable"),
+  );
+  await retryAudioErasure("second-owner");
+  expect(JSON.parse(pending)).toEqual(["earlier-owner"]);
+  expect(speech.erase).toHaveBeenCalledWith("second-owner", null);
+  await retryAudioErasure();
+  expect(speech.erase).toHaveBeenLastCalledWith("earlier-owner", null);
+  expect(pending).toBeNull();
+});

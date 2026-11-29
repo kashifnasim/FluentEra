@@ -13,11 +13,11 @@ mkdir -p storage/framework/cache/data storage/framework/sessions storage/framewo
 composer install --no-interaction --prefer-dist
 php artisan migrate --force
 php tests/Fixtures/simulator-user.php
-PHP_CLI_SERVER_WORKERS=4 php artisan serve --no-reload --host=127.0.0.1 --port=8187 >/dev/null 2>&1 &
+PHP_CLI_SERVER_WORKERS=4 python3 -c 'import os,sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' php artisan serve --no-reload --host=127.0.0.1 --port=8187 >/dev/null 2>&1 &
 api_pid=$!
 php artisan queue:work database --sleep=1 --tries=3 --timeout=20 >/dev/null 2>&1 &
 worker_pid=$!
-trap 'kill "$api_pid" "$worker_pid" 2>/dev/null || true' EXIT
+trap 'kill -TERM -- "-$api_pid" 2>/dev/null || true; kill "$worker_pid" 2>/dev/null || true' EXIT
 curl --retry 8 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:8187/api/v1/health
 node --input-type=module <<'JS'
 import assert from 'node:assert/strict';

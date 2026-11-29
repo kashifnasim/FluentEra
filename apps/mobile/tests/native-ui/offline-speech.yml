@@ -1,8 +1,14 @@
 appId: com.fluentera.dev
 ---
+- launchApp
 - extendedWaitUntil:
     visible: "Offline speaking practice"
-    timeout: 30000
+    timeout: 45000
+- tapOn: "Offline speaking practice"
+- extendedWaitUntil:
+    visible:
+      id: "offline-consent"
+    timeout: 15000
 - tapOn:
     id: "offline-consent"
 - tapOn: "Record a response"

@@ -34,6 +34,9 @@ private final class CaptureSession: NSObject, AVAudioRecorderDelegate {
     nonisolated func audioRecorderEncodeErrorDidOccur(_ recorder: AVAudioRecorder, error: Error?) {
         Task { @MainActor in if self.recorder === recorder { self.background() } }
     }
+    nonisolated func audioRecorderDidFinishRecording(_ recorder: AVAudioRecorder, successfully flag: Bool) {
+        if !flag { Task { @MainActor in if self.recorder === recorder { self.background() } } }
+    }
     func begin(_ owner: String, _ id: String) async throws -> String {
         let vault = try vault()
         let session = AVAudioSession.sharedInstance()
