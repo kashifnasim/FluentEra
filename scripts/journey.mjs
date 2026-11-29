@@ -211,6 +211,8 @@ async function fixtureJourney() {
         "POST",
       );
       assert.ok(flagged.feedback.transcript_flagged_at);
+      const profile = await api("/me/profile");
+      await api("/me/profile", "PATCH", { ...profile, microphone: false });
       const revision = await coach(
         task,
         plan.id,
@@ -220,6 +222,8 @@ async function fixtureJourney() {
         null,
       );
       assert.equal(revision.feedback.transcript_source, "learner-entered");
+      assert.equal(revision.speech, null);
+      await api("/me/profile", "PATCH", profile);
     }
     if (task.skill === "writing") {
       assert.equal(a.feedback.corrected_text, "Yesterday I went to work.");
@@ -264,7 +268,7 @@ async function fixtureJourney() {
     );
   }
   console.log(
-    "PASS PostgreSQL daily plan, queued coach, keyed practice, retry, transfer, progress and fresh reassessment",
+    "PASS PostgreSQL daily plan, queued coach, text retry with recording disabled, keyed practice, transfer, progress and fresh reassessment",
   );
   const grant = await api("/billing/fixture", "POST", {
     request_id: randomUUID(),

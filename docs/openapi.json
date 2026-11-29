@@ -432,6 +432,16 @@
               }
             }
           },
+          "409": {
+            "description": "The item is stale or a different response is already saved. Resume the assessment to get the current item.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
           "default": {
             "description": "Request rejected or temporarily unavailable",
             "content": {
@@ -781,7 +791,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Text-only speaking practice requires response-processing consent. Submitting device speech observations or referencing an earlier recording also requires recording consent."
       }
     },
     "/attempts/{id}": {
