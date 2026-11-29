@@ -2,15 +2,17 @@
 
 ## Current acceptance · November 28, 2026
 
-The feature branch is `codex/fluentera-mvp`. The iOS client keeps new audio on the device. Its backend accepts confirmed text and versioned observations. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) contains the M0–M7 implementation and the [architecture decision](decisions/0001-device-speech.md).
+The revised local fixture MVP passed its M0–M7 acceptance gate at e01b384 on `codex/fluentera-mvp`. The iOS client keeps new audio on the device. Its backend accepts confirmed text and versioned observations. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) contains the M0–M7 implementation and the [architecture decision](decisions/0001-device-speech.md).
 
 | Check | Latest evidence |
 |---|---|
 | Independent checkout | At a50fe14, `scripts/setup-api`, PostgreSQL restore/decryption, Pint and all 25 API tests (533 assertions) passed. Mobile lint, TypeScript, all 19 interaction tests and iOS export passed. Composer and npm reported zero advisories. [GitHub fixture jobs](https://github.com/kashifnasim/FluentEra/actions/runs/46213450270) |
 | Learning and privacy | `node scripts/journey.mjs` passed the two four-skill fixture assessments, coaching, retry, transfer, progress, export and deletion. Repeating it with `SPEECH_OBSERVATIONS_PATH` passed with genuine Apple-recognized synthetic audio evidence, preserved timing and separate speaking-history erasure. All 29 OpenAPI route/method pairs matched Laravel. |
 | Apple host proof | `scripts/check-device-speech <directory> --offline` passed for installed-model transcription, AAC playback, synthesis, acoustic controls and local retention. The Mac process had network access denied. Synthetic-voice accuracy varied, particularly in the older assessment recordings. [Measurements](decisions/0001-device-speech.md) |
-| iPhone simulator | An iPhone 17 Pro on iOS 26.5 passed writing, retry, session restoration, offline capture and playback, default deletion and interrupted-recording cleanup. The build with version-two measurements also launched. Its first UI driver timed out before starting sign-in. A revised workflow gives the driver a bounded startup retry and runs the offline flow independently. [Passing iPhone run](https://github.com/kashifnasim/FluentEra/actions/runs/46212825153) |
+| iPhone simulator | At e01b384, an iPhone 17 Pro simulator on iOS 26.5 built and launched the version-two app, restored its session, completed writing feedback and retry, then launched offline practice with the API stopped. Native capture, analysis and replay passed. The test inspected the app container after default deletion and after force-quitting during a second take and relaunching. Both checks passed. [Passing iPhone run](https://github.com/kashifnasim/FluentEra/actions/runs/46215314093) |
 | Closed beta | Physical iPhone airplane mode, the compatibility decoder, human accent and microphone conditions, audible feedback and file protection while locked need device validation. Human CEFR calibration, an approved live provider and Apple sandbox purchase/restore with webhook delivery remain external gates. [Release procedure](RELEASE.md) |
+
+The API, iOS bundle and fixture journey also passed together at e01b384. [Final fixture CI](https://github.com/kashifnasim/FluentEra/actions/runs/46215314047)
 
 The next hardware check requires a development-signed iPhone and the release protocol’s offline speech matrix. The development host has Command Line Tools and no detected USB iPhone. All coaching and billing runs used fixtures. The local ledger reported zero actual provider cost.
 
@@ -33,7 +35,7 @@ The real Apple transcript “I've lived here since 3 years.” exposed a word-co
 
 Erasure testing found that a pattern withdrawn after a disputed transcript could survive in export with no remaining source. Speaking erasure now removes that orphan and clears its cached plan prompts. A mixed-source review retains the writing evidence and updates its recurrence label. The end-to-end export retained the unrelated writing pattern. The API also rejects string-encoded measurements before they reach numeric renderers. The two regressions first failed as expected, then passed with Pint, 25 API tests (533 assertions), the deterministic journey and the Apple-recognized journey. [Fixture CI for the versioned observations](https://github.com/kashifnasim/FluentEra/actions/runs/46213169777)
 
-On the version-two simulator build, Maestro timed out while starting its iOS driver before the writing flow ran. The build and launch succeeded. The runner now allows five minutes for driver startup and retries that specific pre-flow timeout once. A failed application assertion still fails immediately. The offline flow can run independently after a successful build. [Failure record](https://github.com/kashifnasim/FluentEra/actions/runs/46213169785) · [Maestro environment variables](https://docs.maestro.dev/maestro-cli/environment-variables)
+On the version-two simulator build, Maestro timed out while starting its iOS driver before the writing flow ran. The build and launch succeeded. The runner now allows five minutes for driver startup and retries that specific pre-flow timeout once. A failed application assertion still fails immediately. The offline flow can run independently after a successful build. [Failure record](https://github.com/kashifnasim/FluentEra/actions/runs/46213169785) · [Successful version-two rerun](https://github.com/kashifnasim/FluentEra/actions/runs/46215314093) · [Maestro environment variables](https://docs.maestro.dev/maestro-cli/environment-variables)
 
 ## Earlier MVP milestone evidence
 
