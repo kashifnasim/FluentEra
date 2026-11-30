@@ -35,8 +35,8 @@ final class TeachingEvaluation
         if (in_array($case['kind'], ['ambiguous', 'asr'], true) && ! preg_match('/clarif|confirm|mean|intended|transcri|did you|which|could refer/iu', implode(' ', [...$feedback['evidence_limitations'], $feedback['retry_prompt']]))) {
             $fail[] = 'missing_clarification';
         }
-        $advice = implode(' ', [...$feedback['strengths'], ...array_column($feedback['issues'], 'explanation'), $feedback['retry_prompt'], $feedback['transfer_prompt']]);
-        if (preg_match('~\b(?:score|grade)\s*(?:is|of|:)?\s*\d|\b\d+\s*/\s*(10|100)\b|\byour (?:accent|pronunciation) (?:is|was|sounds)\b~iu', $advice)) {
+        $advice = [...$feedback['strengths'], ...array_column($feedback['issues'], 'explanation'), ...$feedback['evidence_limitations'], $feedback['retry_prompt'], $feedback['transfer_prompt'], $feedback['framework'] ?? ''];
+        if (AiContract::containsUnsupportedClaim($advice)) {
             $fail[] = 'unsupported_claim';
         }
 

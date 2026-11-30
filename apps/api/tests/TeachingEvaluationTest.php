@@ -5,7 +5,7 @@ namespace Tests;
 use App\Learning\AiContract;
 use App\Learning\FixtureCoach;
 use App\Learning\TeachingEvaluation;
-use PHPUnit\Framework\TestCase;
+use Illuminate\Support\Facades\Artisan;
 
 final class TeachingEvaluationTest extends TestCase
 {
@@ -39,6 +39,39 @@ final class TeachingEvaluationTest extends TestCase
         $findings = TeachingEvaluation::findings(['text' => 'We might move it forward.', 'kind' => 'ambiguous', 'expected_correction' => null, 'meaning_anchor' => null], $f);
         $this->assertContains('missing_clarification', $findings);
         $this->assertContains('generic_followup', $findings);
+    }
+
+    public function test_saved_synthetic_feedback_replays_and_an_existing_record_cannot_be_overwritten(): void
+    {
+        $selection = ['--cases' => 'a1-1,c2-3'];
+        Artisan::call('learning:evaluate', $selection);
+        $this->assertSame(2, json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['cases']);
+        $this->assertSame(1, Artisan::call('learning:evaluate', ['--cases' => 'unknown']));
+        $this->assertSame(1, Artisan::call('learning:evaluate', $selection + ['--limit' => 1]));
+        $path = storage_path('framework/testing-evaluation-'.bin2hex(random_bytes(8)).'.jsonl');
+        try {
+            $status = Artisan::call('learning:evaluate', ['--limit' => 8, '--record' => $path]);
+            $baseline = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame(0600, fileperms($path) & 0777);
+            $this->assertCount(8, file($path));
+            $hash = hash_file('sha256', $path);
+            $this->assertSame($status, Artisan::call('learning:evaluate', ['--limit' => 8, '--responses' => $path]));
+            $this->assertSame($baseline['findings'], json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['findings']);
+            $this->assertSame(1, Artisan::call('learning:evaluate', ['--limit' => 1, '--record' => $path]));
+            $this->assertSame($hash, hash_file('sha256', $path));
+        } finally {
+            if (is_file($path)) {
+                unlink($path);
+            }
+        }
+    }
+
+    public function test_unobservable_speech_and_grades_are_rejected_in_coaching_advice(): void
+    {
+        foreach (['Your intonation needs work.', 'You mispronounced Tuesday.', 'You scored 90%', 'Grammar score: 7', 'Your pronunciation is perfect.'] as $unsupported) {
+            $this->assertTrue(AiContract::containsUnsupportedClaim([$unsupported]));
+        }
+        $this->assertFalse(AiContract::containsUnsupportedClaim(['Timing alone cannot tell us how a word was pronounced.']));
     }
 
     public function test_a_grade_cannot_enter_the_model_contract(): void

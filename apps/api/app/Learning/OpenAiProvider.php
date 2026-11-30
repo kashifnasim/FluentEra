@@ -16,12 +16,13 @@ final class OpenAiProvider implements LearningProvider
     private const INSTRUCTIONS = [
         'coach' => 'Quote up to three important genuine errors exactly. Use unambiguous non-overlapping excerpts and minimal replacements. Explain each pattern at the observed skill level. Identify what worked from the actual response. For correct or ambiguous language, leave issues empty. Distinguish optional natural and articulate versions, preserving register and facts. Choose a relevant communication framework if useful. Give one specific repetition prompt and a fresh transfer situation. For possible ASR errors invite clarification. Timing alone cannot establish ability.',
         'assess' => 'Assess only the independent response against the supplied prompt and descriptor at the given level. The reference illustrates one valid solution; accept other valid responses. Report supported, observable omission, or unknown. Quote exact evidence for any decision other than unknown. Abstain on ambiguity, insufficient language or possible transcription error. Describe the observed descriptor and uncertainty, without coaching or assigning a final CEFR level.',
-        'lessons' => 'Write a day of original, distinct practice using the supplied skill levels, goal, topics, current date, recurring patterns and speaking technique. Use the supplied speaking seed, any picture description and shadow model faithfully. Produce a concrete speaking and writing prompt and a fresh transfer for each. For reading and listening write separate short initial and transfer passages, a question, three distinct plausible options and exactly one source-supported answer for each. Do not reveal the answer in the question. Never reuse the assessment bank.',
+        'lessons' => 'Write a day of original, distinct practice using the supplied skill levels, goal, topics, current date, recurring patterns and speaking technique. Use the supplied speaking seed, any picture description and shadow model faithfully. Produce a concrete speaking and writing prompt and a fresh transfer for each. For reading and listening write separate short initial and transfer passages, a question, three distinct plausible options and exactly one source-supported answer for each. Do not reveal the answer in the question. Choose different scenarios from the recent activities. Never reuse the assessment bank.',
     ];
 
     private function request(User $user, string $key, string $purpose, array $data, callable $validate): array
     {
         abort_unless(Subscription::isOwner($user) && $user->settings()['adult'] && $user->settings()['ai'] && $user->settings()['external_ai'], 403, 'Enable external text processing in learning preferences for the beta owner.');
+        abort_if(config('app.debug'), 503, 'Disable debug mode before enabling external processing.');
         $cfg = config('learning.ai');
         $model = $cfg['model'];
         abort_unless($cfg['approved'] === true && $cfg['total_cents'] > 0 && is_string($cfg['key']) && trim($cfg['key']) !== '' && isset(AiMeter::RATES[$model]) && config('learning.budget.enabled'), 503, 'The live provider is disabled or its budget is unavailable.');
@@ -37,6 +38,7 @@ final class OpenAiProvider implements LearningProvider
         $id = AiMeter::reserve($user, $purpose, $key, $model, ($bytes + 512) * $in + $maxOutput * $out);
         $start = hrtime(true);
         $usage = null;
+        $responseId = null;
         $state = 'uncertain';
         try {
             $response = Http::withToken($cfg['key'])->acceptJson()->withoutRedirecting()->connectTimeout(3)->timeout(12)
@@ -45,6 +47,7 @@ final class OpenAiProvider implements LearningProvider
                 $state = 'http_error';
                 throw new UnexpectedValueException('Provider request failed.');
             }
+            $responseId = $response->json('id');
             $usage = $response->json('model') === $model ? $response->json('usage') : null;
             $state = 'invalid';
             $messages = array_values(array_filter((array) $response->json('output'), fn ($v) => is_array($v) && ($v['type'] ?? '') === 'message'));
@@ -61,7 +64,7 @@ final class OpenAiProvider implements LearningProvider
         } catch (ConnectionException|\JsonException|UnexpectedValueException) {
             throw new UnexpectedValueException('AI processing is unavailable. Please try again.');
         } finally {
-            AiMeter::finish($id, $state, $model, $usage, $start);
+            AiMeter::finish($id, $state, $model, $usage, $start, $responseId);
         }
     }
 
@@ -79,6 +82,6 @@ final class OpenAiProvider implements LearningProvider
 
     public function lessons(User $user, string $key, array $context): array
     {
-        return $this->request($user, $key, 'lessons', $context, AiContract::lessons(...));
+        return $this->request($user, $key, 'lessons', $context, fn ($out) => AiContract::lessons($out, $context['recent_activities']));
     }
 }

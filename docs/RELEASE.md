@@ -31,7 +31,7 @@ Use a development-signed app, a physical iPhone and synthetic practice material.
 
 For Apple sandbox billing, configure the monthly product and a Sandbox Apple Account. Select the Apple public SDK key in the development build and configure the matching RevenueCat app and webhook on the test API. Verify Apple's purchase sheet displays the sandbox environment, then check localized price, purchase, event delivery, restore after a reinstall, cancellation and expiry. Only the server entitlement grants access. Keep test identifiers in private evidence. [Apple sandbox instructions](https://developer.apple.com/documentation/storekit/testing-in-app-purchases-with-sandbox)
 
-The learning provider is currently fixture-only. Select and implement the approved live provider's server adapter before any live integration run. With an authorized cap, compare consented samples with independent human ratings per skill and verify latency, costs, error recovery and retention. Record the decision and calibration evidence before inviting a closed cohort.
+The OpenAI text adapter is available for the private owner beta. Start with the default fixture configuration. After the owner approves the model and a cumulative cap, run a bounded synthetic trial, inspect the operations report and compare results against independent human ratings per skill. Record observed latency, attributable costs, error recovery and retention before inviting a cohort. [AI configuration and evaluation](AI_BETA.md) · [Personal iPhone build](PERSONAL_BETA.md)
 
 ## Release evidence template
 - Commit / build / environment / test date

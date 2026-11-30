@@ -20,3 +20,7 @@ Every milestone includes working UI and backend where relevant, tests for happy 
 All M0–M7 implementation acceptance criteria pass, including four-skill diagnostic to daily routine to feedback/retry to progress and deletion, with reproducible fixture end-to-end. For a live closed beta additionally require owner-authorized bounded AI smoke tests, real iOS device audio and purchase sandbox tests, reviewed content, privacy/deletion verification and provider budgets. Official CEFR claims and public launch remain separate. Report local MVP, live beta and public release readiness independently.
 
 The revised M3 gate includes an installed-model offline proof, independent acoustic controls, missing-model behavior, retention expiry and interrupted-take cleanup. M7 records simulator, Mac and physical-device evidence separately. The physical iPhone acceptance matrix is in [RELEASE.md](RELEASE.md).
+
+## Phase 2 personal iPhone beta
+
+The personal beta adds a verified owner entitlement, configurable external text coaching, fresh daily activities, controlled provider spending and a development-signed installation path. Run the synthetic quality evaluation before approving a model trial. Device signing, private connectivity, a funded trial and independent assessment calibration have separate evidence gates. [Current status](STATUS.md) · [Physical test procedure](PERSONAL_BETA.md) · [AI evaluation](AI_BETA.md)

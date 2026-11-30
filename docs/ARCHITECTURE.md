@@ -15,6 +15,12 @@ Verified email and scoped bearer tokens protect private routes. Sessions use dev
 
 Attempt submission, budget reservation and queue insertion share a transaction. The worker validates feedback, updates learning signals and settles the reservation. Clients poll with backoff and recover bounded failures. The coach consumes agreed text and descriptive context. Corrected transcripts can support new practice feedback. Separate speech erasure removes speaking attempts, extracted data and speaking assessment evidence while preserving other skills. Per-account export and deletion include the derived data.
 
+## Personal beta provider
+
+The per-account development grant follows the verified owner’s UUID and requires local or test mode. A separate consent field authorizes sending learning text to OpenAI. The server pins the selected model and retains the provider identity on every productive attempt and assessment run. Daily generation uses the last three generated plans, current independent skill levels, learner interests and spaced review categories. It stores the accepted lesson and hidden comprehension keys encrypted on the owner’s plan. Assessment always draws from the versioned held-out bank.
+
+The OpenAI adapter reserves its maximum charge before sending a request. An independent PostgreSQL transaction and shared advisory lock protect the budget through process failures and domain rollbacks. The meter retains counts, timings and an opaque response identifier for reconciliation. The operations report distinguishes reservation, token-derived charge and attributable invoice amount. The fixture adapter remains the default. [Provider configuration and cost assumptions](AI_BETA.md)
+
 ## Cost guardrails
 Configurable daily/monthly allowance and recording max length (initial proposal 90 seconds practice, longer assessment if budget allows), free-tier quotas, server-side per-user and global budgets, atomic estimated cost reservation before dispatch, reconcile actual provider usage, retry caps, idempotent billing, max tokens, rate limits, circuit breaker, privacy-safe usage dashboard. Default live spend disabled. Model target USD 1.50–2.00 AI per active paid user/month as hypothesis, not provider quote. At USD 9.99 with illustrative 15% store fee, $8.49 before AI/other costs; at $2 AI, $6.49 remains before infrastructure, tax, refunds and acquisition. Verify pricing and measured costs across median and high-use cohorts; do not promise unlimited usage.
 

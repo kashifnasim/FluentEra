@@ -61,9 +61,12 @@ final class AiMeter
         });
     }
 
-    public static function finish(int $id, string $state, string $model, mixed $usage, int $start): void
+    public static function finish(int $id, string $state, string $model, mixed $usage, int $start, mixed $responseId): void
     {
         $fields = ['state' => $state, 'latency_ms' => (int) ((hrtime(true) - $start) / 1000000)];
+        if (is_string($responseId) && preg_match('/^resp_[A-Za-z0-9_-]{1,160}$/D', $responseId)) {
+            $fields['provider_response_id'] = $responseId;
+        }
         $input = $usage['input_tokens'] ?? null;
         $output = $usage['output_tokens'] ?? null;
         $cached = $usage['input_tokens_details']['cached_tokens'] ?? 0;

@@ -76,7 +76,7 @@ final class CoachAttempt implements ShouldQueue
             } else {
                 try {
                     $observations = array_intersect_key($a->speech ?? [], array_flip(['duration', 'speakingSeconds', 'pauseDurations', 'longestPause', 'wpm']));
-                    $framework = $a->skill === 'speaking' ? $item['descriptor'] : null;
+                    $framework = $a->skill === 'speaking' && str_contains($item['descriptor'], ' · ') ? $item['descriptor'] : null;
                     $raw = app(LearningProvider::class)->coach($user, "$a->id/$a->runs", $text, [
                         'skill' => $a->skill, 'task' => $a->prompt, 'target_ability' => $item['descriptor'], 'practice_level' => $item['level'] ?? null,
                         'goal' => $user->settings()['goal'], 'transfer' => $item['transfer'], 'framework' => $framework, 'timing' => $observations,

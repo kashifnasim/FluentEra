@@ -16,7 +16,17 @@ final class DailyLessons
         if ($speaking === 'workshop.7') {
             $technique['prompt'] = 'Tell an original story using these three words: '.Workshop::storyWords($user->id.$date).'.';
         }
-        $context = ['date' => $date, 'practice_levels' => $levels, 'goal' => $profile['goal'], 'interests' => $profile['interests'],
+        $recent = [];
+        $history = DailyPlan::where('user_id', $user->id)->where('local_date', '<', $date)->whereNotNull('lessons')->latest('local_date')->limit(3)->get(['lessons']);
+        foreach ($history as $plan) {
+            foreach ($plan->lessons as $skill => $lesson) {
+                foreach (['initial', 'transfer'] as $phase) {
+                    $activity = $lesson[$phase];
+                    $recent[$skill][] = AiContract::activityOpening($activity['stimulus'] ?? $activity['prompt']);
+                }
+            }
+        }
+        $context = ['recent_activities' => $recent, 'date' => $date, 'practice_levels' => $levels, 'goal' => $profile['goal'], 'interests' => $profile['interests'],
             'speaking_technique' => $technique['descriptor'], 'speaking_prompt' => $technique['prompt'], 'model_sentence' => $technique['example'],
             'picture_description' => $technique['picture'] ? 'Park bench with a yellow bag and a bicycle beside it.' : null,
             'review_patterns' => ReviewItem::where('user_id', $user->id)->whereNull('withdrawn_at')->orderBy('due')->limit(6)->pluck('pattern')->all()];

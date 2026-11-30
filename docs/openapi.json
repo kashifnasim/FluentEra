@@ -2139,15 +2139,16 @@
                 "properties": {
                   "caption": {
                     "type": "string",
-                    "description": "Optional transcript of the transfer practice recording."
+                    "description": "Practice passage for playback or on-device synthesis."
                   }
                 }
               },
               "caption": {
+                "description": "Practice transcript, available for on-device synthesis when no audio URL is supplied.",
                 "type": "string"
               },
               "model_audio": {
-                "type": "string"
+                "type": ["string", "null"]
               },
               "example": {
                 "type": "string"

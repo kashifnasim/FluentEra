@@ -42,10 +42,14 @@ final class DiagnosticTest extends TestCase
 
     public function test_bank_has_unique_valid_key_and_playable_asset_for_every_level(): void
     {
-        foreach (['diagnostic', 'followup', 'practice'] as $pool) {
+        $seen = [];
+        foreach (['diagnostic', 'followup', 'checkpoint', 'practice', 'community', 'transfer'] as $pool) {
             foreach (Bank::SKILLS as $skill) {
                 foreach (Bank::LEVELS as $i => $level) {
                     $item = Bank::item($pool, $skill, $i);
+                    $fingerprint = json_encode([$item['stimulus'] ?? null, $item['prompt']], JSON_THROW_ON_ERROR);
+                    $this->assertArrayNotHasKey($fingerprint, $seen);
+                    $seen[$fingerprint] = true;
                     $this->assertSame($level, $item['level']);
                     if (isset($item['answer'])) {
                         $this->assertCount(3, array_unique($item['options']));

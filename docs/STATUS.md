@@ -2,6 +2,18 @@
 
 ## Phase 2 · November 30, 2026
 
+**Personal beta implementation and verification.** On `codex/fluentera-mvp`, the external adapter requires explicit enablement. The queue rechecks provider identity and consent, debug mode prevents live transmission, and the ledger keeps attributable charges when assessment validation rolls back. A generated plan compares the initial and transfer activities with the owner’s three recent generated plans. Exact repeated openings are rejected. Engineering checks covered all 144 Bank items across held-out and practice pools, distinct task/stimulus combinations, keyed answers and listening assets. Independent educator review of the items and proficiency estimates is pending.
+
+| Latest check | Observed result |
+|---|---|
+| API and model contracts | `cd apps/api && vendor/bin/pint --test && composer test` passed **44 tests, 1,091 assertions**. Refusals, incomplete or malformed responses, missing evidence, grade and pronunciation claims, consent, debug mode and provider switching are covered using simulated HTTP. |
+| Provider metering and queue | `scripts/check-beta-meter` passed **8 tests, 91 assertions** against temporary PostgreSQL. A real database worker processed mocked AI feedback. The reporting command read the durable response ID after a rejected assessment, and the synthetic invoice amount could be reconciled once. |
+| Four-skill journey and privacy | Both new migrations applied on local PostgreSQL. `node scripts/journey.mjs` passed using a fresh loopback API and dedicated fixture worker. The `SPEECH_OBSERVATIONS_PATH` variant passed with previously measured Apple synthetic observations. `scripts/check-restore` restored and decrypted a synthetic profile. All **29** OpenAPI method/path pairs matched Laravel. The first ad hoc PHP server launched outside the public directory and returned HTML. Running Laravel’s router from its public directory produced JSON health and both successful journeys. |
+| iPhone preparation | `bash -n scripts/ios-personal` passed. `scripts/ios-personal --check` correctly exited 1 for missing SDK, signing identity, CocoaPods and configured private URL. Device discovery requires full Xcode. Mobile lint, typecheck, **23 tests** and iOS bundle export passed locally. |
+| Teaching evaluation | `php artisan learning:evaluate` exited 1 as designed for corpus findings. **5/48** cases passed every fixture check. Responses can be recorded to a new private JSONL file and replayed or sampled by case ID. No live inference was performed. |
+
+**Next externally gated actions.** Install full Xcode and CocoaPods, provision a development identity, pair the phone and verify the private HTTPS origin. Run `scripts/ios-personal --check`, then the device matrix in the [installation guide](PERSONAL_BETA.md). A live synthetic trial separately requires the owner’s selected provider, model, approved total spend, server credential and account consent. Run the bounded evaluation, inspect attributable cost and obtain human review before making any teaching-quality or proficiency claims. [Trial configuration and evaluation](AI_BETA.md)
+
 The mobile assessment and practice screens now respect the external-processing preference before presenting a productive submission. Skipping and independent receptive assessment remain available. Mobile lint, TypeScript, 23 Jest tests and the 1,276-module iOS export passed. Both [branch](https://github.com/kashifnasim/FluentEra/actions/runs/46450565201) and [PR](https://github.com/kashifnasim/FluentEra/actions/runs/46450581112) fixture workflows passed at 7590a34.
 
 The 48-case A1–C2 [teaching evaluation and cost study](AI_BETA.md) is runnable in fixture, saved-response and explicitly approved live modes. `php artisan learning:evaluate` returned its expected nonzero findings status: 5 of 48 fixture cases met all checks, with generic teaching and seven missed expected corrections. Live AI teaching quality and qualified assessor agreement are pending. `vendor/bin/pint --test && composer test` passed 39 tests and 699 assertions.
@@ -10,7 +22,7 @@ The OpenAI Responses adapter, teaching contract, independent assessment observat
 
 On `codex/fluentera-mvp`, verified owner UUIDs can receive personal-beta access in local development. Registration, recording consent, processing consent and quotas still apply. The grant test passed six assertions covering verified identity, other accounts, production and fixture billing. This Mac reports macOS 27.2.1, Command Line Tools only, zero valid signing identities and no detected USB iPhone. The [private installation and device test procedure](PERSONAL_BETA.md) covers signing and private HTTPS. Physical installation and device results are pending.
 
-## Current acceptance · November 28, 2026
+## Fixture MVP acceptance · November 28, 2026
 
 The revised local fixture MVP first passed M0–M7 at e01b384. The subsequent acceptance review on `codex/fluentera-mvp` corrected assessment branching, conflicting retries, text-only practice consent and planning after partial reassessment. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) contains the implementation and the [on-device speech decision](decisions/0001-device-speech.md).
 

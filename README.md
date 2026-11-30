@@ -20,7 +20,7 @@ FluentEra is an AI-powered English learning and communication coach for adults. 
 1. Read [AGENTS.md](AGENTS.md) for persistent engineering instructions.
 2. Read the [product specification](docs/PRODUCT.md), [learning and assessment design](docs/LEARNING.md), [architecture](docs/ARCHITECTURE.md), and [MVP roadmap](docs/ROADMAP.md).
 3. Use [Codex prompts](docs/CODEX.md) and resume from [implementation status](docs/STATUS.md).
-4. Consult [release and validation gates](docs/RELEASE.md).
+4. Consult [release and validation gates](docs/RELEASE.md). For Phase 2, use the [personal iPhone installation guide](docs/PERSONAL_BETA.md) and [AI configuration, evaluation and cost study](docs/AI_BETA.md).
 
 ## Run locally
 
@@ -52,7 +52,7 @@ Signed-in assessments and coaching submit a transcript and versioned observation
 
 For the Apple proof, run `scripts/check-device-speech <existing-output-directory>` on macOS. Append `--install-model` to request Apple’s system-managed English asset, then run again with `--offline` to deny network access to the proof process. Pass the resulting synthetic JSON path as `SPEECH_OBSERVATIONS_PATH` when running `node scripts/journey.mjs` to exercise real recognized output against the local fixture backend. [Architecture decision and metric definitions](docs/decisions/0001-device-speech.md)
 
-Run `php artisan schedule:work` alongside the worker to prune legacy server recordings and expired sessions, or invoke `php artisan learning:prune` manually. `php artisan learning:usage` returns aggregate queue reservations and actual fixture cost. All real provider spending is disabled. The free fixture allowance includes 12 responses daily and 90 monthly. Plus includes 40 daily and 700 monthly. Daily/period limits and simulated reservation budgets live in apps/api/config/learning.php.
+Run `php artisan schedule:work` alongside the worker to prune legacy server recordings and expired sessions, or invoke `php artisan learning:prune` manually. `php artisan learning:usage` returns aggregate queue reservations and actual fixture cost. The default configuration disables external calls. The opt-in personal-beta adapter requires the verified owner, explicit external-processing consent, an approved model, a positive budget and a durable worker. From apps/api, run `php artisan learning:usage --operations` for metered activity and `php artisan learning:evaluate` for the synthetic teaching baseline. The free fixture allowance includes 12 responses daily and 90 monthly. Plus includes 40 daily and 700 monthly. Daily/period limits and simulated reservation budgets live in apps/api/config/learning.php.
 
 Billing defaults to the local simulation. The iOS development build supports the `fluentera_monthly` product with the `plus` entitlement. Set exactly one public SDK key in the mobile environment for optional sandbox testing. Use `EXPO_PUBLIC_RC_TEST_KEY` for RevenueCat Test Store or `EXPO_PUBLIC_RC_APPLE_SANDBOX_KEY` for an Apple development-signed build with a Sandbox Apple Account. The API requires `BILLING_MODE=sandbox`, the corresponding `RC_SANDBOX_APP` and server-only webhook authorization `RC_SANDBOX_AUTH`. Access is read from the server after authenticated SANDBOX events. The default setup needs no store credentials. See the [sandbox verification procedure](docs/RELEASE.md).
 

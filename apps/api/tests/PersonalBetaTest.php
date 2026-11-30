@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Operations\AiMeter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
@@ -26,16 +27,18 @@ final class PersonalBetaTest extends TestCase
         $this->owner = User::create(['email' => 'beta@example.test', 'password' => 'synthetic-password']);
         $this->owner->forceFill(['email_verified_at' => now(), 'profile' => ['adult' => true, 'ai' => true, 'external_ai' => true, 'microphone' => true]])->save();
         Sanctum::actingAs($this->owner);
-        config(['learning.provider' => 'openai', 'learning.owner_id' => $this->owner->id, 'learning.billing' => 'personal', 'learning.ai.approved' => true, 'learning.ai.total_cents' => 100, 'learning.ai.key' => 'synthetic-test-key']);
+        config(['app.debug' => false, 'learning.provider' => 'openai', 'learning.owner_id' => $this->owner->id, 'learning.billing' => 'personal', 'learning.ai.approved' => true, 'learning.ai.total_cents' => 100, 'learning.ai.key' => 'synthetic-test-key']);
         if (AiMeter::connection()->getDriverName() === 'sqlite') {
             $migration = require database_path('migrations/2026_11_30_000010_personal_beta.php');
             AiMeter::connection()->getSchemaBuilder()->create('ai_calls', $migration::columns(...));
+            $reconciliation = require database_path('migrations/2026_11_30_000011_provider_response_id.php');
+            AiMeter::connection()->getSchemaBuilder()->table('ai_calls', $reconciliation::columns(...));
         }
     }
 
     private function response(array $json)
     {
-        return Http::response(['status' => 'completed', 'model' => self::MODEL, 'usage' => ['input_tokens' => 400, 'output_tokens' => 100, 'input_tokens_details' => ['cached_tokens' => 40]],
+        return Http::response(['id' => 'resp_synthetic', 'status' => 'completed', 'model' => self::MODEL, 'usage' => ['input_tokens' => 400, 'output_tokens' => 100, 'input_tokens_details' => ['cached_tokens' => 40]],
             'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => json_encode($json, JSON_THROW_ON_ERROR)]]]]]);
     }
 
@@ -72,6 +75,7 @@ final class PersonalBetaTest extends TestCase
         $charge = AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->sole();
         $this->assertSame(723000, (int) $charge->usage_nusd);
         $this->assertNull($charge->invoice_nusd);
+        $this->assertSame('resp_synthetic', $charge->provider_response_id);
         $this->assertSame('completed', $charge->state);
     }
 
@@ -90,10 +94,25 @@ final class PersonalBetaTest extends TestCase
         $this->assertGreaterThan(0, $rows[1]->estimate_nusd);
     }
 
+    public function test_refusals_incomplete_responses_and_invalid_json_stay_out_of_learning_history(): void
+    {
+        $valid = ['type' => 'output_text', 'text' => json_encode($this->feedback())];
+        $responses = Http::fakeSequence();
+        foreach ([['completed', ['type' => 'refusal']], ['incomplete', $valid], ['completed', ['type' => 'output_text', 'text' => '{']], ['completed', ['type' => 'output_text', 'text' => 'null']]] as [$state, $part]) {
+            $responses->push(['model' => self::MODEL, 'status' => $state, 'output' => [['type' => 'message', 'content' => [$part]]]]);
+            $this->postJson('/api/v1/attempts', $this->attempt())->assertOk()->assertJsonPath('state', 'failed')->assertJsonPath('feedback', null);
+        }
+        $rows = AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->get();
+        $this->assertCount(4, $rows);
+        $this->assertTrue($rows->every(fn ($row) => $row->usage_nusd === null && $row->estimate_nusd > 0 && $row->state === 'invalid'));
+    }
+
     public function test_switch_consent_and_budget_each_prevent_transmission(): void
     {
         Http::fake();
-        config(['learning.ai.approved' => false]);
+        config(['app.debug' => true]);
+        $this->postJson('/api/v1/attempts', $this->attempt())->assertJsonPath('state', 'failed');
+        config(['app.debug' => false, 'learning.ai.approved' => false]);
         $this->postJson('/api/v1/attempts', $this->attempt())->assertJsonPath('state', 'failed');
         config(['learning.ai.approved' => true, 'learning.ai.total_cents' => 1, 'learning.ai.model' => 'gpt-5.4-2026-03-05']);
         $this->postJson('/api/v1/attempts', $this->attempt())->assertJsonPath('state', 'failed');
@@ -119,13 +138,61 @@ final class PersonalBetaTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_durable_worker_honours_provider_identity_after_a_config_change(): void
+    {
+        config(['queue.default' => 'database']);
+        Http::fake(fn () => $this->response($this->feedback()));
+        $body = $this->attempt();
+        $id = $this->postJson('/api/v1/attempts', $body)->assertJsonPath('state', 'queued')->json('id');
+        config(['learning.provider' => 'fixture']);
+        $this->artisan('queue:work', ['connection' => 'database', '--once' => true])->assertSuccessful();
+        $this->getJson("/api/v1/attempts/$id")->assertJsonPath('state', 'failed')->assertJsonPath('feedback', null);
+        Http::assertNothingSent();
+        config(['learning.provider' => 'openai']);
+        $this->postJson("/api/v1/attempts/$id/recover")->assertJsonPath('state', 'queued');
+        $this->artisan('queue:work', ['connection' => 'database', '--once' => true])->assertSuccessful();
+        $this->getJson("/api/v1/attempts/$id")->assertJsonPath('state', 'completed')->assertJsonPath('feedback.provider', self::MODEL);
+        Http::assertSentCount(1);
+    }
+
+    public function test_rejected_assessment_rolls_back_evidence_and_retains_the_provider_charge(): void
+    {
+        Http::fake(fn () => $this->response(['decision' => 'supported', 'excerpt' => 'absent evidence', 'observation' => 'A comparison.']));
+        $run = $this->postJson('/api/v1/assessments')->assertOk()->json();
+        $url = '/api/v1/assessments/'.$run['id'];
+        $task = $run['next']['writing']['id'];
+        $this->postJson("$url/attempts", ['item' => $task, 'skill' => 'writing', 'answer' => 'I prefer the later train.'])->assertStatus(503);
+        $this->getJson($url)->assertJsonPath('next.writing.id', $task);
+        $this->postJson("$url/finish")->assertJsonPath('results.writing.range', null)->assertJsonCount(0, 'results.writing.observations');
+        $call = AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->sole();
+        $this->assertSame('invalid', $call->state);
+        $this->assertSame(723000, (int) $call->usage_nusd);
+        // PostgreSQL exposes the committed ledger to the reporting connection while the domain transaction is open.
+        if (AiMeter::connection()->getDriverName() === 'pgsql') {
+            $this->assertSame(0, Artisan::call('learning:usage', ['--calls' => true]));
+            $row = collect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR))->firstWhere('id', $call->id);
+            $this->assertSame('resp_synthetic', $row['provider_response_id']);
+            $this->assertArrayNotHasKey('account_tag', $row);
+            $this->assertSame(0, Artisan::call('learning:reconcile', ['call' => $call->id, 'nanodollars' => '710000']));
+            $this->assertSame(1, Artisan::call('learning:reconcile', ['call' => $call->id, 'nanodollars' => '0']));
+            $this->assertSame(0, Artisan::call('learning:usage', ['--operations' => true]));
+            $stats = collect(json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['ai_by_model'])->where('purpose', 'assess')->firstWhere('state', 'invalid');
+            $this->assertSame(710000, (int) $stats['invoiced_nusd']);
+        }
+    }
+
     public function test_generated_daily_activities_keep_keys_private_and_grade_saved_content_on_retry(): void
     {
         $prompt = ['prompt' => 'Explain a changed appointment.', 'transfer' => 'Explain a different appointment.'];
         $first = ['passage' => 'The train leaves at noon.', 'question' => 'When does the train leave?', 'options' => ['Noon', 'Dawn', 'Dusk'], 'answer' => 'Noon'];
         $next = ['passage' => 'The bus leaves at dawn.', 'question' => 'When does the bus leave?', 'options' => ['Dusk', 'Dawn', 'Noon'], 'answer' => 'Dawn'];
         $pair = ['initial' => $first, 'transfer' => $next];
-        Http::fake(fn () => $this->response(['writing' => $prompt, 'speaking' => $prompt, 'reading' => $pair, 'listening' => $pair]));
+        $reading = $pair;
+        $reading['initial']['passage'] = 'The library opens at noon.';
+        $reading['initial']['question'] = 'When does the library open?';
+        $reading['transfer']['passage'] = 'The market opens at dawn.';
+        $reading['transfer']['question'] = 'When does the market open?';
+        Http::fake(fn () => $this->response(['writing' => $prompt, 'speaking' => $prompt, 'reading' => $reading, 'listening' => $pair]));
         $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
         $task = collect($plan['tasks'])->firstWhere('skill', 'listening');
         $this->assertSame($first['passage'], $task['caption']);
@@ -136,6 +203,10 @@ final class PersonalBetaTest extends TestCase
         $sample = $this->postJson('/api/v1/attempts', $body)->assertOk()->assertJsonPath('feedback.provider', 'keyed-1')->json();
         $this->postJson('/api/v1/attempts', array_replace($body, ['request_id' => (string) Str::uuid(), 'phase' => 'transfer', 'parent_id' => $sample['id'], 'answer' => 'Dawn']))->assertJsonPath('feedback.strengths.0', 'Your choice matches the passage.');
         Http::assertSentCount(1);
+        $this->travel(1)->days();
+        $this->getJson('/api/v1/daily-plans/today')->assertStatus(503);
+        Http::assertSent(fn (Request $r) => in_array('the train leaves at noon.', json_decode($r['input'], true)['recent_activities']['listening'] ?? [], true));
+        $this->travelBack();
         Sanctum::actingAs(User::create(['email' => 'other@example.test', 'password' => 'synthetic-password']));
         $this->getJson('/api/v1/practice/'.$task['id'])->assertNotFound();
     }

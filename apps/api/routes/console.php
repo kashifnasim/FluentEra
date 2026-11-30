@@ -12,8 +12,13 @@ Artisan::command('learning:prune', function () {
     $this->info('Expired recordings removed: '.$count);
 });
 Schedule::command('learning:prune')->hourly();
-Artisan::command('learning:usage {--operations}', function () {
+Artisan::command('learning:usage {--operations} {--calls : Most recent 100 calls this month for invoice reconciliation}', function () {
     $start = now()->utc()->startOfMonth();
+    if ($this->option('calls')) {
+        $this->line(DB::table('ai_calls')->where('created_at', '>=', $start)->latest('id')->limit(100)->get(['id', 'created_at', 'provider_response_id', 'purpose', 'model', 'state', 'input_tokens', 'cached_tokens', 'output_tokens', 'estimate_nusd', 'usage_nusd', 'invoice_nusd', 'latency_ms'])->toJson());
+
+        return;
+    }
     $usage = DB::table('provider_usage')->where('created_at', '>=', $start)->groupBy('state')->selectRaw('state, count(*) as requests, sum(reserved_cents) as reserved_cents, sum(actual_cents) as actual_cents')->get();
     if (! $this->option('operations')) {
         $this->line($usage->toJson());

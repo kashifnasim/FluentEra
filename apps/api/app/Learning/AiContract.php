@@ -58,24 +58,42 @@ final class AiContract
     public static function feedback(array $out, string $source, string $model): array
     {
         $edits = [];
+        $spans = [];
         foreach ($out['issues'] as $issue) {
             $excerpt = $issue['excerpt'];
             if (substr_count($source, $excerpt) !== 1 || isset($edits[$excerpt]) || $issue['correction'] === $excerpt) {
                 throw new UnexpectedValueException('Ambiguous correction.');
             }
+            $start = strpos($source, $excerpt);
+            $end = $start + strlen($excerpt);
+            foreach ($spans as [$left, $right]) {
+                if ($start < $right && $left < $end) {
+                    throw new UnexpectedValueException('Overlapping corrections.');
+                }
+            }
+            $spans[] = [$start, $end];
             $edits[$excerpt] = $issue['correction'];
         }
         if (! $out['strengths'] && ! $out['evidence_limitations']) {
             throw new UnexpectedValueException('Missing teaching evidence.');
         }
-        $advice = [...$out['strengths'], ...array_column($out['issues'], 'explanation'), $out['retry_prompt'], $out['transfer_prompt'], $out['framework'] ?? ''];
-        foreach ($advice as $line) {
-            if (preg_match('~\\b(?:score|grade|pronunciation|accent)\\s*(?:is|was|of|:)?\\s*\\d|\\b\\d+\\s*/\\s*(?:10|100)\\b|\\byour (?:pronunciation|accent) (?:is|was|sounds)\\b~iu', $line)) {
-                throw new UnexpectedValueException('Unsupported grade or audio judgment.');
-            }
+        $advice = [...$out['strengths'], ...$out['evidence_limitations'], ...array_column($out['issues'], 'explanation'), $out['retry_prompt'], $out['transfer_prompt'], $out['framework'] ?? ''];
+        if (self::containsUnsupportedClaim($advice)) {
+            throw new UnexpectedValueException('Unsupported grade or audio judgment.');
         }
 
         return FixtureCoach::validate($out + ['provider' => $model, 'rubric' => 'coach-2', 'corrected_text' => $edits ? strtr($source, $edits) : null], $source);
+    }
+
+    public static function containsUnsupportedClaim(array $advice): bool
+    {
+        foreach ($advice as $line) {
+            if (preg_match('~\b(?:score|grade|pronunciation|accent)\s*(?:is|was|of|:)?\s*\d|\b\d+\s*/\s*(?:10|100)\b|\byour (?:pronunciation|accent|intonation) (?:is|was|sounds|needs)\b|\byou (?:mispronounced|scored)\b|\byou (?:have|had) (?:a |an )?(?:strong|heavy|thick) accent\b~iu', $line)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function assessment(array $out, string $source): array
@@ -90,16 +108,31 @@ final class AiContract
         return ['met' => $met, 'excerpt' => $out['excerpt'] ?? '', 'observation' => $out['observation']];
     }
 
-    public static function lessons(array $out): array
+    public static function activityOpening(string $text): string
     {
+        return mb_substr(mb_strtolower(trim(preg_replace('/\s+/u', ' ', $text))), 0, 160);
+    }
+
+    public static function lessons(array $out, array $recent): array
+    {
+        $passages = [];
         foreach (['reading', 'listening'] as $skill) {
             foreach ($out[$skill] as $item) {
+                $passages[] = mb_strtolower(trim($item['passage']));
                 if (count(array_unique($item['options'])) !== 3 || ! in_array($item['answer'], $item['options'], true)) {
                     throw new UnexpectedValueException('Invalid comprehension key.');
                 }
             }
-            if ($out[$skill]['initial']['passage'] === $out[$skill]['transfer']['passage']) {
-                throw new UnexpectedValueException('Transfer requires a fresh passage.');
+        }
+        if (count(array_unique($passages)) !== 4) {
+            throw new UnexpectedValueException('Each comprehension activity requires a fresh passage.');
+        }
+
+        foreach ($out as $skill => $activity) {
+            $text = isset($activity['prompt']) ? [$activity['prompt'], $activity['transfer']] : [$activity['initial']['passage'], $activity['transfer']['passage']];
+            $openings = array_map(self::activityOpening(...), $text);
+            if ($openings[0] === $openings[1] || array_intersect($openings, $recent[$skill] ?? [])) {
+                throw new UnexpectedValueException('A recent activity was repeated.');
             }
         }
 

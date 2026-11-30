@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Check local signing and install only on a paired physical iPhone.
+set -eu
+case "${1-}" in
+  --check) [[ $# == 1 ]] || exit 2 ;;
+  --install) [[ $# == 2 && -n $2 ]] || { echo 'Pass the physical iPhone UDID.' >&2; exit 2; } ;;
+  *) echo 'Usage: scripts/ios-personal --check | --install PHONE_UDID' >&2; exit 2 ;;
+esac
+cd "$(dirname "$0")/../apps/mobile"
+missing=0
+need() { echo "$1" >&2; missing=1; }
+[[ $(uname -s) == Darwin ]] || need 'Use a Mac for development signing.'
+if xcrun --sdk iphoneos --show-sdk-version >/dev/null 2>&1; then
+  if ! xcrun xcdevice list --timeout 5 2>/dev/null | node -e '
+    let input = "";
+    process.stdin.on("data", chunk => input += chunk);
+    process.stdin.on("end", () => {
+      const devices = JSON.parse(input);
+      process.exit(devices.some(d => !d.simulator && d.available && d.platform === "com.apple.platform.iphoneos" &&
+        /^iPhone/.test(d.modelCode || d.modelName || "") && (!process.argv[1] || process.argv[1] === d.identifier)) ? 0 : 1);
+    });' "${2-}" 2>/dev/null; then
+    need 'Pair and unlock the selected physical iPhone in Xcode Devices and Simulators.'
+  fi
+else
+  need 'Install and select full Xcode with the iPhoneOS SDK. Device discovery needs that SDK.'
+fi
+if ! security find-identity -v -p codesigning 2>/dev/null | grep -q '"Apple Development:'; then
+  need 'Create a valid Apple Development signing identity in Xcode Settings → Accounts.'
+fi
+command -v pod >/dev/null || need 'Install CocoaPods and make pod available on PATH.'
+[[ -x node_modules/.bin/expo ]] || need 'Install mobile dependencies with npm ci in apps/mobile.'
+if ! node -e '
+  try {
+    const u = new URL(process.env.EXPO_PUBLIC_API_URL);
+    if (u.protocol !== "https:" || u.username || u.password || u.search || u.hash ||
+        ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname) || u.pathname !== "/api/v1") process.exit(1);
+  } catch { process.exit(1); }' 2>/dev/null; then
+  need 'Export EXPO_PUBLIC_API_URL with the private HTTPS origin and /api/v1 path.'
+fi
+[[ $missing == 0 ]] || exit 1
+if [[ $1 == --install ]]; then
+  EXPO_NO_TELEMETRY=1 exec node_modules/.bin/expo run:ios --configuration Release --device "$2"
+fi
+echo 'Local build prerequisites passed. Verify private reachability on the phone using the personal beta guide.'
