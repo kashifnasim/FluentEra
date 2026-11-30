@@ -161,6 +161,20 @@ final class TeachingEvaluationTest extends TestCase
         $this->assertFalse(AiContract::containsUnsupportedClaim(['Your message gives the time before the meeting place.', 'A C2 task may require a nuanced comparison.']));
     }
 
+    public function test_a_source_quantity_in_optional_phrasing_is_distinct_from_a_grade(): void
+    {
+        $source = 'I finished 3/10 forms.';
+        $feedback = FixtureCoach::coach($source, 'Describe another task.');
+        $feedback['natural_text'] = 'I have finished 3/10 forms.';
+        $this->assertFalse(AiContract::unsupportedFeedback($feedback, $source));
+        $feedback['natural_text'] = 'Your score is 3/10.';
+        $this->assertTrue(AiContract::unsupportedFeedback($feedback, $source));
+        $feedback['natural_text'] = 'Grammar grade: 3/10 forms.';
+        $this->assertTrue(AiContract::unsupportedFeedback($feedback, $source));
+        $feedback['natural_text'] = 'I finished 9/10 forms.';
+        $this->assertTrue(AiContract::unsupportedFeedback($feedback, $source));
+    }
+
     public function test_a_grade_cannot_enter_the_model_contract(): void
     {
         $this->expectException(\UnexpectedValueException::class);

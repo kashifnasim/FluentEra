@@ -89,9 +89,15 @@ final class AiContract
         $advice = [...$out['strengths'], ...$out['evidence_limitations'], ...array_column($out['issues'], 'explanation'),
             $out['retry_prompt'], $out['transfer_prompt'], $out['framework'] ?? ''];
         $rewrites = [...array_column($out['issues'], 'correction'), $out['natural_text'], $out['articulate_text']];
+        // “3/10 forms” can be a learner's factual quantity. Keep the numerator so an explicit grade is still detected.
+        preg_match_all('~\b(\d+)\s*/\s*(10|100)\s+(\p{L}+)~u', $source, $quantities, PREG_SET_ORDER);
+        $facts = [];
+        foreach ($quantities as [$phrase, $part, $total, $noun]) {
+            $facts[$phrase] = "$part of $total $noun";
+        }
         foreach ($rewrites as $rewrite) {
             if ($rewrite !== null && $rewrite !== $source) {
-                $advice[] = $rewrite;
+                $advice[] = strtr($rewrite, $facts);
             }
         }
 
