@@ -251,6 +251,7 @@ export function Recorder({
       {!clip && !value && (
         <Button
           disabled={busy}
+          id="speech-record"
           label="Record a response"
           onPress={() => run(record)}
         />
@@ -258,6 +259,7 @@ export function Recorder({
       {clip && !value && (
         <Button
           disabled={busy}
+          id="speech-finish"
           label="Finish recording and analyze locally"
           onPress={() => run(finish)}
         />

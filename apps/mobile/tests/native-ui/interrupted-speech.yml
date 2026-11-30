@@ -1,9 +1,17 @@
 appId: com.fluentera.dev
 ---
 - scrollUntilVisible:
-    element: "Record a response"
+    element:
+      id: "speech-record"
+      enabled: true
+    centerElement: true
     direction: UP
-- tapOn: "Record a response"
+- waitForAnimationToEnd
+- tapOn:
+    id: "speech-record"
+    retryTapIfNoChange: true
 - extendedWaitUntil:
-    visible: "Finish recording and analyze locally"
+    visible:
+      id: "speech-finish"
+      enabled: true
     timeout: 12000

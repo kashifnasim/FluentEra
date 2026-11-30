@@ -19,6 +19,11 @@ appId: com.fluentera.dev
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I go to work."
+- scrollUntilVisible:
+    element: "Get feedback"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
 - tapOn: "Get feedback"
 - extendedWaitUntil:
     visible: "Your feedback"
@@ -29,14 +34,32 @@ appId: com.fluentera.dev
     visibilityPercentage: 60
     timeout: 30000
 - scrollUntilVisible:
-    element: "Retry this pattern"
+    element:
+      id: "practice-retry"
     direction: DOWN
-    visibilityPercentage: 60
+    centerElement: true
+    visibilityPercentage: 100
     timeout: 60000
-- tapOn: "Retry this pattern"
+- waitForAnimationToEnd
+- tapOn:
+    id: "practice-retry"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "writing practice"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "writing-response"
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I went to work."
+- scrollUntilVisible:
+    element: "Get feedback"
+    direction: DOWN
+    visibilityPercentage: 100
+- waitForAnimationToEnd
 - tapOn: "Get feedback"
 - extendedWaitUntil:
     visible: "Your feedback"
@@ -44,9 +67,13 @@ appId: com.fluentera.dev
 - scrollUntilVisible:
     element: "Return to Today"
     direction: DOWN
-    visibilityPercentage: 60
+    centerElement: true
+    visibilityPercentage: 100
     timeout: 60000
-- tapOn: "Return to Today"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Return to Today"
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "Choose a lighter session"
     timeout: 30000
@@ -56,5 +83,9 @@ appId: com.fluentera.dev
     direction: DOWN
     visibilityPercentage: 60
     timeout: 60000
-- tapOn: "Resume writing"
+- assertVisible: "Resume writing"
+- waitForAnimationToEnd
+- tapOn:
+    id: "daily-writing"
+    retryTapIfNoChange: true
 - assertVisible: "Your feedback"

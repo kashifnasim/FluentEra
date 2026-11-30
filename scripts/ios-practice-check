@@ -60,4 +60,10 @@ fi
 echo "The app signed in and used its new session on the API."
 xcrun simctl terminate booted com.fluentera.dev
 "$GITHUB_WORKSPACE/scripts/ios-maestro" "$flows/practice.yml" || capture_failure
+# The resume screen can also display an initial response. Verify both independent submissions.
+for phase in initial retry; do
+    count=$(sqlite3 -readonly "$DB_DATABASE" "SELECT count(*) FROM attempts WHERE skill='writing' AND phase='$phase' AND state='completed';")
+    [[ "$count" == 1 ]] || capture_failure
+done
+echo "PASS signed-in writing, correction, completed retry and resume."
 xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-writing-feedback.png"

@@ -28,6 +28,19 @@ async function record(value = sample) {
   await tap("Finish recording and analyze locally");
   await screen.findByRole("button", { name: "Replay my recording" });
 }
+test("finishing offline review allows a second independent recording", async () => {
+  await render(
+    <Recorder enabled offline owner="offline-device" onUse={jest.fn()} />,
+  );
+  await record();
+  await tap("Finish local review");
+  expect(await screen.findByText("Local review finished.")).toBeOnTheScreen();
+  speech.begin.mockResolvedValueOnce("file:///private/review/second.m4a");
+  await fireEvent.press(screen.getByTestId("speech-record"));
+  expect(await screen.findByTestId("speech-finish")).toBeEnabled();
+  expect(screen.queryByText("Local review finished.")).toBeNull();
+  expect(speech.begin).toHaveBeenCalledTimes(2);
+});
 test("review reveals derived details, deletes by default and hands only observations to the caller", async () => {
   const send = jest.fn();
   await render(<Recorder enabled owner="learner-a" onUse={send} />);

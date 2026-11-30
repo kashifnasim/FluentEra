@@ -220,7 +220,10 @@ export function Session({
     );
   if (sample)
     return (
-      <Page title={f ? "Your feedback" : "Coaching your response"}>
+      <Page
+        key="feedback"
+        title={f ? "Your feedback" : "Coaching your response"}
+      >
         {f ? (
           <>
             <Card>
@@ -293,6 +296,7 @@ export function Session({
             <Heading>Try it again</Heading>
             <Body>{f.retry_prompt}</Body>
             <Button
+              id="practice-retry"
               label="Retry this pattern"
               onPress={() => run(() => again("retry"))}
             />
@@ -343,7 +347,7 @@ export function Session({
       </Page>
     );
   return (
-    <Page title={item.skill + " practice"}>
+    <Page key={phase} title={item.skill + " practice"}>
       <Card>
         <Body>{item.descriptor}</Body>
         <Body>{phase === "initial" ? item.prompt : targetPrompt}</Body>
