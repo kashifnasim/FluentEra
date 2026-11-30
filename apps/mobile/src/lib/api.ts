@@ -13,6 +13,8 @@ if (
 }
 export const sessionKey = "fluentera.session";
 export type Profile = {
+  learning_provider?: "fixture" | "openai";
+  external_ai?: boolean;
   account_id: string;
   goal: string;
   interests: string | null;

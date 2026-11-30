@@ -143,10 +143,17 @@ export function Privacy({
       {ent && (
         <Card>
           <Body>
-            {ent.tier === "owner" ? "Owner access" : ent.tier === "subscriber" ? "FluentEra Plus" : "Free preview"} ·{" "}
+            {ent.tier === "owner"
+              ? "Owner access"
+              : ent.tier === "subscriber"
+                ? "FluentEra Plus"
+                : "Free preview"}{" "}
+            ·{" "}
             {ent.mode === "fixture"
               ? "local billing simulation"
-              : ent.mode === "personal" ? "personal beta" : "sandbox store"}
+              : ent.mode === "personal"
+                ? "personal beta"
+                : "sandbox store"}
           </Body>
           <Body>
             {ent.daily_allowance} practice responses per UTC day, up to{" "}

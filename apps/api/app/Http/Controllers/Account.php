@@ -76,7 +76,9 @@ final class Account
     public function update(Request $r)
     {
         $data = $r->validate(['goal' => 'required|string|max:160', 'interests' => 'nullable|string|max:160', 'timezone' => 'required|timezone:all', 'minutes' => ['required', 'integer', Rule::in([15, 20, 30])], 'target' => 'required|in:A1,A2,B1,B2,C1,C2', 'adult' => 'accepted', 'microphone' => 'required|boolean', 'ai' => 'required|boolean', 'save_audio' => 'required|boolean']);
-        $data['consent_version'] = 'privacy-1';
+        $r->validate(['external_ai' => 'sometimes|boolean']);
+        $data['external_ai'] = config('learning.provider') === 'openai' && $data['ai'] && $r->boolean('external_ai');
+        $data['consent_version'] = $data['external_ai'] ? 'openai-text-1' : 'privacy-1';
         $data['consented_at'] = now()->toISOString();
         DB::transaction(function () use ($r, $data) {
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();

@@ -118,8 +118,8 @@ export function Diagnostic({
     return (
       <Page title="Your skill profile">
         <Body>
-          Estimated CEFR ranges for learning. This fixture assessment has
-          limited evidence and has not been calibrated.
+          Estimated CEFR ranges for learning. This assessment has limited
+          evidence and has not been calibrated.
         </Body>
         {skills.map((s) => {
           const v = r.results![s];

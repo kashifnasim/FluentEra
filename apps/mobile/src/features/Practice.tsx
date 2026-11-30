@@ -8,6 +8,7 @@ import { api, base } from "../lib/api";
 import { Image } from "react-native";
 import type { Item } from "./Diagnostic";
 type Feedback = {
+  provider?: string;
   explanation?: string;
   strengths: string[];
   issues: { excerpt: string; correction: string; explanation: string }[];
@@ -234,6 +235,15 @@ export function Session({
                   }
                 />
               )}
+              {f.provider && (
+                <Body>
+                  {f.provider === "fixture-1"
+                    ? "Deterministic fixture feedback"
+                    : f.provider === "keyed-1"
+                      ? "Passage-based feedback"
+                      : "AI coach · " + f.provider}
+                </Body>
+              )}
               {f.strengths.map((v) => (
                 <Body key={v}>{v}</Body>
               ))}
@@ -296,8 +306,7 @@ export function Session({
           </>
         ) : (
           <Body>
-            {message ||
-              "Your response is saved. Waiting for the fixture worker…"}
+            {message || "Your response is saved. Preparing your feedback…"}
           </Body>
         )}
         {status}
@@ -331,13 +340,13 @@ export function Session({
           source={{ uri: base.replace(/\/api\/v1\/?$/, "") + task.picture }}
         />
       )}
-      {task.model_audio && (
+      {(task.example || task.model_audio) && (
         <>
           {task.example ? (
             <Speak text={task.example} label="Listen to a model answer" />
-          ) : (
+          ) : task.model_audio ? (
             <Playback url={task.model_audio} label="Listen to a model answer" />
-          )}
+          ) : null}
           <Button
             secondary
             label="Show or hide model transcript"
@@ -347,12 +356,12 @@ export function Session({
         </>
       )}
       {item.passage && <Body>{item.passage}</Body>}
-      {item.audio &&
+      {(item.audio || item.caption) &&
         (item.caption ? (
           <Speak text={item.caption} label="Play passage" />
-        ) : (
+        ) : item.audio ? (
           <Playback url={item.audio} />
-        ))}
+        ) : null)}
       {item.caption && (
         <>
           <Button

@@ -24,6 +24,8 @@ Artisan::command('learning:usage {--operations}', function () {
     $oldest = $waiting->min('updated_at');
     $elapsed = Attempt::where('state', 'completed')->where('updated_at', '>=', $start)->latest('updated_at')->limit(100)->get(['created_at', 'updated_at'])->map(fn ($a) => $a->created_at->diffInSeconds($a->updated_at));
     $summary = [
+        'ai_by_model' => DB::table('ai_calls')->where('created_at', '>=', $start)->groupBy('model', 'purpose', 'state')
+            ->selectRaw('model, purpose, state, count(*) as requests, sum(input_tokens) as input_tokens, sum(output_tokens) as output_tokens, sum(cached_tokens) as cached_tokens, avg(latency_ms) as mean_latency_ms, sum(estimate_nusd) as estimated_max_nusd, sum(usage_nusd) as metered_nusd, sum(invoice_nusd) as invoiced_nusd, count(invoice_nusd) as reconciled_requests')->get(),
         'period_start' => $start->toISOString(),
         'usage' => $usage,
         'queued' => $waiting->count(),
@@ -34,4 +36,17 @@ Artisan::command('learning:usage {--operations}', function () {
         'accepted_sandbox_events' => DB::table('billing_events')->where('created_at', '>=', $start)->where('id', 'like', 'sandbox.%')->count(),
     ];
     $this->line(json_encode($summary, JSON_THROW_ON_ERROR));
+});
+
+Artisan::command('learning:reconcile {call : Local AI call ID} {nanodollars : Confirmed attributable invoice amount in billionths of USD}', function () {
+    $amount = (string) $this->argument('nanodollars');
+    if (! ctype_digit($amount) || strlen($amount) > 12 || ! ctype_digit((string) $this->argument('call'))) {
+        $this->error('Supply a numeric call ID and a nonnegative integer amount.');
+
+        return 1;
+    }
+    $count = DB::table('ai_calls')->where('id', $this->argument('call'))->whereNull('invoice_nusd')->update(['invoice_nusd' => (int) $amount]);
+    $this->line($count ? 'Invoice amount recorded.' : 'No unreconciled call matched.');
+
+    return $count ? 0 : 1;
 });

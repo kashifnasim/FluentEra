@@ -21,9 +21,9 @@ final class User extends Authenticatable
 
     public function settings(): array
     {
-        return ['account_id' => $this->id] + ($this->profile ?? []) + [
+        return ['account_id' => $this->id, 'learning_provider' => config('learning.provider')] + ($this->profile ?? []) + [
             'goal' => '', 'interests' => '', 'timezone' => 'UTC', 'minutes' => 20, 'target' => 'B2',
-            'adult' => false, 'microphone' => false, 'ai' => false, 'save_audio' => false, 'consent_version' => null,
+            'adult' => false, 'microphone' => false, 'ai' => false, 'external_ai' => false, 'save_audio' => false, 'consent_version' => null,
         ];
     }
 }

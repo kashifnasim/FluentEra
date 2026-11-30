@@ -7,8 +7,10 @@ use App\Models\Attempt;
 use App\Models\DailyPlan;
 use App\Models\ReviewItem;
 use App\Models\User;
+use App\Operations\Subscription;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 final class Planner
 {
@@ -59,9 +61,11 @@ final class Planner
                 $skills = array_values(array_unique(array_merge([$ordered[0], $featured], $ordered)));
                 $pool = $rotation % 2 ? 'community' : 'practice';
                 $tasks = [];
+                $levels = [];
                 $target = (int) array_search($p['target'], Bank::LEVELS, true);
                 foreach ($skills as $s) {
                     $level = Bank::LEVELS[min($target, $ranks[$s] < 0 ? 2 : $ranks[$s] + 1)];
+                    $levels[$s] = $level;
                     $tasks[] = $s === 'speaking' ? 'workshop.'.($rotation % count(Workshop::LESSONS)) : "$pool.$s.$level";
                 }
                 $review = null;
@@ -71,7 +75,13 @@ final class Planner
                         break;
                     }
                 }
-                $plan = DailyPlan::create(['review' => $review, 'user_id' => $user->id, 'local_date' => $date, 'timezone' => $p['timezone'], 'minutes' => $p['minutes'], 'tasks' => $tasks]);
+                $id = (string) Str::uuid7();
+                $lessons = null;
+                if (config('learning.provider') === 'openai' && $p['ai'] && $p['external_ai'] && Subscription::isOwner($user)) {
+                    $lessons = DailyLessons::generate($user, $date, $tasks, $levels);
+                    $tasks = array_map(fn ($skill) => "day.$id.$skill", $skills);
+                }
+                $plan = DailyPlan::create(['id' => $id, 'lessons' => $lessons, 'review' => $review, 'user_id' => $user->id, 'local_date' => $date, 'timezone' => $p['timezone'], 'minutes' => $p['minutes'], 'tasks' => $tasks]);
             }
             $minutes = $light ? 15 : $p['minutes'];
             if (! $light && $plan->minutes !== $minutes) {
@@ -97,7 +107,7 @@ final class Planner
             $base = intdiv($practiceMinutes - 3, count($ids));
             $remainder = ($practiceMinutes - 3) % count($ids);
             foreach ($ids as $i => $id) {
-                $task = Practice::present($id);
+                $task = Practice::present($id, $user, $plan);
                 $task['prompt'] = Practice::prompt($task, $p);
                 $tasks[] = $task + ['minutes' => $base + ($i === 0 ? $remainder + 3 : 0), 'done' => in_array($id, $completed, true), 'skipped' => in_array($id, $plan->skipped ?? [], true) && ! in_array($id, $completed, true), 'latest_attempt' => $samples->get($id)?->id];
             }

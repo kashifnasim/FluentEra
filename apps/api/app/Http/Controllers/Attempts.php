@@ -37,7 +37,7 @@ final class Attempts
 
                 return self::view($previous);
             }
-            $item = Practice::item($v['task'], $v['phase']);
+            $item = Practice::item($v['task'], $v['phase'], $user);
             $skill = $item['skill'];
             abort_if($skill !== 'speaking' && ($speech !== null || isset($v['recording_id'])), 422);
             $parent = null;
@@ -74,7 +74,7 @@ final class Attempts
                 'retry' => $parent->prompt ?? $item['prompt'],
                 default => Practice::prompt($item, $user->settings()),
             };
-            $a = Attempt::create(['prompt' => $prompt, 'bank_version' => Bank::VERSION, 'plan_id' => $v['plan_id'] ?? null, 'user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'speech' => $speech, 'recording_id' => $v['recording_id'] ?? null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
+            $a = Attempt::create(['learning_provider' => config('learning.provider'), 'prompt' => $prompt, 'bank_version' => Bank::VERSION, 'plan_id' => $v['plan_id'] ?? null, 'user_id' => $user->id, 'request_id' => $v['request_id'], 'task' => $v['task'], 'skill' => $skill, 'phase' => $v['phase'], 'parent_id' => $parent?->id, 'speech' => $speech, 'recording_id' => $v['recording_id'] ?? null, 'response' => $v['answer'] ?? null, 'state' => 'queued', 'runs' => 1]);
             Budget::reserve($a);
             CoachAttempt::dispatch($a->id);
 

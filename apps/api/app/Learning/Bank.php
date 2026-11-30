@@ -73,6 +73,6 @@ final class Bank
         }
 
         // Synthetic reference responses are the entire scope of the fixture assessor.
-        return app(LearningProvider::class)->matchesReference($item, $answer);
+        return FixtureProvider::matchesReference($item, $answer);
     }
 }

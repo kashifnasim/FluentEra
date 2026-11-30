@@ -136,7 +136,10 @@ export function Preferences({
       <Body>
         Your responses are private learning records. You can export or delete
         them. Audio stays on this device and is deleted after review unless you
-        keep a take. The fixture coach runs locally on the API server.
+        keep a take.{" "}
+        {p.learning_provider === "openai"
+          ? "The personal beta uses OpenAI for text coaching, independent task observations and new exercises."
+          : "The fixture coach runs locally on the API server."}
       </Body>
       <Toggle
         label="I am 18 or older"
@@ -153,6 +156,21 @@ export function Preferences({
         value={p.ai}
         onChange={(v) => edit("ai", v)}
       />
+      {p.learning_provider === "openai" && (
+        <>
+          <Body>
+            FluentEra sends your submitted text, relevant timing, goals and
+            learning patterns to OpenAI. Audio stays on this device. Provider
+            abuse-monitoring logs may retain content for up to 30 days. You can
+            turn this off at any time.
+          </Body>
+          <Toggle
+            label="Allow sending learning data to OpenAI"
+            value={!!p.external_ai}
+            onChange={(v) => edit("external_ai", v)}
+          />
+        </>
+      )}
       {status}
       <Button
         label="Save preferences"

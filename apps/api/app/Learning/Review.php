@@ -10,6 +10,18 @@ use Illuminate\Support\Facades\DB;
 final class Review
 {
     private const PROMPTS = [
+        'agreement' => [
+            ['Each guide ___ a map. Use have.', 'has'], ['The two paths ___ near the lake. Use meet.', 'meet'], ['The last bus ___ early. Use leave.', 'leaves'], ['My neighbours ___ here. Use live.', 'live'],
+        ],
+        'preposition' => [
+            ['We will meet ___ noon. Use a time preposition.', 'at'], ['The concert is ___ Friday. Use a time preposition.', 'on'], ['We moved here ___ July. Use a time preposition.', 'in'], ['The shop opens ___ nine o’clock. Use a time preposition.', 'at'],
+        ],
+        'word_choice' => [
+            ['Can I ___ your pen for a moment? Choose borrow or lend.', 'borrow'], ['Could you ___ me a pen? Choose borrow or lend.', 'lend'], ['We will ___ the bus. Choose catch or hold.', 'catch'], ['Can you ___ a photo? Choose take or do.', 'take'],
+        ],
+        'word_order' => [
+            ['Complete the indirect question: I wonder where ___ . Use he / went.', 'he went'], ['I wonder how ___ . Use it / works.', 'it works'], ['Do you know when ___ ? Use she / left.', 'she left'], ['Can you tell me where ___ ? Use it / is.', 'it is'],
+        ],
         'decision_collocation' => [
             ['Yesterday the group ___ a decision about the route. Use make.', 'made'],
             ['Tomorrow we will ___ a decision about the room.', 'make'],

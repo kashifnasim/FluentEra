@@ -8,12 +8,14 @@ use App\Learning\Practice;
 use App\Learning\Review;
 use App\Models\Attempt;
 use App\Models\Recording;
+use App\Models\ReviewItem;
 use App\Models\User;
 use App\Operations\Budget;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 final class CoachAttempt implements ShouldQueue
 {
@@ -36,9 +38,9 @@ final class CoachAttempt implements ShouldQueue
             if (! $user) {
                 return;
             }
-            $item = Practice::item($a->task, $a->phase);
+            $item = Practice::item($a->task, $a->phase, $user);
             $text = $a->response ?? '';
-            if (in_array($a->skill, ['speaking', 'writing'], true) && ! $user->settings()['ai']) {
+            if (in_array($a->skill, ['speaking', 'writing'], true) && (! $user->settings()['ai'] || $a->learning_provider !== config('learning.provider'))) {
                 Budget::end($a->id, false);
                 $a->update(['state' => 'failed']);
 
@@ -74,8 +76,12 @@ final class CoachAttempt implements ShouldQueue
             } else {
                 try {
                     $observations = array_intersect_key($a->speech ?? [], array_flip(['duration', 'speakingSeconds', 'pauseDurations', 'longestPause', 'wpm']));
-                    $framework = str_starts_with($a->task, 'workshop.') ? $item['descriptor'] : null;
-                    $raw = app(LearningProvider::class)->coach($text, $item['transfer'], $observations, $framework);
+                    $framework = $a->skill === 'speaking' ? $item['descriptor'] : null;
+                    $raw = app(LearningProvider::class)->coach($user, "$a->id/$a->runs", $text, [
+                        'skill' => $a->skill, 'task' => $a->prompt, 'target_ability' => $item['descriptor'], 'practice_level' => $item['level'] ?? null,
+                        'goal' => $user->settings()['goal'], 'transfer' => $item['transfer'], 'framework' => $framework, 'timing' => $observations,
+                        'recurring_patterns' => ReviewItem::where('user_id', $user->id)->whereNull('withdrawn_at')->get()->filter(fn ($r) => count($r->sources) > 1)->pluck('pattern')->take(5)->values()->all(),
+                    ]);
                     if (strlen($raw) > 32768) {
                         throw new \UnexpectedValueException('Output exceeds limit.');
                     }
@@ -84,7 +90,7 @@ final class CoachAttempt implements ShouldQueue
                         throw new \UnexpectedValueException('Invalid response.');
                     }
                     $feedback = FixtureCoach::validate($payload, $text);
-                } catch (\JsonException|\UnexpectedValueException $error) {
+                } catch (\JsonException|\UnexpectedValueException|HttpExceptionInterface $error) {
                     Budget::end($a->id, false);
                     $a->update(['state' => 'failed']);
 

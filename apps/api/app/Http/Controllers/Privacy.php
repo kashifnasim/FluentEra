@@ -9,6 +9,7 @@ use App\Models\DailyPlan;
 use App\Models\Recording;
 use App\Models\ReviewItem;
 use App\Models\User;
+use App\Operations\AiMeter;
 use App\Operations\Subscription;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -103,6 +104,7 @@ final class Privacy
             $user = User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
             abort_unless(Hash::check($r->input('password'), $user->password), 403, 'Re-enter your passphrase to delete your account.');
             DB::table('provider_usage')->where('user_id', $user->id)->where('state', 'reserved')->update(['state' => 'released', 'reserved_cents' => 0]);
+            DB::table('ai_calls')->where('account_tag', AiMeter::tag($user->id))->update(['account_tag' => null]);
             $user->tokens()->delete();
             $user->delete();
         }, 3);

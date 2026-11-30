@@ -57,3 +57,4 @@ jobs:
           curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8187/api/v1/health
           node scripts/journey.mjs
       - run: scripts/check-restore
+      - run: scripts/check-beta-meter

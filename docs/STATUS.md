@@ -2,6 +2,8 @@
 
 ## Phase 2 · November 30, 2026
 
+The OpenAI Responses adapter, teaching contract, independent assessment observations and per-account generated daily lessons are implemented. New provider calls require the verified personal owner, explicit external-processing consent, a server credential, an approved spend switch and a positive lifetime cap. PostgreSQL reserves the maximum request cost in an independent transaction. The operational report distinguishes estimates, token-derived cost and confirmed invoice amounts. On this branch, `scripts/check-beta-meter` passed five route tests and 49 assertions against scratch PostgreSQL with mocked HTTP, including consent, budget denial, charged invalid output, separate skill evidence, generated lessons and ownership. Mobile lint, types, 22 interaction tests and iOS bundling passed. Paid calls and physical installation await their external prerequisites.
+
 On `codex/fluentera-mvp`, verified owner UUIDs can receive personal-beta access in local development. Registration, recording consent, processing consent and quotas still apply. The grant test passed six assertions covering verified identity, other accounts, production and fixture billing. This Mac reports macOS 27.2.1, Command Line Tools only, zero valid signing identities and no detected USB iPhone. The [private installation and device test procedure](PERSONAL_BETA.md) covers signing and private HTTPS. Physical installation and device results are pending.
 
 ## Current acceptance · November 28, 2026

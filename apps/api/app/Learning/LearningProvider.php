@@ -2,11 +2,13 @@
 
 namespace App\Learning;
 
+use App\Models\User;
+
 interface LearningProvider
 {
-    /** The caller validates the structured response before persisting any feedback. */
-    public function coach(string $learnerText, string $transferPrompt, array $observations = [], ?string $framework = null): string;
+    public function coach(User $user, string $key, string $text, array $context): string;
 
-    /** A null result means the adapter cannot evaluate this independent productive response. */
-    public function matchesReference(array $task, string $response): ?bool;
+    public function assess(User $user, string $key, array $item, string $text): array;
+
+    public function lessons(User $user, string $key, array $context): array;
 }

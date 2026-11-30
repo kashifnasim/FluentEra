@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Learning\Bank;
 use App\Learning\DeviceSpeech;
 use App\Learning\Diagnostic;
+use App\Learning\LearningProvider;
 use App\Models\AssessmentRun;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -46,7 +47,7 @@ final class Assessments
                 };
                 abort_unless($pool, 409, 'You have completed this edition of the held-out item bank.');
             }
-            $run = AssessmentRun::firstOrCreate(['user_id' => $r->user()->id, 'pool' => $pool], ['evidence' => []]);
+            $run = AssessmentRun::firstOrCreate(['user_id' => $r->user()->id, 'pool' => $pool], ['evidence' => [], 'learning_provider' => config('learning.provider')]);
 
             return $this->view($run);
         });
@@ -93,13 +94,25 @@ final class Assessments
                 $text = $speech['transcript'];
             }
             abort_if(! $skipped && $skill !== 'speaking' && $text === '', 422, 'Enter a response or skip.');
-            $met = $skipped ? null : Bank::evaluate($item, $text);
-            $observation = match ($met) {
-                true => isset($item['options']) ? 'Selected the source-supported answer.' : 'Matched the task-specific synthetic reference response.',
-                false => $item['partial_observation'] ?? 'The source does not support the selected answer.',
-                null => $skipped ? 'Task skipped.' : 'The fixture cannot evaluate this response.'
-            };
-            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'speech' => $speech, 'recording_id' => null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $skipped ? '' : mb_substr($text, 0, 240), 'observation' => $observation, 'at' => now()->toISOString()];
+            $excerpt = $skipped ? '' : mb_substr($text, 0, 240);
+            $provider = 'keyed-1';
+            if ($skipped) {
+                $met = null;
+                $observation = 'Task skipped.';
+                $provider = 'none';
+            } elseif (isset($item['options'])) {
+                $met = Bank::evaluate($item, $text);
+                $observation = $met ? 'Selected the source-supported answer.' : 'The source does not support the selected answer.';
+            } else {
+                abort_unless($run->learning_provider === config('learning.provider'), 409, 'Resume with the original provider or finish and start a fresh assessment.');
+                try {
+                    $finding = app(LearningProvider::class)->assess($r->user(), "$run->id/$item[id]", $item, $text);
+                } catch (\UnexpectedValueException) {
+                    abort(503, 'Assessment processing is unavailable. Retry this item or skip the skill.');
+                }
+                ['met' => $met, 'observation' => $observation, 'excerpt' => $excerpt, 'provider' => $provider] = $finding;
+            }
+            $e[$skill][] = ['item' => $item['id'], 'level' => $item['level'], 'met' => $met, 'skipped' => $skipped, 'response' => $skipped ? null : $text, 'speech' => $speech, 'recording_id' => null, 'descriptor_id' => $skill.'.'.$item['level'], 'excerpt' => $excerpt, 'provider' => $provider, 'observation' => $observation, 'at' => now()->toISOString()];
             $run->evidence = $e;
             $run->save();
 

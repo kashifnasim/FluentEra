@@ -43,6 +43,28 @@ test("fixture subscription and restore use the server entitlement", async () => 
     screen.getByRole("button", { name: "Delete my account" }),
   ).toBeDisabled();
 });
+test("owner access restores from the private server without a store offer", async () => {
+  Purchases.restorePurchases.mockClear();
+  api.mockResolvedValue({
+    account_id: "owner",
+    mode: "personal",
+    tier: "owner",
+    daily_allowance: 40,
+    monthly_allowance: 700,
+  });
+  await render(<Privacy back={jest.fn()} deleted={jest.fn()} />);
+  expect(await screen.findByText(/Owner access/)).toBeOnTheScreen();
+  expect(
+    screen.queryByRole("button", { name: "Try simulated Plus" }),
+  ).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Load test store offer" }),
+  ).toBeNull();
+  await fireEvent.press(screen.getByRole("button", { name: "Restore access" }));
+  expect(Purchases.restorePurchases).not.toHaveBeenCalled();
+  expect(api).toHaveBeenLastCalledWith("/entitlements");
+});
+
 test("withheld learner consent prevents invoking the native microphone", async () => {
   await render(<Recorder enabled={false} owner="learner" onUse={jest.fn()} />);
   expect(

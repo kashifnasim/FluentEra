@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Exercise the real transaction boundaries with a synthetic account and an in-process HTTP fake.
+set -euo pipefail
+cd "$(dirname "$0")/../apps/api"
+if docker compose version >/dev/null 2>&1; then compose=(docker compose); else compose=(docker-compose); fi
+postgres=("${compose[@]}" -f ../../compose.yaml --env-file .env exec -T postgres)
+beta_check_db="fluentera_beta_check_$(openssl rand -hex 8)"
+"${postgres[@]}" createdb -U fluentera "$beta_check_db"
+trap '"${postgres[@]}" dropdb --if-exists -U fluentera "$beta_check_db"' EXIT
+DB_CONNECTION=pgsql DB_DATABASE="$beta_check_db" vendor/bin/phpunit --filter PersonalBetaTest

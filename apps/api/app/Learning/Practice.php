@@ -2,10 +2,16 @@
 
 namespace App\Learning;
 
+use App\Models\DailyPlan;
+use App\Models\User;
+
 final class Practice
 {
-    public static function item(string $task, string $phase = 'initial'): array
+    public static function item(string $task, string $phase = 'initial', ?User $owner = null, ?DailyPlan $plan = null): array
     {
+        if (str_starts_with($task, 'day.')) {
+            return DailyLessons::item($task, $phase, $owner, $plan);
+        }
         if (preg_match('/^workshop\.(\d+)$/D', $task, $match)) {
             return Workshop::item((int) $match[1], $phase);
         }
@@ -23,16 +29,16 @@ final class Practice
     public static function prompt(array $item, array $profile): string
     {
         $prompt = $item['prompt'];
-        if (in_array($item['skill'], ['speaking', 'writing'], true) && ! empty($profile['interests'])) {
+        if (! str_starts_with($item['id'], 'day.') && in_array($item['skill'], ['speaking', 'writing'], true) && ! empty($profile['interests'])) {
             $prompt .= ' If it fits, use an example from your interests: '.$profile['interests'].'.';
         }
 
         return $prompt;
     }
 
-    public static function present(string $task): array
+    public static function present(string $task, ?User $owner = null, ?DailyPlan $plan = null): array
     {
-        $item = self::item($task);
+        $item = self::item($task, 'initial', $owner, $plan);
         $view = Bank::present($item);
         // Static listening assets retain the bank ID. Task IDs are separate from asset IDs.
         if ($item['skill'] === 'listening') {
@@ -41,13 +47,17 @@ final class Practice
         $view['transfer'] = $item['transfer'];
         $view += array_intersect_key($item, array_flip(['example', 'model_audio', 'picture']));
         if (isset($item['options'])) {
-            $secondary = self::item($task, 'transfer');
+            $secondary = self::item($task, 'transfer', $owner, $plan);
             $view['transfer_item'] = Bank::present($secondary);
             if ($item['skill'] === 'listening') {
                 $view['caption'] = $item['stimulus'];
                 $view['transfer_item']['caption'] = $secondary['stimulus'];
                 $view['transfer_item']['audio'] = '/stimuli/'.Bank::VERSION.'.'.preg_replace('/^[^.]+/', 'transfer', $task).'.mp3';
             }
+        }
+
+        if ($item['skill'] === 'listening' && str_starts_with($task, 'day.')) {
+            unset($view['audio'], $view['transfer_item']['audio']);
         }
 
         return $view;

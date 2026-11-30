@@ -51,9 +51,9 @@ final class Diagnostic
                     $range = [Bank::LEVELS[$previous], Bank::LEVELS[$high]];
                 }
             }
-            $results[$skill] = ['range' => $range, 'reason' => $range ? 'Limited independent evidence on neighbouring tasks. This fixture estimate is uncalibrated.' : 'Insufficient independent evidence at neighbouring levels.',
+            $results[$skill] = ['range' => $range, 'reason' => $range ? 'Limited independent evidence on neighbouring tasks. This estimate is uncalibrated.' : 'Insufficient independent evidence at neighbouring levels.',
                 'observations' => array_map(fn ($e) => ['task' => $e['item'], 'observed' => $e['observation'], 'at' => $e['at'], 'excerpt' => $e['excerpt']], $entries),
-                'next' => Bank::ability($skill, min(5, ($levels ? max($levels) : 1) + 1)), 'rubric' => 'skill-1', 'provider' => 'fixture-1',
+                'next' => Bank::ability($skill, min(5, ($levels ? max($levels) : 1) + 1)), 'rubric' => 'skill-1', 'provider' => implode(', ', array_unique(array_column($entries, 'provider'))) ?: ($entries ? 'fixture-1' : 'unassessed'),
                 'limitations' => $skill === 'speaking' ? ['Interaction, pronunciation, timing and intonation are unassessed.'] : []];
         }
 

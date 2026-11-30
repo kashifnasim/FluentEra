@@ -42,7 +42,7 @@ Route::middleware(['auth:sanctum', 'throttle:100,1,learning'])->controller(Attem
     Route::post('attempts/{id}/recover', 'recover')->whereUuid('id');
 });
 
-Route::get('practice/{task}', fn (string $task) => Practice::present($task))->middleware(['auth:sanctum', 'throttle:100,1,learning']);
+Route::get('practice/{task}', fn (string $task) => Practice::present($task, request()->user()))->middleware(['auth:sanctum', 'throttle:100,1,learning']);
 
 Route::middleware(['auth:sanctum', 'throttle:100,1,learning'])->controller(Progress::class)->group(function () {
     Route::get('daily-plans/today', 'today');

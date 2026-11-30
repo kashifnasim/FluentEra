@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests;
+
+use App\Learning\Bank;
+use App\Models\User;
+use App\Operations\AiMeter;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
+
+final class PersonalBetaTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $owner;
+
+    private const MODEL = 'gpt-5.4-mini-2026-03-17';
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Http::preventStrayRequests();
+        $this->owner = User::create(['email' => 'beta@example.test', 'password' => 'synthetic-password']);
+        $this->owner->forceFill(['email_verified_at' => now(), 'profile' => ['adult' => true, 'ai' => true, 'external_ai' => true, 'microphone' => true]])->save();
+        Sanctum::actingAs($this->owner);
+        config(['learning.provider' => 'openai', 'learning.owner_id' => $this->owner->id, 'learning.billing' => 'personal', 'learning.ai.approved' => true, 'learning.ai.total_cents' => 100, 'learning.ai.key' => 'synthetic-test-key']);
+        if (AiMeter::connection()->getDriverName() === 'sqlite') {
+            $migration = require database_path('migrations/2026_11_30_000010_personal_beta.php');
+            AiMeter::connection()->getSchemaBuilder()->create('ai_calls', $migration::columns(...));
+        }
+    }
+
+    private function response(array $json)
+    {
+        return Http::response(['status' => 'completed', 'model' => self::MODEL, 'usage' => ['input_tokens' => 400, 'output_tokens' => 100, 'input_tokens_details' => ['cached_tokens' => 40]],
+            'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => json_encode($json, JSON_THROW_ON_ERROR)]]]]]);
+    }
+
+    private function attempt(): array
+    {
+        return ['task' => 'workshop.0', 'phase' => 'initial', 'request_id' => (string) Str::uuid(), 'answer' => 'Yesterday I walk home.'];
+    }
+
+    private function feedback(): array
+    {
+        return ['strengths' => ['You state when the action happened.'], 'issues' => [['excerpt' => 'walk', 'correction' => 'walked', 'category' => 'past_time', 'explanation' => 'Yesterday places the walk in the past.']],
+            'natural_text' => 'I walked home yesterday.', 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Repeat the sentence with the past verb.', 'transfer_prompt' => 'Tell a friend about another walk last week.', 'evidence_limitations' => []];
+    }
+
+    public function test_normal_coaching_entry_uses_only_consented_text_and_meters_a_single_call(): void
+    {
+        Http::fake(fn () => $this->response($this->feedback()));
+        $body = $this->attempt();
+        $sample = $this->postJson('/api/v1/attempts', $body)->assertOk()->assertJsonPath('feedback.provider', self::MODEL)
+            ->assertJsonPath('feedback.corrected_text', 'Yesterday I walked home.')->assertJsonPath('feedback.issues.0.explanation', 'Yesterday places the walk in the past.')->json();
+        $this->postJson('/api/v1/attempts', $body)->assertJsonPath('id', $sample['id']);
+        Http::assertSentCount(1);
+        Http::assertSent(function (Request $r) {
+            $this->assertSame('https://api.openai.com/v1/responses', $r->url());
+            $this->assertFalse($r['store']);
+            $this->assertTrue($r['text']['format']['strict']);
+            $this->assertArrayNotHasKey('tools', $r->data());
+            $this->assertStringNotContainsString($this->owner->email, $r->body());
+            $this->assertStringNotContainsString($this->owner->id, $r->body());
+            $this->assertSame('Yesterday I walk home.', json_decode($r['input'], true)['response']);
+
+            return true;
+        });
+        $charge = AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->sole();
+        $this->assertSame(723000, (int) $charge->usage_nusd);
+        $this->assertNull($charge->invoice_nusd);
+        $this->assertSame('completed', $charge->state);
+    }
+
+    public function test_invalid_paid_output_and_transport_uncertainty_never_create_mock_feedback(): void
+    {
+        $bad = $this->feedback();
+        $bad['issues'][0]['excerpt'] = 'words absent from the response';
+        Http::fakeSequence()->push(['status' => 'completed', 'model' => self::MODEL, 'usage' => ['input_tokens' => 100, 'output_tokens' => 50], 'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => json_encode($bad)]]]]])->push([], 503);
+        $body = $this->attempt();
+        $id = $this->postJson('/api/v1/attempts', $body)->assertJsonPath('state', 'failed')->assertJsonPath('feedback', null)->json('id');
+        $this->postJson("/api/v1/attempts/$id/recover")->assertJsonPath('state', 'failed');
+        $rows = AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->orderBy('id')->get();
+        $this->assertSame('invalid', $rows[0]->state);
+        $this->assertGreaterThan(0, $rows[0]->usage_nusd);
+        $this->assertNull($rows[1]->usage_nusd);
+        $this->assertGreaterThan(0, $rows[1]->estimate_nusd);
+    }
+
+    public function test_switch_consent_and_budget_each_prevent_transmission(): void
+    {
+        Http::fake();
+        config(['learning.ai.approved' => false]);
+        $this->postJson('/api/v1/attempts', $this->attempt())->assertJsonPath('state', 'failed');
+        config(['learning.ai.approved' => true, 'learning.ai.total_cents' => 1, 'learning.ai.model' => 'gpt-5.4-2026-03-05']);
+        $this->postJson('/api/v1/attempts', $this->attempt())->assertJsonPath('state', 'failed');
+        config(['learning.ai.total_cents' => 100]);
+        $this->owner->forceFill(['profile' => ['adult' => true, 'ai' => true]])->save();
+        $this->postJson('/api/v1/attempts', $this->attempt())->assertJsonPath('state', 'failed');
+        Http::assertNothingSent();
+        $this->assertSame(0, AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->count());
+    }
+
+    public function test_assessment_records_quoted_evidence_only_on_independent_items(): void
+    {
+        Http::fake(fn (Request $r) => $this->response(['decision' => 'supported', 'excerpt' => 'the later train', 'observation' => 'Compared the later train with an alternative.']));
+        $run = $this->postJson('/api/v1/assessments')->assertOk()->json();
+        $url = '/api/v1/assessments/'.$run['id'];
+        foreach ([2, 3] as $index) {
+            $body = ['item' => Bank::item('diagnostic', 'writing', $index)['id'], 'skill' => 'writing', 'answer' => "I prefer the later train because of reason $index."];
+            $this->postJson("$url/attempts", $body)->assertOk();
+            $this->postJson("$url/attempts", $body)->assertOk();
+        }
+        $this->postJson("$url/finish")->assertJsonPath('results.writing.range', ['B1', 'B2'])->assertJsonPath('results.writing.provider', self::MODEL)
+            ->assertJsonPath('results.writing.observations.0.excerpt', 'the later train')->assertJsonPath('results.speaking.range', null);
+        Http::assertSentCount(2);
+    }
+
+    public function test_generated_daily_activities_keep_keys_private_and_grade_saved_content_on_retry(): void
+    {
+        $prompt = ['prompt' => 'Explain a changed appointment.', 'transfer' => 'Explain a different appointment.'];
+        $first = ['passage' => 'The train leaves at noon.', 'question' => 'When does the train leave?', 'options' => ['Noon', 'Dawn', 'Dusk'], 'answer' => 'Noon'];
+        $next = ['passage' => 'The bus leaves at dawn.', 'question' => 'When does the bus leave?', 'options' => ['Dusk', 'Dawn', 'Noon'], 'answer' => 'Dawn'];
+        $pair = ['initial' => $first, 'transfer' => $next];
+        Http::fake(fn () => $this->response(['writing' => $prompt, 'speaking' => $prompt, 'reading' => $pair, 'listening' => $pair]));
+        $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        $task = collect($plan['tasks'])->firstWhere('skill', 'listening');
+        $this->assertSame($first['passage'], $task['caption']);
+        $this->assertArrayNotHasKey('answer', $task);
+        $this->assertArrayNotHasKey('answer', $task['transfer_item']);
+        $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('id', $plan['id']);
+        $body = ['request_id' => (string) Str::uuid(), 'phase' => 'initial', 'plan_id' => $plan['id'], 'task' => $task['id'], 'answer' => 'Noon'];
+        $sample = $this->postJson('/api/v1/attempts', $body)->assertOk()->assertJsonPath('feedback.provider', 'keyed-1')->json();
+        $this->postJson('/api/v1/attempts', array_replace($body, ['request_id' => (string) Str::uuid(), 'phase' => 'transfer', 'parent_id' => $sample['id'], 'answer' => 'Dawn']))->assertJsonPath('feedback.strengths.0', 'Your choice matches the passage.');
+        Http::assertSentCount(1);
+        Sanctum::actingAs(User::create(['email' => 'other@example.test', 'password' => 'synthetic-password']));
+        $this->getJson('/api/v1/practice/'.$task['id'])->assertNotFound();
+    }
+}

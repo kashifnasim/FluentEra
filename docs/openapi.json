@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "FluentEra local fixture API",
+    "title": "FluentEra learning API",
     "version": "0.1.0"
   },
   "servers": [
@@ -17,7 +17,7 @@
   "paths": {
     "/health": {
       "get": {
-        "summary": "Read fixture service health",
+        "summary": "Read service health and configured provider",
         "responses": {
           "200": {
             "description": "Success",
@@ -298,6 +298,7 @@
                   "adult": {
                     "type": "boolean"
                   },
+                  "external_ai": {"type": "boolean", "description": "Explicit consent to the named external provider"},
                   "ai": {
                     "type": "boolean"
                   },
@@ -683,7 +684,7 @@
     },
     "/attempts": {
       "post": {
-        "summary": "Reserve allowance and enqueue idempotent fixture coaching",
+        "summary": "Reserve allowance and enqueue idempotent coaching",
         "responses": {
           "200": {
             "description": "Success",
@@ -1664,6 +1665,8 @@
           "adult": {
             "type": "boolean"
           },
+          "learning_provider": {"type": "string", "enum": ["fixture", "openai"]},
+          "external_ai": {"type": "boolean"},
           "ai": {
             "type": "boolean"
           },
@@ -2194,6 +2197,7 @@
             "type": "string",
             "enum": [
               "fixture",
+              "personal",
               "sandbox"
             ]
           },
@@ -2201,6 +2205,7 @@
             "type": "string",
             "enum": [
               "free",
+              "owner",
               "subscriber"
             ]
           },
