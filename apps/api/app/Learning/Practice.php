@@ -9,6 +9,12 @@ final class Practice
 {
     public static function item(string $task, string $phase = 'initial', ?User $owner = null, ?DailyPlan $plan = null): array
     {
+        if (preg_match('/^writing\.(\d{1,2})\.(A1|A2|B1|B2|C1|C2)$/D', $task, $match)) {
+            return TrialWriting::item($task, (int) $match[1], $match[2], $phase);
+        }
+        if (preg_match('/^briefing\.(\d{1,2})\.(reading|listening)\.(A1|A2|B1|B2|C1|C2)$/D', $task, $match)) {
+            return TrialReception::item($task, (int) $match[1], $match[2], $match[3], $phase);
+        }
         if (str_starts_with($task, 'day.')) {
             return DailyLessons::item($task, $phase, $owner, $plan);
         }
@@ -58,7 +64,7 @@ final class Practice
             }
         }
 
-        if ($item['skill'] === 'listening' && str_starts_with($task, 'day.')) {
+        if ($item['skill'] === 'listening' && (str_starts_with($task, 'day.') || str_starts_with($task, 'briefing.'))) {
             unset($view['audio'], $view['transfer_item']['audio']);
         }
 
@@ -71,7 +77,7 @@ final class Practice
 
         return ['provider' => 'keyed-1', 'rubric' => 'comprehension-1', 'strengths' => [$met ? 'Your choice matches the passage.' : 'Look again at the detail that distinguishes the options.'],
             'issues' => [], 'corrected_text' => null, 'natural_text' => null, 'articulate_text' => null,
-            'explanation' => 'The supported answer is “'.$item['answer'].'”. The source says “'.$item['stimulus'].'”',
+            'explanation' => 'The supported answer is “'.$item['answer'].'”. '.($item['rationale'] ?? 'The source says “'.$item['stimulus'].'”'),
             'retry_prompt' => 'Read or listen again, then choose the supported answer.', 'transfer_prompt' => $item['transfer'], 'evidence_limitations' => []];
     }
 }

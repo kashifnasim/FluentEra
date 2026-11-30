@@ -69,7 +69,12 @@ final class Planner
                 foreach ($skills as $s) {
                     $level = Bank::LEVELS[min($target, $ranks[$s] < 0 ? 2 : $ranks[$s] + 1)];
                     $levels[$s] = $level;
-                    $tasks[] = $s === 'speaking' ? Workshop::scheduled($rotation, $elapsed, $user->id.$date) : "$pool.$s.$level";
+                    $session = max(0, $elapsed ?? $rotation) % 14;
+                    $tasks[] = match ($s) {
+                        'speaking' => Workshop::scheduled($rotation, $elapsed, $user->id.$date),
+                        'writing' => "writing.$session.$level",
+                        default => $elapsed > 0 ? "briefing.$session.$s.$level" : "$pool.$s.$level",
+                    };
                 }
                 $review = null;
                 foreach (ReviewItem::where('user_id', $user->id)->where('due', '<=', $date)->orderBy('due')->orderBy('id')->get() as $dueItem) {

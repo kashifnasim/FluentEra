@@ -11,4 +11,6 @@
 
 ## State of the build host
 
-On November 30 the Mac had Command Line Tools, mobile dependencies and zero valid signing identities. Full Xcode, an iPhoneOS SDK, CocoaPods, a private HTTPS endpoint and a paired iPhone were unavailable. The local Release bundle export passed. Device signing, installation, microphone use and airplane-mode acceptance require the steps above. [Provider and budget configuration](AI_BETA.md)
+On November 30 the Mac had Command Line Tools, mobile dependencies and zero valid signing identities. The preflight could not find full Xcode, the iPhoneOS SDK, CocoaPods or a configured private HTTPS API URL. Device discovery requires the SDK; pairing still needs verification on the Mac. The local Release bundle export passed. Device signing, installation, microphone use and airplane-mode acceptance require the steps above. [Provider and budget configuration](AI_BETA.md)
+
+After a successful private installation, use the first session to verify a clean launch, sign-in, baseline, reading at the largest comfortable text size, VoiceOver heading navigation, keyboard dismissal and returning to Today with a saved attempt. Check the feedback, retry and transfer in portrait on the actual phone. Record the phone model, iOS version, text setting and which tasks you could complete independently. Then use the structured daily schedule. [14-day personal learning trial](PERSONAL_TRIAL.md)

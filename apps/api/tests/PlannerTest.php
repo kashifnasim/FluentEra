@@ -37,6 +37,34 @@ final class PlannerTest extends TestCase
         $this->assertDatabaseCount('daily_plans', 7);
     }
 
+    public function test_trial_material_varies_by_day_and_reopens_with_the_same_key_and_transfer(): void
+    {
+        foreach (Bank::LEVELS as $level) {
+            foreach (['reading', 'listening', 'writing'] as $skill) {
+                $openings = [];
+                foreach (range(0, 13) as $day) {
+                    $id = $skill === 'writing' ? "writing.$day.$level" : "briefing.$day.$skill.$level";
+                    $initial = Practice::item($id);
+                    $fresh = Practice::item($id, 'transfer');
+                    $this->assertSame($initial['transfer'], $fresh['prompt']);
+                    $this->assertNotSame($initial['prompt'], $fresh['prompt']);
+                    $openings[] = $initial['stimulus'] ?? $initial['prompt'];
+                    if ($skill !== 'writing') {
+                        $public = Practice::present($id);
+                        $this->assertArrayNotHasKey('answer', $public);
+                        $this->assertArrayNotHasKey('rationale', $public);
+                        $this->assertStringContainsString($initial['rationale'], Practice::comprehension($initial, $initial['answer'])['explanation']);
+                        $this->assertSame($initial['stimulus'], $public[$skill === 'reading' ? 'passage' : 'caption']);
+                        $this->assertCount(3, array_unique($initial['options']));
+                        $this->assertTrue(Bank::evaluate($initial, $initial['answer']));
+                        $this->assertCount(1, array_filter($fresh['options'], fn ($answer) => Bank::evaluate($fresh, $answer)));
+                    }
+                }
+                $this->assertCount(14, array_unique($openings));
+            }
+        }
+    }
+
     public function test_post_baseline_curriculum_survives_dst_and_reopens_the_same_workshop(): void
     {
         $user = User::create(['email' => 'trial@example.test', 'password' => 'synthetic-pass']);
