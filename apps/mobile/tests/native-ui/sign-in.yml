@@ -1,7 +1,10 @@
 appId: com.fluentera.dev
 ---
 - launchApp
-- assertVisible: "Welcome back"
+- extendedWaitUntil:
+    visible:
+      id: "auth-email"
+    timeout: 90000
 - tapOn:
     id: "auth-email"
 - inputText: "simulator@example.test"

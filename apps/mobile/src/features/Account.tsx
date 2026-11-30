@@ -41,8 +41,8 @@ export function SignIn({
   return (
     <Page title={register ? "Create your account" : "Welcome back"}>
       <Body>
-        English practice for adults. This local edition uses synthetic exercises
-        and fixture coaching.
+        Sign in for your daily plan and feedback, or practice speaking offline
+        on this device.
       </Body>
       <Field id="auth-email" label="Email" value={email} onChange={setEmail} />
       <Field
