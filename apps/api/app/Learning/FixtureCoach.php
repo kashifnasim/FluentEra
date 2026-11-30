@@ -13,7 +13,7 @@ final class FixtureCoach
 
     public static function coach(string $text, string $transfer): array
     {
-        $output = ['provider' => 'fixture-1', 'rubric' => 'fixture-coach-2', 'strengths' => [], 'issues' => [], 'corrected_text' => null, 'natural_text' => null, 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Try the same idea again in your own words.', 'transfer_prompt' => $transfer, 'evidence_limitations' => ['Fixture feedback covers a small set of reviewed language patterns.']];
+        $output = ['provider' => 'fixture-1', 'rubric' => 'fixture-coach-3', 'strengths' => [], 'issues' => [], 'corrected_text' => null, 'natural_text' => null, 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Try the same idea again in your own words.', 'transfer_prompt' => $transfer, 'evidence_limitations' => ['Fixture feedback covers a small set of reviewed language patterns.']];
         if (preg_match('/^I meant (.{1,80}?), (?:although|but) the transcript says (.{1,80}?)\.$/iu', $text, $word)) {
             $output['strengths'][] = 'You explicitly distinguish “'.$word[1].'” from the transcript’s “'.$word[2].'”.';
             $output['retry_prompt'] = 'Use the word you intended in a fresh sentence. Add a detail that confirms the meaning for the listener.';
@@ -81,6 +81,27 @@ final class FixtureCoach
             $output['natural_text'] = 'I’d like to ask you about '.$parts[1].'.';
             $output['retry_prompt'] = 'Introduce the same topic in fewer words. Keep the invitation to talk.';
             $output['transfer_prompt'] = 'At a help desk, introduce a question about a timetable in one short opening.';
+        }
+        if (! $output['issues'] && ! $output['strengths'] && ! AiContract::containsUnsupportedClaim([$text])) {
+            // Restrict conditional rearrangements to concrete states. Moving “if you ask me” changes its function.
+            if (preg_match('/^(Although|Even though|If(?= (?:the|our|this|that|your) [\p{L} -]+ (?:is|are|remains?|opens?|closes?|arrives?)\b| it (?:rains|snows)\b)) ([^,;.!?:“”"]+), ([^,;.!?:“”"]+)\.$/iu', $text, $clause)) {
+                $conditional = strtolower($clause[1]) === 'if';
+                $output['strengths'][] = $conditional
+                    ? '“'.$clause[1].'” tells the listener when the main idea applies.'
+                    : '“'.$clause[1].'” signals a qualification before the main point.';
+                $output['articulate_text'] = ucfirst($clause[3]).($conditional ? ' ' : ', ').strtolower($clause[1]).' '.$clause[2].'.';
+                $output['retry_prompt'] = $conditional
+                    ? 'Lead with the result this time. Keep the same condition so the result does not sound certain.'
+                    : 'Lead with your main point this time. Keep the qualification and decide which version fits your listener.';
+                $output['transfer_prompt'] = $conditional
+                    ? 'Suggest a backup meeting place to a visitor and say exactly when to use it.'
+                    : 'Recommend a small trial to a colleague while acknowledging one limit on what it could show.';
+            } elseif (preg_match('/^(?:It is my view that|I am of the opinion that) ([^;.!?:"“”]+)\.$/iu', $text, $stance)) {
+                $output['strengths'][] = 'The opening makes clear that you are giving your own view.';
+                $output['natural_text'] = 'In my view, '.$stance[1].'.';
+                $output['retry_prompt'] = 'Shorten the opening that introduces your view. Keep the same degree of certainty in the claim itself.';
+                $output['transfer_prompt'] = 'Give a project partner a tentative opinion about a deadline in one concise sentence.';
+            }
         }
         if (! $output['issues'] && ! $output['strengths']) {
             $output['evidence_limitations'][] = 'No reviewed correction applies to this sample.';

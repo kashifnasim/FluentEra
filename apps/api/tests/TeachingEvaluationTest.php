@@ -90,6 +90,27 @@ final class TeachingEvaluationTest extends TestCase
         $this->assertStringNotContainsString('Which word', $resolved['retry_prompt']);
     }
 
+    public function test_optional_discourse_moves_preserve_the_condition_and_tentative_claim(): void
+    {
+        $samples = [
+            'Although the lease is short, we may renew it.' => 'We may renew it, although the lease is short.',
+            'If the gate is locked, I will not enter.' => 'I will not enter if the gate is locked.',
+        ];
+        foreach ($samples as $source => $model) {
+            $feedback = FixtureCoach::coach($source, 'Transfer.');
+            $this->assertSame($model, $feedback['articulate_text']);
+            $this->assertNull($feedback['corrected_text']);
+            $this->assertSame([], $feedback['issues']);
+            $this->assertNotSame($feedback['retry_prompt'], $feedback['transfer_prompt']);
+        }
+        $stance = FixtureCoach::coach('I am of the opinion that an extension might help.', 'Transfer.');
+        $this->assertSame('In my view, an extension might help.', $stance['natural_text']);
+        $this->assertNull($stance['corrected_text']);
+        foreach (['If only I had gone.', 'If you ask me, this is expensive.', 'If I may say so, the plan is ready.'] as $other) {
+            $this->assertNull(FixtureCoach::coach($other, 'Transfer.')['articulate_text']);
+        }
+    }
+
     public function test_shared_word_cannot_hide_lost_uncertainty_and_two_identical_alternatives(): void
     {
         $case = ['text' => 'The team might return.', 'kind' => 'style', 'expected_correction' => null, 'meaning_anchor' => 'team', 'preserve' => ['might|may|possible']];
