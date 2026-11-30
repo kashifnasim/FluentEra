@@ -48,10 +48,12 @@ final class TeachingEvaluationTest extends TestCase
         $this->assertSame(2, json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR)['cases']);
         $this->assertSame(1, Artisan::call('learning:evaluate', ['--cases' => 'unknown']));
         $this->assertSame(1, Artisan::call('learning:evaluate', $selection + ['--limit' => 1]));
-        $path = storage_path('framework/testing-evaluation-'.bin2hex(random_bytes(8)).'.jsonl');
+        $path = app()->bootstrapPath('cache/testing-evaluation-'.bin2hex(random_bytes(8)).'.jsonl');
         try {
             $status = Artisan::call('learning:evaluate', ['--limit' => 8, '--record' => $path]);
-            $baseline = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+            $message = Artisan::output();
+            $this->assertFileExists($path, $message);
+            $baseline = json_decode($message, true, flags: JSON_THROW_ON_ERROR);
             $this->assertSame(0600, fileperms($path) & 0777);
             $this->assertCount(8, file($path));
             $hash = hash_file('sha256', $path);
