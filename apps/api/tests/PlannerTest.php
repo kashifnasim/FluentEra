@@ -65,6 +65,69 @@ final class PlannerTest extends TestCase
         }
     }
 
+    public function test_trial_day_submits_retries_and_transfers_through_the_saved_plan(): void
+    {
+        $user = User::create(['email' => 'trialday@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true, 'minutes' => 20]])->save();
+        Sanctum::actingAs($user);
+        $baseline = $this->postJson('/api/v1/assessments')->assertOk()->json('id');
+        $initialEvidence = $this->postJson("/api/v1/assessments/$baseline/finish")->assertOk()->json('results');
+        $this->travel(1)->days();
+        $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        foreach ($plan['tasks'] as $task) {
+            $root = null;
+            foreach (['initial', 'retry', 'transfer'] as $phase) {
+                $item = Practice::item($task['id'], $phase);
+                $answer = $item['answer'] ?? 'Although the path is long, we can take a break.';
+                $attempt = $this->postJson('/api/v1/attempts', [
+                    'plan_id' => $plan['id'], 'task' => $task['id'], 'request_id' => (string) Str::uuid(),
+                    'phase' => $phase, 'parent_id' => $root, 'answer' => $answer,
+                ])->assertOk()->assertJsonPath('state', 'completed')->json();
+                $root ??= $attempt['id'];
+                if (isset($item['answer'])) {
+                    $this->assertSame('Your choice matches the passage.', $attempt['feedback']['strengths'][0]);
+                    $this->assertStringContainsString($item['rationale'], $attempt['feedback']['explanation']);
+                } else {
+                    $this->assertNull($attempt['feedback']['corrected_text']);
+                    $this->assertStringContainsString('although the path is long', $attempt['feedback']['articulate_text']);
+                }
+            }
+        }
+        $completed = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json('tasks');
+        $this->assertCount(4, array_filter($completed, fn ($task) => $task['done']));
+        $this->assertSame($initialEvidence, $this->postJson('/api/v1/assessments')->assertOk()->json('results'));
+    }
+
+    public function test_trial_situations_are_distinct_from_both_independent_assessment_editions(): void
+    {
+        $heldOut = [];
+        foreach ([Bank::VERSION, Bank::PERSONAL] as $edition) {
+            foreach (['diagnostic', 'followup', 'checkpoint'] as $pool) {
+                foreach (Bank::SKILLS as $skill) {
+                    foreach (array_keys(Bank::LEVELS) as $rank) {
+                        $item = Bank::item($pool, $skill, $rank, $edition);
+                        $heldOut[] = Str::lower(Str::squish($item['prompt']));
+                        if (isset($item['stimulus'])) {
+                            $heldOut[] = Str::lower(Str::squish($item['stimulus']));
+                        }
+                    }
+                }
+            }
+        }
+        $trial = [];
+        foreach (['trial-briefings', 'trial-messages'] as $bank) {
+            foreach (file(resource_path("curriculum/$bank.tsv"), FILE_IGNORE_NEW_LINES) as $line) {
+                [$passage, $question] = explode("\t", $line);
+                array_push($trial, $passage, $question);
+            }
+        }
+        foreach (json_decode(file_get_contents(resource_path('curriculum/trial-writing.json')), true, flags: JSON_THROW_ON_ERROR) as $pair) {
+            array_push($trial, ...$pair);
+        }
+        $this->assertCount(196, $trial);
+        $this->assertSame([], array_intersect($heldOut, array_map(fn ($text) => Str::lower(Str::squish($text)), $trial)));
+    }
+
     public function test_post_baseline_curriculum_survives_dst_and_reopens_the_same_workshop(): void
     {
         $user = User::create(['email' => 'trial@example.test', 'password' => 'synthetic-pass']);
