@@ -151,16 +151,25 @@ final class PersonalBetaTest extends TestCase
 
     public function test_assessment_records_quoted_evidence_only_on_independent_items(): void
     {
-        Http::fake(fn (Request $r) => $this->response(['decision' => 'supported', 'excerpt' => 'the later train', 'observation' => 'Compared the later train with an alternative.']));
+        $observations = [
+            'B1' => ['start earlier', 'Gives a reason to change the starting time.'],
+            'B2' => ['print reaches people offline', 'Compares access and speed before recommending print.'],
+        ];
+        Http::fake(function (Request $request) use ($observations) {
+            $task = json_decode($request['input'], true)['task'];
+            [$quote, $observation] = $observations[$task['level']];
+
+            return $this->response(['decision' => 'supported', 'excerpt' => $quote, 'observation' => $observation]);
+        });
         $run = $this->postJson('/api/v1/assessments')->assertOk()->json();
         $url = '/api/v1/assessments/'.$run['id'];
-        foreach ([2, 3] as $index) {
-            $body = ['item' => Bank::item('diagnostic', 'writing', $index, Bank::PERSONAL)['id'], 'skill' => 'writing', 'answer' => "I prefer the later train because of reason $index."];
+        foreach ([2 => 'Could we start earlier so bus riders can stay?', 3 => 'An online update is quick, but print reaches people offline. I recommend the paper newsletter.'] as $index => $answer) {
+            $body = ['item' => Bank::item('diagnostic', 'writing', $index, Bank::PERSONAL)['id'], 'skill' => 'writing', 'answer' => $answer];
             $this->postJson("$url/attempts", $body)->assertOk();
             $this->postJson("$url/attempts", $body)->assertOk();
         }
         $this->postJson("$url/finish")->assertJsonPath('results.writing.range', ['B1', 'B2'])->assertJsonPath('results.writing.provider', self::MODEL)
-            ->assertJsonPath('results.writing.observations.0.excerpt', 'the later train')->assertJsonPath('results.speaking.range', null);
+            ->assertJsonPath('results.writing.observations.0.excerpt', 'start earlier')->assertJsonPath('results.speaking.range', null);
         Http::assertSentCount(2);
     }
 
@@ -209,7 +218,8 @@ final class PersonalBetaTest extends TestCase
 
     public function test_generated_daily_activities_keep_keys_private_and_grade_saved_content_on_retry(): void
     {
-        $prompt = ['prompt' => 'Explain a changed appointment.', 'transfer' => 'Explain a different appointment.'];
+        $writing = ['prompt' => 'Write a short note about a trip yesterday.', 'transfer' => 'Write about a visit last week.'];
+        $speaking = ['prompt' => 'Tell a friend how you travelled home.', 'transfer' => 'Tell a colleague about a holiday journey.'];
         $first = ['passage' => 'The train leaves at noon.', 'question' => 'When does the train leave?', 'options' => ['Noon', 'Dawn', 'Dusk'], 'answer' => 'Noon'];
         $next = ['passage' => 'The bus leaves at dawn.', 'question' => 'When does the bus leave?', 'options' => ['Dusk', 'Dawn', 'Noon'], 'answer' => 'Dawn'];
         $pair = ['initial' => $first, 'transfer' => $next];
@@ -218,7 +228,8 @@ final class PersonalBetaTest extends TestCase
         $reading['initial']['question'] = 'When does the library open?';
         $reading['transfer']['passage'] = 'The market opens at dawn.';
         $reading['transfer']['question'] = 'When does the market open?';
-        Http::fake(fn () => $this->response(['writing' => $prompt, 'speaking' => $prompt, 'reading' => $reading, 'listening' => $pair]));
+        $day = ['writing' => $writing, 'speaking' => $speaking, 'reading' => $reading, 'listening' => $pair];
+        Http::fake(fn (Request $r) => $this->response($r['text']['format']['name'] === 'lessons' ? $day : $this->feedback()));
         $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
         $task = collect($plan['tasks'])->firstWhere('skill', 'listening');
         $this->assertSame($first['passage'], $task['caption']);
@@ -228,7 +239,33 @@ final class PersonalBetaTest extends TestCase
         $body = ['request_id' => (string) Str::uuid(), 'phase' => 'initial', 'plan_id' => $plan['id'], 'task' => $task['id'], 'answer' => 'Noon'];
         $sample = $this->postJson('/api/v1/attempts', $body)->assertOk()->assertJsonPath('feedback.provider', 'keyed-1')->json();
         $this->postJson('/api/v1/attempts', array_replace($body, ['request_id' => (string) Str::uuid(), 'phase' => 'transfer', 'parent_id' => $sample['id'], 'answer' => 'Dawn']))->assertJsonPath('feedback.strengths.0', 'Your choice matches the passage.');
-        Http::assertSentCount(1);
+        $read = collect($plan['tasks'])->firstWhere('skill', 'reading');
+        $this->postJson('/api/v1/attempts', array_replace($body, ['request_id' => (string) Str::uuid(), 'task' => $read['id']]))->assertJsonPath('feedback.provider', 'keyed-1');
+        $speech = ['version' => 'local-speech-2', 'engine' => 'apple-analyzer', 'transcript' => 'Yesterday I walk home.', 'duration' => 4,
+            'speakingSeconds' => 2.5, 'wordCount' => 4, 'wpm' => 60, 'pauseDurations' => [0.5], 'longestPause' => 0.5, 'fillers' => [], 'repetitions' => [],
+            'segments' => [['text' => 'Yesterday', 'start' => 0.25, 'end' => 1.0, 'confidence' => 0.7]]];
+        foreach (['speaking', 'writing'] as $skill) {
+            $activity = collect($plan['tasks'])->firstWhere('skill', $skill);
+            $submission = ['request_id' => (string) Str::uuid(), 'task' => $activity['id'], 'plan_id' => $plan['id'], 'phase' => 'initial']
+                + ($skill === 'speaking' ? ['speech' => $speech] : ['answer' => $speech['transcript']]);
+            $this->postJson('/api/v1/attempts', $submission)->assertOk()->assertJsonPath('feedback.provider', self::MODEL)->assertJsonPath('feedback.corrected_text', 'Yesterday I walked home.');
+        }
+        Http::assertSentCount(3);
+        Http::assertSent(function (Request $request) {
+            $input = json_decode($request['input'], true);
+            if (($input['skill'] ?? null) !== 'speaking') {
+                return false;
+            }
+            $this->assertSame('Yesterday I walk home.', $input['response']);
+            $this->assertEqualsCanonicalizing(['duration', 'speakingSeconds', 'pauseDurations', 'longestPause', 'wpm'], array_keys($input['timing']));
+            foreach (['audio', 'segments', 'confidence', 'recording_id', 'apple-analyzer'] as $excluded) {
+                $this->assertStringNotContainsString($excluded, $request['input']);
+            }
+
+            return true;
+        });
+        $finished = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json('tasks');
+        $this->assertCount(4, array_filter($finished, fn ($task) => $task['done']));
         $this->travel(1)->days();
         $this->getJson('/api/v1/daily-plans/today')->assertStatus(503);
         Http::assertSent(fn (Request $r) => in_array('the train leaves at noon.', json_decode($r['input'], true)['recent_activities']['listening'] ?? [], true));

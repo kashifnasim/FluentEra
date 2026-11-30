@@ -118,25 +118,22 @@ final class AiContract
 
     public static function lessons(array $out, array $recent): array
     {
-        $passages = [];
         foreach (['reading', 'listening'] as $skill) {
             foreach ($out[$skill] as $item) {
-                $passages[] = mb_strtolower(trim($item['passage']));
                 if (count(array_unique($item['options'])) !== 3 || ! in_array($item['answer'], $item['options'], true)) {
                     throw new UnexpectedValueException('Invalid comprehension key.');
                 }
             }
         }
-        if (count(array_unique($passages)) !== 4) {
-            throw new UnexpectedValueException('Each comprehension activity requires a fresh passage.');
-        }
 
+        $seen = [];
         foreach ($out as $skill => $activity) {
             $text = isset($activity['prompt']) ? [$activity['prompt'], $activity['transfer']] : [$activity['initial']['passage'], $activity['transfer']['passage']];
             $openings = array_map(self::activityOpening(...), $text);
-            if ($openings[0] === $openings[1] || array_intersect($openings, $recent[$skill] ?? [])) {
-                throw new UnexpectedValueException('A recent activity was repeated.');
+            if ($openings[0] === $openings[1] || array_intersect($openings, $seen) || array_intersect($openings, $recent[$skill] ?? [])) {
+                throw new UnexpectedValueException('Use different activities for each skill and transfer.');
             }
+            array_push($seen, ...$openings);
         }
 
         return $out;
