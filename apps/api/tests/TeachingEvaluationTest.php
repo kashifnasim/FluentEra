@@ -66,6 +66,24 @@ final class TeachingEvaluationTest extends TestCase
         }
     }
 
+    public function test_two_distinct_edits_can_use_each_others_input_words(): void
+    {
+        $text = 'Yesterday I work there. These days I worked here.';
+        $out = ['strengths' => ['You contrast two times.'], 'issues' => [
+            ['excerpt' => 'work ', 'correction' => 'worked ', 'category' => 'past_time', 'explanation' => 'The first time is in the past.'],
+            ['excerpt' => 'worked ', 'correction' => 'work ', 'category' => 'past_time', 'explanation' => 'The second sentence describes a current routine.'],
+        ], 'natural_text' => null, 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Repeat the two time contrasts.',
+            'transfer_prompt' => 'Contrast your previous and current commute.', 'evidence_limitations' => []];
+        $feedback = AiContract::feedback($out, $text, 'synthetic');
+        $this->assertSame('Yesterday I worked there. These days I work here.', $feedback['corrected_text']);
+    }
+
+    public function test_quoted_words_cannot_substantiate_an_accent_judgment(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        AiContract::assessment(['decision' => 'supported', 'excerpt' => 'market', 'observation' => 'Your accent sounds native.'], 'I work in a market.');
+    }
+
     public function test_unobservable_speech_and_grades_are_rejected_in_coaching_advice(): void
     {
         foreach (['Your intonation needs work.', 'You mispronounced Tuesday.', 'You scored 90%', 'Grammar score: 7', 'Your pronunciation is perfect.'] as $unsupported) {

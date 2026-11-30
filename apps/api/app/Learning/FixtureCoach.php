@@ -73,7 +73,7 @@ final class FixtureCoach
                 $strings[] = $output[$field];
             }
         }
-        $corrected = $source;
+        $edits = [];
         foreach ($output['issues'] as $issue) {
             if (! is_array($issue) || array_diff(array_keys($issue), ['excerpt', 'category', 'correction', 'explanation']) || count($issue) !== 4) {
                 throw new \UnexpectedValueException('Invalid issue fields.');
@@ -82,14 +82,14 @@ final class FixtureCoach
                 throw new \UnexpectedValueException('Ungrounded issue.');
             }
             $strings = array_merge($strings, array_values($issue));
-            $corrected = str_replace($issue['excerpt'], $issue['correction'], $corrected);
+            $edits[$issue['excerpt']] = $issue['correction'];
         }
         foreach ($strings as $value) {
             if (! is_string($value) || trim($value) === '' || mb_strlen($value) > 3200) {
                 throw new \UnexpectedValueException('Invalid feedback text.');
             }
         }
-        if ($output['corrected_text'] !== null && $output['corrected_text'] !== $corrected) {
+        if ($output['corrected_text'] !== null && $output['corrected_text'] !== strtr($source, $edits)) {
             throw new \UnexpectedValueException('Correction changes unrelated text.');
         }
 

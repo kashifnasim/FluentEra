@@ -98,6 +98,9 @@ final class AiContract
 
     public static function assessment(array $out, string $source): array
     {
+        if (self::containsUnsupportedClaim([$out['observation']])) {
+            throw new UnexpectedValueException('Unsupported assessment claim.');
+        }
         $met = match ($out['decision']) {
             'supported' => true, 'omission' => false, 'unknown' => null
         };
