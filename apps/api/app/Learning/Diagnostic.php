@@ -32,7 +32,7 @@ final class Diagnostic
             }
         }
 
-        return Bank::item($run->pool, $skill, $level);
+        return Bank::item($run->pool, $skill, $level, $run->bank_edition ?? Bank::VERSION);
     }
 
     public static function results(array $evidence): array

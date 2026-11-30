@@ -26,7 +26,7 @@ final class Assessments
             $next[$skill] = $item ? Bank::present($item) : null;
         }
 
-        return ['id' => $run->id, 'pool' => $run->pool, 'finished_at' => $run->finished_at, 'next' => $next, 'results' => $run->results];
+        return ['id' => $run->id, 'learning_provider' => $run->learning_provider, 'bank_edition' => $run->bank_edition, 'pool' => $run->pool, 'finished_at' => $run->finished_at, 'next' => $next, 'results' => $run->results];
     }
 
     public function start(Request $r)
@@ -36,18 +36,20 @@ final class Assessments
 
         return DB::transaction(function () use ($r) {
             User::whereKey($r->user()->id)->lockForUpdate()->firstOrFail();
+            $edition = ['learning_provider' => config('learning.provider'), 'bank_edition' => Bank::assessmentEdition()];
             $pool = $r->boolean('followup') ? 'followup' : 'diagnostic';
             if ($pool === 'followup') {
-                abort_unless(AssessmentRun::where('user_id', $r->user()->id)->where('pool', 'diagnostic')->whereNotNull('finished_at')->exists(), 409, 'Finish the initial diagnostic first.');
+                abort_unless(AssessmentRun::where('user_id', $r->user()->id)->where('pool', 'diagnostic')->where($edition)->whereNotNull('finished_at')->exists(), 409, 'Finish the initial diagnostic first.');
             }
             if ($r->filled('after')) {
                 $previous = $this->owned($r, $r->input('after'))->whereNotNull('finished_at')->firstOrFail();
+                abort_unless($previous->learning_provider === $edition['learning_provider'] && $previous->bank_edition === $edition['bank_edition'], 409, 'Start the diagnostic for the current assessment provider.');
                 $pool = match ($previous->pool) {
                     'diagnostic' => 'followup','followup' => 'checkpoint',default => null
                 };
                 abort_unless($pool, 409, 'You have completed this edition of the held-out item bank.');
             }
-            $run = AssessmentRun::firstOrCreate(['user_id' => $r->user()->id, 'pool' => $pool], ['evidence' => [], 'learning_provider' => config('learning.provider')]);
+            $run = AssessmentRun::firstOrCreate(['user_id' => $r->user()->id, 'pool' => $pool] + $edition, ['evidence' => []]);
 
             return $this->view($run);
         });

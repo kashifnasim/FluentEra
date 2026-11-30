@@ -26,6 +26,7 @@ type Result = {
 export type Run = {
   id: string;
   pool: string;
+  learning_provider?: "fixture" | "openai";
   finished_at: string | null;
   next: Record<Skill, Item | null>;
   results: Record<Skill, Result> | null;
@@ -122,6 +123,7 @@ export function Diagnostic({
   if (r.results)
     return (
       <Page title="Your skill profile">
+        {r.learning_provider === "fixture" && <Body>Fixture assessment</Body>}
         <Body>
           Estimated CEFR ranges for learning. This assessment has limited
           evidence and has not been calibrated.

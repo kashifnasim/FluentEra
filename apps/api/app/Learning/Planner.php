@@ -43,7 +43,7 @@ final class Planner
             $day = now($p['timezone']);
             $date = $day->toDateString();
             $plan = DailyPlan::where('user_id', $user->id)->where('local_date', $date)->first();
-            $finished = AssessmentRun::where('user_id', $user->id)->whereNotNull('finished_at')->latest('finished_at')->orderByDesc('id');
+            $finished = AssessmentRun::where('user_id', $user->id)->where('learning_provider', config('learning.provider'))->where('bank_edition', Bank::assessmentEdition())->whereNotNull('finished_at')->latest('finished_at')->orderByDesc('id');
             if ($plan) {
                 $latest = $finished->first(['id', 'pool', 'finished_at']);
             } else {

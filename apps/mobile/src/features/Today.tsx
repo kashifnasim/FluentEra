@@ -28,6 +28,7 @@ type History = {
   assessments: {
     id: string;
     finished_at: string;
+    learning_provider?: Run["learning_provider"];
     results: NonNullable<Run["results"]>;
   }[];
   patterns: { pattern: string; sources: unknown[]; due: string }[];
@@ -243,7 +244,7 @@ function Timeline({ back }: { back: () => void }) {
       {data?.assessments.map((a) => (
         <Card key={a.id}>
           <Body>
-            Assessment · {new Date(a.finished_at).toLocaleDateString()}
+            {a.learning_provider === "fixture" ? "Fixture assessment" : "Assessment"} · {new Date(a.finished_at).toLocaleDateString()}
           </Body>
           {skills.map((s) => (
             <Body key={s}>

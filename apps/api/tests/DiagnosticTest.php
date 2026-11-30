@@ -65,6 +65,41 @@ final class DiagnosticTest extends TestCase
         }
     }
 
+    public function test_personal_assessment_tasks_and_sources_are_fresh_across_all_pools(): void
+    {
+        $sources = [];
+        foreach (['diagnostic', 'followup', 'checkpoint', 'practice', 'transfer', 'community'] as $pool) {
+            foreach (Bank::SKILLS as $skill) {
+                foreach (Bank::LEVELS as $level => $band) {
+                    $old = Bank::item($pool, $skill, $level);
+                    $sources[$old['stimulus'] ?? $old['prompt']] = true;
+                }
+            }
+        }
+        foreach (['diagnostic', 'followup', 'checkpoint'] as $pool) {
+            foreach (Bank::SKILLS as $skill) {
+                foreach (Bank::LEVELS as $level => $band) {
+                    $item = Bank::item($pool, $skill, $level, Bank::PERSONAL);
+                    $source = $item['stimulus'] ?? $item['prompt'];
+                    $this->assertArrayNotHasKey($source, $sources);
+                    $sources[$source] = true;
+                    $view = Bank::present($item);
+                    $this->assertStringStartsWith('personal-2.', $view['id']);
+                    $this->assertArrayNotHasKey('anchor', $view);
+                    $this->assertArrayNotHasKey('answer', $view);
+                    if (isset($item['answer'])) {
+                        $this->assertCount(3, array_unique($view['options']));
+                        $this->assertTrue(Bank::evaluate($item, $item['answer']));
+                    }
+                    if ($skill === 'listening') {
+                        $this->assertArrayNotHasKey('passage', $view);
+                        $this->assertFileExists(public_path($view['audio']));
+                    }
+                }
+            }
+        }
+    }
+
     public function test_productive_branching_distinguishes_missing_evidence_from_an_observable_omission(): void
     {
         $user = User::create(['email' => 'fixture@example.test', 'password' => 'synthetic-password']);

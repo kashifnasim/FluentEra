@@ -123,13 +123,39 @@ final class PersonalBetaTest extends TestCase
         $this->assertSame(0, AiMeter::connection()->table('ai_calls')->where('account_tag', AiMeter::tag($this->owner->id))->count());
     }
 
+    public function test_existing_fixture_learner_gets_a_fresh_live_baseline_and_keeps_prior_history(): void
+    {
+        Http::fake();
+        config(['learning.provider' => 'fixture']);
+        $fixture = $this->postJson('/api/v1/assessments')->assertOk()->json();
+        $url = '/api/v1/assessments/'.$fixture['id'];
+        foreach ([2, 3] as $level) {
+            $item = Bank::item('diagnostic', 'writing', $level);
+            $this->postJson("$url/attempts", ['item' => $item['id'], 'skill' => 'writing', 'answer' => $item['anchor']])->assertOk();
+        }
+        $this->postJson("$url/finish")->assertJsonPath('results.writing.range', ['B1', 'B2']);
+        config(['learning.provider' => 'openai']);
+        $this->postJson('/api/v1/assessments', ['after' => $fixture['id']])->assertConflict();
+        $this->postJson('/api/v1/assessments', ['followup' => true])->assertConflict();
+        $live = $this->postJson('/api/v1/assessments')->assertOk()->assertJsonPath('next.writing.id', 'personal-2.diagnostic.writing.B1')->json();
+        $this->assertNotSame($fixture['id'], $live['id']);
+        $this->postJson('/api/v1/assessments')->assertJsonPath('id', $live['id']);
+        $this->getJson('/api/v1/me/history')->assertJsonPath('assessments.0.learning_provider', 'fixture')->assertJsonPath('assessments.0.results.writing.range', ['B1', 'B2']);
+        $this->getJson($url)->assertJsonPath('bank_edition', Bank::VERSION);
+        // Without external consent the authored practice plan still uses the current edition's independent evidence.
+        $this->owner->forceFill(['profile' => ['adult' => true, 'ai' => true, 'target' => 'C2']])->save();
+        $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        $this->assertSame('B1', collect($plan['tasks'])->firstWhere('skill', 'writing')['level']);
+        Http::assertNothingSent();
+    }
+
     public function test_assessment_records_quoted_evidence_only_on_independent_items(): void
     {
         Http::fake(fn (Request $r) => $this->response(['decision' => 'supported', 'excerpt' => 'the later train', 'observation' => 'Compared the later train with an alternative.']));
         $run = $this->postJson('/api/v1/assessments')->assertOk()->json();
         $url = '/api/v1/assessments/'.$run['id'];
         foreach ([2, 3] as $index) {
-            $body = ['item' => Bank::item('diagnostic', 'writing', $index)['id'], 'skill' => 'writing', 'answer' => "I prefer the later train because of reason $index."];
+            $body = ['item' => Bank::item('diagnostic', 'writing', $index, Bank::PERSONAL)['id'], 'skill' => 'writing', 'answer' => "I prefer the later train because of reason $index."];
             $this->postJson("$url/attempts", $body)->assertOk();
             $this->postJson("$url/attempts", $body)->assertOk();
         }

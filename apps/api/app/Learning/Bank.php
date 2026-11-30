@@ -10,6 +10,13 @@ final class Bank
 
     public const VERSION = 'original-1';
 
+    public const PERSONAL = 'personal-2';
+
+    public static function assessmentEdition(): string
+    {
+        return config('learning.provider') === 'openai' ? self::PERSONAL : self::VERSION;
+    }
+
     public const DESCRIPTORS = ['Identify or express one familiar detail', 'Exchange practical information', 'Connect a reason to a main point', 'Compare alternatives and constraints', 'Recognize or express a qualified position', 'Interpret or convey a nuanced implication'];
 
     private const ABILITIES = [
@@ -24,17 +31,25 @@ final class Bank
         return self::ABILITIES[$skill][$index];
     }
 
-    public static function item(string $pool, string $skill, int $level): array
+    public static function item(string $pool, string $skill, int $level, string $edition = self::VERSION): array
     {
-        $id = implode('.', [self::VERSION, $pool, $skill, self::LEVELS[$level]]);
+        if (! in_array($edition, [self::VERSION, self::PERSONAL], true)) {
+            throw new \UnexpectedValueException('Unknown curriculum edition.');
+        }
+        $id = implode('.', [$edition, $pool, $skill, self::LEVELS[$level]]);
         $base = ['id' => $id, 'skill' => $skill, 'level' => self::LEVELS[$level], 'descriptor' => self::ability($skill, $level), 'license' => 'FluentEra original', 'calibration' => 'unreviewed'];
         if (in_array($skill, ['reading', 'listening'], true)) {
-            $data = self::data('reception')[$pool][$skill][$level];
+            $data = self::data($edition === self::PERSONAL ? 'personal-reception' : 'reception')[$pool][$skill][$level];
             [$stimulus,$prompt,$answer] = $data;
             $options = array_slice($data, 2);
             usort($options, fn ($a, $b) => strcmp(hash('sha256', $id.$a), hash('sha256', $id.$b)));
 
             return $base + compact('stimulus', 'prompt', 'answer', 'options');
+        }
+        if ($edition === self::PERSONAL) {
+            [$prompt,$anchor] = self::data('personal-production')[$pool][$skill][$level];
+
+            return $base + compact('prompt', 'anchor');
         }
         $data = self::data('production');
         [$prompt,$anchor] = $data['tasks'][$level];

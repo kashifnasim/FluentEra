@@ -1922,6 +1922,8 @@
             "type": "string",
             "format": "uuid"
           },
+          "learning_provider": {"type": "string", "enum": ["fixture", "openai"]},
+          "bank_edition": {"type": "string", "description": "Frozen assessment edition for this run"},
           "pool": {
             "type": "string",
             "enum": [

@@ -1,0 +1,56 @@
+{
+  "diagnostic": {
+    "reading": [
+      ["The red folder is on the desk. The blue one is in the box.", "Where is the red folder?", "On the desk", "In the box", "By the door"],
+      ["Bring your old pass to reception. They will give you a new pass before the class starts.", "What should you take to reception?", "Your old pass", "A class timetable", "A new photo"],
+      ["The bakery moved its delivery slot to the afternoon because the morning roadworks block its vans.", "Why did the bakery change its delivery time?", "The vans cannot get through in the morning", "The drivers prefer to start earlier", "The bread takes longer to bake"],
+      ["The shop offers next-day delivery for orders received before noon. A fragile item needs an extra packing day, even if ordered early.", "Which order qualifies for next-day delivery?", "A non-fragile item ordered at ten in the morning", "A fragile item ordered at nine in the morning", "A non-fragile item ordered at three in the afternoon"],
+      ["The trial kiosk shortened queues at the main entrance. Its effect at smaller entrances is unclear because they had fewer visitors even before the trial.", "Which conclusion does the writer support?", "The result at the main entrance may not extend to smaller ones", "Fewer visitors used every entrance after the trial", "The kiosk caused the differences between entrances"],
+      ["The report praises the town for finding its voice at last. Its appendix lists letters sent by residents for decades, none selected for quotation.", "What does the appendix invite the reader to reconsider?", "Whether the change lies in who listens rather than who speaks", "Whether every letter expresses the same opinion", "Whether residents wrote only after the report was published"]
+    ],
+    "listening": [
+      ["I need a spoon. The cups are already on the table.", "What does the speaker need?", "A spoon", "A cup", "A plate"],
+      ["Meet me outside the cinema at six. If it rains, wait just inside the front door.", "Where should you wait if it rains?", "Inside the front door", "Beside the ticket machine outside", "At the bus stop"],
+      ["I usually cycle, but today I am carrying two heavy boxes. That is why I booked a taxi.", "Why has the speaker booked a taxi?", "The boxes are hard to carry on a bicycle", "The bicycle is being repaired", "The taxi is faster than usual"],
+      ["The small room is free on Tuesday and has a screen. The large room is free on both days, but its screen will not be repaired until Thursday.", "Where can the group show a film on Tuesday?", "In the small room", "In the large room", "In either room"],
+      ["The extra bus was full on its first weekend. That is encouraging, though the festival drew a crowd we are unlikely to see every week.", "How does the speaker interpret the full bus?", "It is promising but may reflect an unusual weekend", "It establishes that daily demand will stay high", "It shows the festival reduced regular travel"],
+      ["They described the consultation as an open door. A generous description, I suppose, if you happened to know there was a door at all.", "What is the speaker implying?", "Formal access meant little to people who never heard about it", "People deliberately refused a widely advertised invitation", "The organizers closed the building early"]
+    ]
+  },
+  "followup": {
+    "reading": [
+      ["Jin has the map. Ana has the tickets.", "Who has the tickets?", "Ana", "Jin", "The driver"],
+      ["On Saturdays the clinic uses the side entrance. For weekday visits, use the door beside the clock.", "Which entrance should a Saturday visitor use?", "The side entrance", "The door beside the clock", "The delivery gate"],
+      ["New volunteers shadow a guide on their first shift. This lets them see how visitors are welcomed before trying it alone.", "Why do new volunteers shadow a guide?", "To learn the welcome routine by watching", "To replace the guide immediately", "To count how many guides arrive"],
+      ["Both cabins cost the same per night. Towels are included only at Elm Cabin. Pine Cabin charges for towels but allows guests to bring their own.", "Who can avoid an extra towel charge at Pine Cabin?", "Guests who pack their own towels", "Everyone who stays for one night", "Only guests who also book Elm Cabin"],
+      ["The editor welcomed the extra translations but warned that counting languages tells us little about whether readers can actually locate the editions.", "Which condition would strengthen the editor's positive assessment?", "Readers can readily find the translated editions", "All translations appear in a single large book", "The original edition has a different cover"],
+      ["The biography calls its subject self-made. The meticulous acknowledgments thank a succession of mentors whose work disappears from the narrative itself.", "What tension does the reviewer identify?", "The story of individual achievement depends on help it scarcely narrates", "The acknowledgments challenge the subject's identity", "The mentors wrote all the chapters anonymously"]
+    ],
+    "listening": [
+      ["My pen is black. The blue pen is yours.", "Which pen belongs to the listener?", "The blue pen", "The black pen", "The red pen"],
+      ["Please leave the returns on the low shelf. Use the high shelf only for empty baskets.", "Where do the returned items go?", "On the low shelf", "On the high shelf", "Inside an empty basket"],
+      ["We planned to eat in the park, but the benches were wet. We took our sandwiches back to the office.", "Why did the group go back to the office?", "The benches were wet", "They forgot the sandwiches", "The park had already closed"],
+      ["The express train costs more and skips Larch Hill. The local service stops there. Today's express also has a change of platform.", "Which service should someone visiting Larch Hill take?", "The local service", "The express from its new platform", "Either service after paying the express fare"],
+      ["I support keeping the trail open later, provided we check the lighting first. More hours help very little if the final stretch feels unsafe.", "What qualifies the speaker's support?", "The lighting needs to be checked first", "The trail must open earlier in the morning", "Every visitor must bring a guide"],
+      ["Our committee was called refreshingly decisive. Perhaps. We reached agreement fastest on the questions we had already agreed to leave off the agenda.", "What reservation lies behind the praise?", "Avoiding disputed issues made consensus look easier", "The committee failed to agree on the agenda date", "Every difficult issue was quickly resolved"]
+    ]
+  },
+  "checkpoint": {
+    "reading": [
+      ["Lunch is in the garden. The music is in the hall.", "Where can you eat lunch?", "In the garden", "In the hall", "In the kitchen"],
+      ["The lesson starts at eleven. Leave your shoes at the entrance and bring a towel into the studio.", "What should you take into the studio?", "A towel", "Your shoes", "An entrance sign"],
+      ["The club moved its notices from the office to the main gate so that members can read them even when the office is shut.", "Why are the notices now at the gate?", "Members can read them outside office hours", "The gate stays shut during meetings", "The office no longer has any members"],
+      ["A day pass covers all indoor exhibits. The roof tour costs extra unless the visitor has booked a guided group visit that includes it.", "Which visitor can take the roof tour without a separate payment?", "A visitor in a guided group whose booking includes the roof", "Anyone who has seen all the indoor exhibits", "Anyone carrying a day pass before noon"],
+      ["Complaints fell after the help desk moved online. The review cautiously notes that submitting a complaint now requires an account.", "Why is the review cautious?", "The new requirement may affect who can complain", "All complaints from existing accounts are invalid", "The online help desk has already closed"],
+      ["The review hails the restored square as a return to its original character. The accompanying plans show several earlier squares, each built over the last.", "What assumption is unsettled by the plans?", "That there is one uncontested original state to recover", "That earlier builders used different materials", "That the latest plan contains any historical detail"]
+    ],
+    "listening": [
+      ["The small lamp is beside the bed. The radio is by the window.", "What is beside the bed?", "The small lamp", "The radio", "The window"],
+      ["To collect your bike, show the number on your card to the person at the gate. Keep the card until you leave.", "What should you show at the gate?", "The number on your card", "A photo of your bicycle", "Your receipt for the lock"],
+      ["The group moved the picnic closer to the entrance. Two visitors have young children and cannot walk far with all the bags.", "Why did the group move the picnic?", "To shorten the walk for some visitors", "To get closer to the largest tables", "To avoid meeting the visitors"],
+      ["The morning course meets twice a week and finishes in June. The evening course meets once a week and continues through August.", "Which course suits someone who must finish before July?", "The morning course", "The evening course", "Either course if they attend weekly"],
+      ["I would keep the shared tool cupboard. The savings are clear for tools we use once a year. For things we need every day, waiting for someone to return them is another matter.", "For which tools does the speaker most clearly support sharing?", "Tools used infrequently", "All tools needed every morning", "Only tools that are hard to return"],
+      ["Calling the new timetable flexible depends on your point of view. The company can change a shift overnight. The person arranging childcare has rather fewer choices.", "What distinction is the speaker drawing?", "One side's flexibility can reduce the other side's freedom to plan", "Childcare providers control changes to the timetable", "Employees can change their shifts more easily than the company"]
+    ]
+  }
+}

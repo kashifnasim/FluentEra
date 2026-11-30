@@ -51,7 +51,7 @@ final class Progress
     public function history(Request $r)
     {
         $page = Attempt::where('user_id', $r->user()->id)->orderByDesc('created_at')->orderByDesc('id')->cursorPaginate(12);
-        $runs = AssessmentRun::where('user_id', $r->user()->id)->whereNotNull('finished_at')->orderBy('finished_at')->orderBy('id')->get(['id', 'finished_at', 'results']);
+        $runs = AssessmentRun::where('user_id', $r->user()->id)->whereNotNull('finished_at')->orderBy('finished_at')->orderBy('id')->get(['id', 'finished_at', 'results', 'learning_provider', 'bank_edition']);
 
         return ['samples' => collect($page->items())->map(fn ($a) => Attempts::view($a)), 'cursor' => $page->nextCursor()?->encode(), 'assessments' => $runs,
             'patterns' => ReviewItem::where('user_id', $r->user()->id)->whereNull('withdrawn_at')->get()->map(fn ($q) => ['pattern' => $q->pattern, 'sources' => $q->sources, 'due' => $q->due, 'stage' => $q->stage]),
