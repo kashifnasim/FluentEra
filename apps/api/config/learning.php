@@ -2,6 +2,7 @@
 
 return [
     'provider' => env('LEARNING_PROVIDER', 'fixture'),
+    'owner_id' => env('FLUENTERA_OWNER_ID'),
     'billing' => env('BILLING_MODE', 'fixture'),
     'sandbox_webhook' => env('RC_SANDBOX_AUTH'),
     'sandbox_app' => env('RC_SANDBOX_APP'),

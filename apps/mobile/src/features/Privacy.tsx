@@ -14,7 +14,7 @@ import { api, base, sessionKey } from "../lib/api";
 
 type Entitlement = {
   account_id: string;
-  mode: "fixture" | "sandbox";
+  mode: "fixture" | "sandbox" | "personal";
   tier: string;
   daily_allowance: number;
   monthly_allowance: number;
@@ -143,10 +143,10 @@ export function Privacy({
       {ent && (
         <Card>
           <Body>
-            {ent.tier === "subscriber" ? "FluentEra Plus" : "Free preview"} ·{" "}
+            {ent.tier === "owner" ? "Owner access" : ent.tier === "subscriber" ? "FluentEra Plus" : "Free preview"} ·{" "}
             {ent.mode === "fixture"
               ? "local billing simulation"
-              : "sandbox store"}
+              : ent.mode === "personal" ? "personal beta" : "sandbox store"}
           </Body>
           <Body>
             {ent.daily_allowance} practice responses per UTC day, up to{" "}
@@ -181,7 +181,7 @@ export function Privacy({
                 }
               />
             </>
-          ) : (
+          ) : ent.mode === "sandbox" ? (
             <>
               <Body>
                 Monthly sandbox subscription. Manage renewal and cancellation in
@@ -223,7 +223,7 @@ export function Privacy({
                 }
               />
             </>
-          )}
+          ) : null}
           <Button
             secondary
             label="Restore access"

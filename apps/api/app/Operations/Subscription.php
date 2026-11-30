@@ -8,13 +8,22 @@ use Illuminate\Support\Facades\DB;
 
 final class Subscription
 {
+    public static function isOwner(User $user): bool
+    {
+        return app()->environment(['local', 'testing']) && config('learning.billing') === 'personal'
+            && $user->email_verified_at !== null && $user->id === config('learning.owner_id');
+    }
+
     public static function state(User $user): array
     {
         $row = DB::table('entitlements')->where('user_id', $user->id)->where('source', config('learning.billing'))->first();
         $active = $row && CarbonImmutable::parse($row->expires_at)->isFuture();
         $tier = $active ? 'subscriber' : 'free';
 
-        return ['account_id' => $user->id, 'mode' => config('learning.billing'), 'tier' => $tier, 'expires_at' => $row?->expires_at, 'daily_allowance' => config("learning.allowance.$tier.0"), 'monthly_allowance' => config("learning.allowance.$tier.1")];
+        $owner = self::isOwner($user);
+        $allowance = $owner ? 'subscriber' : $tier;
+
+        return ['account_id' => $user->id, 'mode' => config('learning.billing'), 'tier' => $owner ? 'owner' : $tier, 'expires_at' => $row?->expires_at, 'daily_allowance' => config("learning.allowance.$allowance.0"), 'monthly_allowance' => config("learning.allowance.$allowance.1")];
     }
 
     public static function apply(string $userId, string $eventId, int $when, CarbonImmutable $expiry, string $source): void

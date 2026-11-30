@@ -80,6 +80,21 @@ final class OperationsTest extends TestCase
         $this->postJson($url, ['event' => $e])->assertUnprocessable();
     }
 
+    public function test_personal_access_requires_a_verified_allowlisted_account_on_a_development_server(): void
+    {
+        $owner = $this->learner();
+        config(['learning.billing' => 'personal', 'learning.owner_id' => $owner->id]);
+        $this->getJson('/api/v1/entitlements')->assertJsonPath('tier', 'free');
+        $owner->forceFill(['email_verified_at' => now()])->save();
+        $this->getJson('/api/v1/entitlements')->assertJsonPath('tier', 'owner')->assertJsonPath('daily_allowance', 40);
+        $this->postJson('/api/v1/billing/fixture')->assertNotFound();
+        $this->learner()->forceFill(['email_verified_at' => now()])->save();
+        $this->getJson('/api/v1/entitlements')->assertJsonPath('tier', 'free');
+        Sanctum::actingAs($owner);
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->getJson('/api/v1/entitlements')->assertJsonPath('tier', 'free');
+    }
+
     public function test_operational_report_observes_wait_and_completion_without_learner_content(): void
     {
         $user = $this->learner();

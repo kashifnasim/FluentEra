@@ -1,5 +1,9 @@
 # Implementation status
 
+## Phase 2 · November 30, 2026
+
+On `codex/fluentera-mvp`, verified owner UUIDs can receive personal-beta access in local development. Registration, recording consent, processing consent and quotas still apply. The grant test passed six assertions covering verified identity, other accounts, production and fixture billing. This Mac reports macOS 27.2.1, Command Line Tools only, zero valid signing identities and no detected USB iPhone. The [private installation and device test procedure](PERSONAL_BETA.md) covers signing and private HTTPS. Physical installation and device results are pending.
+
 ## Current acceptance · November 28, 2026
 
 The revised local fixture MVP first passed M0–M7 at e01b384. The subsequent acceptance review on `codex/fluentera-mvp` corrected assessment branching, conflicting retries, text-only practice consent and planning after partial reassessment. The [draft PR](https://github.com/kashifnasim/FluentEra/pull/1) contains the implementation and the [on-device speech decision](decisions/0001-device-speech.md).
