@@ -99,7 +99,7 @@ final class PersonalBetaTest extends TestCase
         $fake['issues'] = [];
         Http::fake(fn () => $this->response($fake));
         $instructions = [];
-        foreach (['coach-2', 'coach-3'] as $version) {
+        foreach (['coach-2', 'coach-3', 'coach-4'] as $version) {
             $path = app()->bootstrapPath('cache/testing-arm-'.bin2hex(random_bytes(8)));
             try {
                 Artisan::call('learning:evaluate', $args + ['--prompt-version' => $version, '--run-id' => $version, '--record' => $path]);
@@ -109,6 +109,9 @@ final class PersonalBetaTest extends TestCase
                 $this->assertNull($row['measurement']['invoice_nusd']);
                 $this->assertSame('completed', $row['measurement']['state']);
                 $instructions[] = Http::recorded()->last()[0]['instructions'];
+                $schema = Http::recorded()->last()[0]['text']['format']['schema'];
+                $categories = $schema['properties']['issues']['items']['properties']['category']['enum'];
+                $this->assertSame($version === 'coach-4', in_array('say_tell', $categories, true));
                 $this->assertSame(0, Artisan::call('learning:usage', ['--calls' => true, '--evaluation' => $version]));
                 $ledger = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
                 $this->assertCount(1, $ledger);
@@ -119,8 +122,10 @@ final class PersonalBetaTest extends TestCase
                 }
             }
         }
-        $this->assertNotSame(...$instructions);
-        Http::assertSentCount(2);
+        $this->assertCount(3, array_unique($instructions));
+        $this->assertStringNotContainsString('Maya and Leo', $instructions[1]);
+        $this->assertStringContainsString('Maya and Leo', $instructions[2]);
+        Http::assertSentCount(3);
     }
 
     public function test_normal_coaching_entry_uses_only_consented_text_and_meters_a_single_call(): void

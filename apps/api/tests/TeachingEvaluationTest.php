@@ -134,6 +134,39 @@ final class TeachingEvaluationTest extends TestCase
         $this->assertSame('Yesterday I worked there. These days I work here.', $feedback['corrected_text']);
     }
 
+    public function test_conversation_teacher_preserves_speaker_listener_and_uncertainty(): void
+    {
+        foreach ([
+            'Maya said Leo she might be late.' => 'Maya told Leo she might be late.',
+            'She said us that the gallery might close.' => 'She told us that the gallery might close.',
+            'Leo said her the shop was closed.' => 'Leo told her the shop was closed.',
+            'The delay could has changed their plans.' => 'The delay could have changed their plans.',
+        ] as $source => $correction) {
+            $f = FixtureCoach::validate(FixtureCoach::coach($source, 'A fresh task.'), $source);
+            $this->assertSame($correction, $f['corrected_text']);
+            $this->assertNotEmpty($f['issues'][0]['explanation']);
+            $this->assertNotSame($f['retry_prompt'], $f['transfer_prompt']);
+            $this->assertStringNotContainsString($correction, $f['transfer_prompt']);
+        }
+        foreach (['The sign reads “She said me that it rains.”', 'I said to him that I might go.', 'They told stories.', 'She said that I might stay.', 'It may have changed.'] as $valid) {
+            $this->assertNull(FixtureCoach::coach($valid, 'A fresh task.')['corrected_text']);
+        }
+        foreach (['Maya said the bus was late.', 'Maya told Leo she might be late.'] as $valid) {
+            $f = FixtureCoach::coach($valid, 'A fresh task.');
+            $this->assertNotEmpty($f['strengths']);
+            $this->assertNull($f['corrected_text']);
+        }
+        $purpose = FixtureCoach::coach('The reason I wrote was to ask whether we could wait.', 'A fresh task.');
+        $this->assertNull($purpose['corrected_text']);
+        $this->assertSame('I wrote to ask whether we could wait.', $purpose['natural_text']);
+        $ambiguous = FixtureCoach::coach('I watched a visitor with my camera.', 'A fresh task.');
+        $this->assertStringContainsString('Who had the equipment', $ambiguous['retry_prompt']);
+        $this->assertNull($ambiguous['natural_text']);
+        $variant = FixtureCoach::coach('We met at the sports centre.', 'A fresh task.');
+        $this->assertSame([], $variant['issues']);
+        $this->assertStringContainsString('centre', $variant['retry_prompt']);
+    }
+
     public function test_quoted_words_cannot_substantiate_an_accent_judgment(): void
     {
         $this->expectException(\UnexpectedValueException::class);

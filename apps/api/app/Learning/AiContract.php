@@ -11,7 +11,7 @@ final class AiContract
         return ['type' => 'object', 'properties' => $properties, 'required' => array_keys($properties), 'additionalProperties' => false];
     }
 
-    public static function schema(string $purpose): array
+    public static function schema(string $purpose, string $coachVersion = OpenAiProvider::COACH_VERSION): array
     {
         $text = ['type' => 'string'];
         $optional = ['type' => ['string', 'null']];
@@ -20,9 +20,14 @@ final class AiContract
         $pair = self::object(['initial' => $item, 'transfer' => $item]);
         $prompt = self::object(['prompt' => $text, 'transfer' => $text]);
 
+        $patterns = ['since_duration', 'past_time', 'article_sound', 'decision_collocation', 'verb_pattern', 'question_order', 'agreement', 'preposition', 'word_choice', 'word_order', 'other'];
+        if ($coachVersion === 'coach-4') {
+            array_push($patterns, 'say_tell', 'possible_past');
+        }
+
         return match ($purpose) {
             'coach' => self::object(['strengths' => $strings, 'issues' => ['type' => 'array', 'items' => self::object([
-                'excerpt' => $text, 'category' => ['type' => 'string', 'enum' => ['since_duration', 'past_time', 'article_sound', 'decision_collocation', 'verb_pattern', 'question_order', 'agreement', 'preposition', 'word_choice', 'word_order', 'other']],
+                'excerpt' => $text, 'category' => ['type' => 'string', 'enum' => $patterns],
                 'correction' => $text, 'explanation' => $text])], 'natural_text' => $optional,
                 'articulate_text' => $optional, 'framework' => $optional, 'retry_prompt' => $text, 'transfer_prompt' => $text, 'evidence_limitations' => $strings]),
             'assess' => self::object(['decision' => ['type' => 'string', 'enum' => ['supported', 'omission', 'unknown']], 'excerpt' => $optional, 'observation' => $text]),

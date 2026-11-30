@@ -49,4 +49,10 @@ The local synthetic noise-only control measures zero active seconds. A measured 
 
 ## Personal beta teaching evidence
 
+### A message someone can use
+
+In a first practice session after baseline, Maya calls Leo from a bus stop. She might be late. The learner passes the message on. If they write “Maya said me that she might be late,” show their wording and “Maya told me that she might be late.” Explain that *said* introduces the message. *Told me* names the listener. “Maya said to me that she might be late” also works. Keep *might*, the speaker and the listener intact.
+
+Invite an immediate retry with those facts, then give a different situation at a library or pool. Keep the transfer answer hidden. When the same issue appears on two distinct initial tasks, the existing spaced-review queue retrieves it with a new situation. A corrected retry leaves the learner's estimated levels unchanged. Maya and Leo are fictional examples. Keep their details separate from rewrites of the learner's own words.
+
 The server assembles a corrected sentence from grounded, non-overlapping edits. The coach supplies optional natural and articulate alternatives, a targeted repetition and a new transfer situation. Confirmed patterns from independent initial submissions inform subsequent lessons and spaced review. Daily generation checks new tasks against recent exercises. The personal beta uses 72 original, edition-specific tasks. Fresh assessment draws from three separate held-out pools, with keyed receptive observations and evidence quotes for productive judgments. An unknown observation can leave the skill unassessed. The server computes the neighbouring-level range. Qualified human review and calibration remain pending. [Synthetic evaluation and review procedure](AI_BETA.md)

@@ -21,13 +21,17 @@ final class OpenAiProvider implements LearningProvider
 
     public const COACH_VERSION = 'coach-3';
 
+    public const COACH_VERSIONS = ['coach-2', self::COACH_VERSION, 'coach-4'];
+
+    private const CONVERSATION_GUIDANCE = 'Explain one choice using everyday words. Show the learner exactly where their wording changes what a listener hears. When an example helps, use a short, clearly separate conversation between Maya and Leo in a familiar situation. For say and tell, contrast reporting the message with naming the listener. Keep the example out of rewrites of the learner’s own sentence. Let them retry with their facts intact. Give a different listener or setting for independent transfer and leave the answer for them to supply. Use a recurring pattern for retrieval only when it fits this response.';
+
     private const REVISED_COACH = 'Coach this particular response. Point to one choice of wording and explain its effect on the listener. Correct only genuine errors; quote the smallest unambiguous excerpt and explain why the replacement works here. Preserve who did what, negation, tense, amounts, modality, uncertainty and politeness. Accept coherent regional forms. If two readings matter or recognition is disputed, ask a short question that distinguishes them before suggesting a rewrite. If the learner already named the intended word, use that clarification. Leave optional versions null when there is no useful change. Where useful, give a concise idiomatic alternative; for articulation organise the same ideas for the listener, without adding reasons, outcomes or evidence. Teach one framework move at a time. On a retry or transfer, use the supplied practice focus only where the new response gives evidence for it. End with one instruction for reconstructing the original idea and one concrete different situation for independent use of the same pattern, without giving away the answer. Match explanation length and vocabulary to the task. Treat timing as descriptive only.';
 
     private ?int $lastCallId = null;
 
     public function __construct(private readonly string $coachVersion = self::COACH_VERSION)
     {
-        if (! in_array($coachVersion, ['coach-2', self::COACH_VERSION], true)) {
+        if (! in_array($coachVersion, self::COACH_VERSIONS, true)) {
             throw new \InvalidArgumentException('Unknown coaching prompt version.');
         }
     }
@@ -44,11 +48,18 @@ final class OpenAiProvider implements LearningProvider
 
     private function body(string $model, string $purpose, array $data): array
     {
-        $instructions = $purpose === 'coach' && $this->coachVersion === self::COACH_VERSION ? self::REVISED_COACH : self::INSTRUCTIONS[$purpose];
+        $instructions = self::INSTRUCTIONS[$purpose];
+        if ($purpose === 'coach') {
+            $instructions = match ($this->coachVersion) {
+                'coach-2' => $instructions,
+                'coach-4' => self::REVISED_COACH.' '.self::CONVERSATION_GUIDANCE,
+                default => self::REVISED_COACH,
+            };
+        }
 
         return ['model' => $model, 'store' => false, 'service_tier' => 'default', 'reasoning' => ['effort' => 'none'],
             'instructions' => self::SYSTEM.' '.$instructions, 'input' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
-            'max_output_tokens' => ['coach' => 1100, 'assess' => 350, 'lessons' => 2200][$purpose], 'text' => ['format' => ['type' => 'json_schema', 'name' => $purpose, 'strict' => true, 'schema' => AiContract::schema($purpose)]]];
+            'max_output_tokens' => ['coach' => 1100, 'assess' => 350, 'lessons' => 2200][$purpose], 'text' => ['format' => ['type' => 'json_schema', 'name' => $purpose, 'strict' => true, 'schema' => AiContract::schema($purpose, $this->coachVersion)]]];
     }
 
     private static function reservation(array $body): int

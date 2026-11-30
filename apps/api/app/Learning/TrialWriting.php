@@ -4,6 +4,9 @@ namespace App\Learning;
 
 final class TrialWriting
 {
+    // Keep slot 1 available to previously saved plans. New day-two plans use the conversation.
+    public const PASS_ON_NEWS = 14;
+
     private const MOVES = [
         'Use a short sentence naming one useful detail.',
         'Include a concrete arrangement and what the reader should do next.',

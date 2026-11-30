@@ -10,6 +10,18 @@ use Illuminate\Support\Facades\DB;
 final class Review
 {
     private const PROMPTS = [
+        'say_tell' => [
+            ['Yesterday Maya ___ Leo the shop was closed. Choose said or told.', 'told'],
+            ['At breakfast Leo ___ that the train was early. Choose said or told.', 'said'],
+            ['Please ___ the new volunteer where to leave the keys. Choose say or tell.', 'tell'],
+            ['What did Maya ___ to the driver? Choose say or tell.', 'say'],
+        ],
+        'possible_past' => [
+            ['The spare key might ___ fallen behind the desk. Choose have or has.', 'have'],
+            ['The driver may ___ missed the turning. Choose have or has.', 'have'],
+            ['The shop could ___ closed early. Choose have or has.', 'have'],
+            ['The ticket might ___ arrived yesterday. Choose have or has.', 'have'],
+        ],
         'past_negative' => [
             ['We did not ___ the bus. Use take.', 'take'], ['I did not ___ the sign. Use see.', 'see'], ['They did not ___ early. Use leave.', 'leave'], ['She did not ___ the shop. Use find.', 'find'],
         ],

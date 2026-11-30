@@ -10,6 +10,8 @@ You can rehearse the workflow with fixtures and no provider spend. For a persona
 
 ## The sessions
 
+On day 2, new fixture writing plans also ask you to pass on Maya's message to a friend. Notice how you introduce the message and who heard it. Keep “might” if the bus delay is uncertain. On a later retry or transfer, check whether you could keep that distinction on your own.
+
 On practice days use about three minutes for a due review or unaided recall, five for the featured speaking activity, five for listening and reading, five for writing and two to note one next action. Move time toward the skill Today prioritises. Try the task once before playing a model. In feedback, choose one correction or optional alternative, then use **Retry this pattern**. Use the transfer action for a different situation. A second attempt with help is practice evidence.
 
 | Day | Featured activity | What to listen or look for |

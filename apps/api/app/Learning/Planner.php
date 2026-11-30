@@ -70,9 +70,10 @@ final class Planner
                     $level = Bank::LEVELS[min($target, $ranks[$s] < 0 ? 2 : $ranks[$s] + 1)];
                     $levels[$s] = $level;
                     $session = max(0, $elapsed ?? $rotation) % 14;
+                    $writingSlot = $elapsed > 0 && $session === 1 ? TrialWriting::PASS_ON_NEWS : $session;
                     $tasks[] = match ($s) {
                         'speaking' => Workshop::scheduled($rotation, $elapsed, $user->id.$date),
-                        'writing' => "writing.$session.$level",
+                        'writing' => "writing.$writingSlot.$level",
                         default => $elapsed > 0 ? "briefing.$session.$s.$level" : "$pool.$s.$level",
                     };
                 }

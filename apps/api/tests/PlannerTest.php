@@ -74,6 +74,10 @@ final class PlannerTest extends TestCase
         $initialEvidence = $this->postJson("/api/v1/assessments/$baseline/finish")->assertOk()->json('results');
         $this->travel(1)->days();
         $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        $writing = collect($plan['tasks'])->firstWhere('skill', 'writing');
+        $this->assertStringStartsWith('writing.14.', $writing['id']);
+        $this->assertStringContainsString('Maya calls Leo', Practice::item($writing['id'])['prompt']);
+        $this->assertStringContainsString('community room', Practice::item('writing.1.A2')['prompt']);
         foreach ($plan['tasks'] as $task) {
             $root = null;
             foreach (['initial', 'retry', 'transfer'] as $phase) {
@@ -124,7 +128,7 @@ final class PlannerTest extends TestCase
         foreach (json_decode(file_get_contents(resource_path('curriculum/trial-writing.json')), true, flags: JSON_THROW_ON_ERROR) as $pair) {
             array_push($trial, ...$pair);
         }
-        $this->assertCount(196, $trial);
+        $this->assertCount(198, $trial);
         $this->assertSame([], array_intersect($heldOut, array_map(fn ($text) => Str::lower(Str::squish($text)), $trial)));
     }
 
@@ -205,6 +209,33 @@ final class PlannerTest extends TestCase
         $this->assertDatabaseCount('review_answers', 1);
         $this->travel(3)->days();
         $this->assertNotSame($prompt['prompt_id'], $this->getJson('/api/v1/reviews')->json('reviews.0.prompt_id'));
+    }
+
+    public function test_reporting_news_keeps_the_message_through_retry_transfer_and_later_retrieval(): void
+    {
+        $user = User::create(['email' => 'messages@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true]])->save();
+        Sanctum::actingAs($user);
+        $attempt = fn ($task, $phase, $answer, $parent = null) => $this->postJson('/api/v1/attempts', [
+            'task' => $task, 'phase' => $phase, 'answer' => $answer, 'parent_id' => $parent, 'request_id' => (string) Str::uuid(),
+        ])->assertOk()->assertJsonPath('state', 'completed');
+        $task = 'writing.14.A2';
+        $original = $attempt($task, 'initial', 'Maya said me that her bus might be late.')
+            ->assertJsonPath('feedback.corrected_text', 'Maya told me that her bus might be late.')
+            ->assertJsonPath('feedback.issues.0.category', 'say_tell')->json();
+        $this->assertArrayNotHasKey('score', $original['feedback']);
+        $attempt($task, 'retry', 'Maya said to me that her bus might be late.', $original['id'])
+            ->assertJsonPath('feedback.issues', []);
+        $fresh = $attempt($task, 'transfer', 'Leo told Maya that the library would close early.', $original['id'])->json();
+        $this->assertSame($original['feedback']['transfer_prompt'], $fresh['prompt']);
+        $this->assertNotSame($original['prompt'], $fresh['prompt']);
+        $attempt('practice.writing.B1', 'initial', 'She said us that the shop might close.');
+        $this->travel(1)->days();
+        $due = $this->getJson('/api/v1/reviews')->assertOk()->assertJsonPath('reviews.0.recurring', true)->json('reviews.0');
+        $this->postJson('/api/v1/reviews/'.$due['id'], ['prompt_id' => $due['prompt_id'], 'answer' => 'told'])->assertOk();
+        $this->travel(3)->days();
+        $this->getJson('/api/v1/reviews')->assertJsonPath('reviews.0.prompt_id', 'say_tell.1');
+        $this->assertDatabaseCount('assessment_runs', 0);
     }
 
     public function test_due_review_fits_the_time_budget_and_skipping_records_no_evidence(): void

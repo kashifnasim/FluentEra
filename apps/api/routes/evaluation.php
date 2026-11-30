@@ -15,7 +15,7 @@ Artisan::command('learning:evaluate {--live} {--preview : Calculate the reservat
     $preview = $this->option('preview');
     $model = $this->option('model');
     $version = $this->option('prompt-version') ?? OpenAiProvider::COACH_VERSION;
-    if (($live || $preview) && (! isset(AiMeter::RATES[$model]) || ! in_array($version, ['coach-2', OpenAiProvider::COACH_VERSION], true))) {
+    if (($live || $preview) && (! isset(AiMeter::RATES[$model]) || ! in_array($version, OpenAiProvider::COACH_VERSIONS, true))) {
         $this->error('Choose a supported model snapshot and coaching prompt.');
 
         return 2;
