@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import {
+  Keyboard,
   Pressable,
   Text,
   TextInput,
@@ -25,6 +26,8 @@ export function Page({
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: paper }}>
       <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardDismissMode="on-drag"
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={s.page}
       >
@@ -96,15 +99,34 @@ export function Field({
   secure?: boolean;
   multiline?: boolean;
 }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 5 }}>
-      <Text style={s.label}>{label}</Text>
+      <View style={multiline && s.fieldHeading}>
+        <Text style={[s.label, multiline && { flex: 1 }]}>{label}</Text>
+        {multiline && focused && (
+          <Pressable
+            accessibilityLabel="Done editing"
+            accessibilityRole="button"
+            testID={id ? id + "-done" : undefined}
+            style={s.editDone}
+            onPress={() => {
+              Keyboard.dismiss();
+              setFocused(false);
+            }}
+          >
+            <Text style={[s.label, { color: teal }]}>Done editing</Text>
+          </Pressable>
+        )}
+      </View>
       <TextInput
         testID={id}
         accessibilityLabel={label}
         style={[s.field, multiline && { minHeight: 104 }]}
         value={value}
         onChangeText={onChange}
+        onFocus={multiline ? () => setFocused(true) : undefined}
+        onBlur={multiline ? () => setFocused(false) : undefined}
         autoCapitalize={multiline ? "sentences" : "none"}
         autoCorrect={multiline}
         secureTextEntry={secure}
@@ -188,6 +210,19 @@ const s = StyleSheet.create({
   },
   secondary: { backgroundColor: "#e4ebe4" },
   buttonText: { color: "white", fontSize: 16, fontWeight: "600" },
+  fieldHeading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 48,
+  },
+  editDone: {
+    minHeight: 48,
+    paddingHorizontal: 12,
+    justifyContent: "center",
+    borderRadius: 12,
+    backgroundColor: "#e4ebe4",
+  },
   field: {
     backgroundColor: "white",
     borderWidth: 1,

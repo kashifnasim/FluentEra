@@ -56,6 +56,34 @@ test("denied microphone permits skipping and preserves the assessment hub", asyn
     await screen.findByRole("button", { name: "speaking · finished" }),
   ).toBeDisabled();
 });
+test("writing can dismiss the keyboard and submit the same multiline answer", async () => {
+  api.mockResolvedValue({ id: "draft", state: "queued" });
+  await render(
+    <Session
+      processingEnabled
+      task={{
+        id: "writing.12.B1",
+        skill: "writing",
+        prompt: "Explain the change.",
+      }}
+      plan="plan"
+      back={jest.fn()}
+    />,
+  );
+  const field = screen.getByTestId("writing-response");
+  await fireEvent(field, "focus");
+  const answer = "We open earlier tomorrow.\nPlease come before noon.";
+  await fireEvent.changeText(field, answer);
+  await fireEvent.press(screen.getByRole("button", { name: "Done editing" }));
+  expect(screen.queryByRole("button", { name: "Done editing" })).toBeNull();
+  expect(screen.getByDisplayValue(answer)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByRole("button", { name: "Get feedback" }));
+  expect(api).toHaveBeenCalledWith(
+    "/attempts",
+    "POST",
+    expect.objectContaining({ answer }),
+  );
+});
 test("daily comprehension reveals its explanation after submission and supports retry", async () => {
   api.mockResolvedValue({
     id: "sample",

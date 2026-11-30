@@ -19,12 +19,25 @@ appId: com.fluentera.dev
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I go to work."
+- tapOn:
+    id: "writing-response-done"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "writing-response-done"
+    timeout: 15000
+- waitForAnimationToEnd
 - scrollUntilVisible:
-    element: "Get feedback"
+    element:
+      id: "practice-submit"
+      enabled: true
     direction: DOWN
     visibilityPercentage: 100
+    centerElement: true
 - waitForAnimationToEnd
-- tapOn: "Get feedback"
+- tapOn:
+    id: "practice-submit"
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "Your feedback"
     timeout: 20000
@@ -55,12 +68,25 @@ appId: com.fluentera.dev
 - tapOn:
     id: "writing-response"
 - inputText: "Yesterday I went to work."
+- tapOn:
+    id: "writing-response-done"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "writing-response-done"
+    timeout: 15000
+- waitForAnimationToEnd
 - scrollUntilVisible:
-    element: "Get feedback"
+    element:
+      id: "practice-submit"
+      enabled: true
     direction: DOWN
     visibilityPercentage: 100
+    centerElement: true
 - waitForAnimationToEnd
-- tapOn: "Get feedback"
+- tapOn:
+    id: "practice-submit"
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible: "Your feedback"
     timeout: 20000
