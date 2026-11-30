@@ -12,8 +12,10 @@ final class Practice
         if (str_starts_with($task, 'day.')) {
             return DailyLessons::item($task, $phase, $owner, $plan);
         }
-        if (preg_match('/^workshop\.(\d+)$/D', $task, $match)) {
-            return Workshop::item((int) $match[1], $phase);
+        if (preg_match('/^workshop\.(\d+)(?:\.([a-f0-9]{16}))?$/D', $task, $match)) {
+            abort_if(isset($match[2]) && $match[1] !== '7', 422);
+
+            return Workshop::item((int) $match[1], $phase, $match[2] ?? null);
         }
         if ($task === 'duration-speaking') {
             return ['id' => $task, 'skill' => 'speaking', 'level' => null, 'descriptor' => 'Explain a duration', 'prompt' => $phase === 'transfer' ? 'Tell a new colleague how long you have studied a subject.' : 'Tell a neighbour how long you have lived somewhere.', 'transfer' => 'Tell a new colleague how long you have studied a subject.'];

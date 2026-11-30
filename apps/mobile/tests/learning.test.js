@@ -77,6 +77,7 @@ test("daily comprehension reveals its explanation after submission and supports 
   await fireEvent.press(
     screen.getByRole("button", { name: "Retry this pattern" }),
   );
+  expect(screen.getByText("Read again.")).toBeOnTheScreen();
   expect(screen.getByRole("button", { name: "Garden" })).toBeOnTheScreen();
 });
 test("Today recovers from an offline load and opens the persisted plan task", async () => {
@@ -95,6 +96,7 @@ test("Today recovers from an offline load and opens the persisted plan task", as
       : {
           id: "p",
           minutes: 20,
+          has_baseline: false,
           local_date: "2026-11-28",
           tasks: [{ ...reading, minutes: 5, done: false }],
         },
@@ -103,6 +105,9 @@ test("Today recovers from an offline load and opens the persisted plan task", as
   await fireEvent.press(
     await screen.findByRole("button", { name: "Start reading" }),
   );
+  expect(
+    screen.getByRole("button", { name: "Start or resume your baseline" }),
+  ).toBeOnTheScreen();
   expect(openTask).toHaveBeenCalledWith(
     expect.objectContaining({ id: reading.id }),
     "p",
@@ -291,7 +296,16 @@ test.each([true, false])(
 test("productive assessment can be skipped when external processing is off", async () => {
   await render(
     <Diagnostic
-      initial={{ id: "run", next: { writing: { skill: "writing", id: "one", prompt: "Describe a change." } } }}
+      initial={{
+        id: "run",
+        next: {
+          writing: {
+            skill: "writing",
+            id: "one",
+            prompt: "Describe a change.",
+          },
+        },
+      }}
       owner="synthetic"
       recordingEnabled={false}
       processingEnabled={false}
@@ -300,7 +314,9 @@ test("productive assessment can be skipped when external processing is off", asy
     />,
   );
   await fireEvent.press(screen.getByRole("button", { name: "writing" }));
-  expect(screen.getByText(/Allow sending learning data to OpenAI/)).toBeOnTheScreen();
+  expect(
+    screen.getByText(/Allow sending learning data to OpenAI/),
+  ).toBeOnTheScreen();
   expect(screen.queryByRole("button", { name: "Submit response" })).toBeNull();
   expect(screen.getByRole("button", { name: "Skip this skill" })).toBeEnabled();
   expect(api).not.toHaveBeenCalled();

@@ -4,6 +4,7 @@ namespace Tests;
 
 use App\Learning\Bank;
 use App\Learning\Planner;
+use App\Learning\Practice;
 use App\Models\ReviewItem;
 use App\Models\User;
 use Carbon\Carbon;
@@ -34,6 +35,29 @@ final class PlannerTest extends TestCase
             $skills = array_merge($skills, array_column($l['tasks'], 'skill'));
         }$this->assertCount(4, array_unique($skills));
         $this->assertDatabaseCount('daily_plans', 7);
+    }
+
+    public function test_post_baseline_curriculum_survives_dst_and_reopens_the_same_workshop(): void
+    {
+        $user = User::create(['email' => 'trial@example.test', 'password' => 'synthetic-pass']);
+        $user->forceFill(['profile' => ['adult' => true, 'ai' => true, 'timezone' => 'America/Edmonton', 'minutes' => 20]])->save();
+        Sanctum::actingAs($user);
+        $start = Carbon::parse('2026-10-29 21:30', 'America/Edmonton');
+        $this->travelTo($start);
+        $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('has_baseline', false);
+        $id = $this->postJson('/api/v1/assessments')->assertOk()->json('id');
+        $this->postJson("/api/v1/assessments/$id/finish")->assertOk();
+        $this->getJson('/api/v1/daily-plans/today')->assertJsonPath('has_baseline', true);
+        foreach ([11, 12, 8, 9, 2, 10, 7, 0, 1, 6, 4, 5, 3] as $offset => $index) {
+            $this->travelTo($start->copy()->addDays($offset + 1));
+            $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+            $speaking = collect($plan['tasks'])->firstWhere('skill', 'speaking');
+            $this->assertMatchesRegularExpression($index === 7 ? '/^workshop\.7\.[0-9a-f]{16}$/' : "/^workshop\\.$index$/", $speaking['id']);
+            $item = Practice::item($speaking['id']);
+            $this->assertSame($item['prompt'], $speaking['prompt']);
+            $this->assertNotSame($item['prompt'], $item['transfer']);
+            $this->assertSame($plan, $this->getJson('/api/v1/daily-plans/today')->json());
+        }
     }
 
     #[TestWith([0])]

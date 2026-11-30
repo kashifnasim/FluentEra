@@ -583,6 +583,9 @@
                         "$ref": "#/components/schemas/Task"
                       }
                     },
+                    "has_baseline": {
+                      "type": "boolean"
+                    },
                     "reassess_after": {
                       "anyOf": [
                         {

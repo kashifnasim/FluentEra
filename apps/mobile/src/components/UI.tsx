@@ -40,6 +40,13 @@ export function Page({
 export function Body({ children }: { children: ReactNode }) {
   return <Text style={s.body}>{children}</Text>;
 }
+export function Heading({ children }: { children: ReactNode }) {
+  return (
+    <Text accessibilityRole="header" style={[s.body, { fontWeight: "700" }]}>
+      {children}
+    </Text>
+  );
+}
 export function Card({ children }: { children: ReactNode }) {
   return <View style={s.card}>{children}</View>;
 }

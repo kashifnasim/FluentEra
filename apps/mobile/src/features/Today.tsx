@@ -16,6 +16,7 @@ type Review = {
 type Plan = {
   review?: (Review & { done: boolean }) | null;
   review_minutes?: number;
+  has_baseline?: boolean;
   reassess_after?: string;
   id: string;
   minutes: number;
@@ -86,6 +87,18 @@ export function Today({
   return (
     <Page title="Today">
       <Body>{profile.goal}</Body>
+      <Button
+        secondary
+        label={
+          plan?.has_baseline === false
+            ? "Start or resume your baseline"
+            : "Skill diagnostic and reassessment"
+        }
+        disabled={busy}
+        onPress={() =>
+          run(async () => assess(await api<Run>("/assessments", "POST")))
+        }
+      />
       {failure ? (
         <>
           <Body>{failure}</Body>
@@ -192,14 +205,6 @@ export function Today({
       {status}
       <Button
         secondary
-        label="Skill diagnostic and reassessment"
-        disabled={busy}
-        onPress={() =>
-          run(async () => assess(await api<Run>("/assessments", "POST")))
-        }
-      />
-      <Button
-        secondary
         label="History and progress"
         onPress={() => seeHistory(true)}
       />
@@ -244,7 +249,10 @@ function Timeline({ back }: { back: () => void }) {
       {data?.assessments.map((a) => (
         <Card key={a.id}>
           <Body>
-            {a.learning_provider === "fixture" ? "Fixture assessment" : "Assessment"} · {new Date(a.finished_at).toLocaleDateString()}
+            {a.learning_provider === "fixture"
+              ? "Fixture assessment"
+              : "Assessment"}{" "}
+            · {new Date(a.finished_at).toLocaleDateString()}
           </Body>
           {skills.map((s) => (
             <Body key={s}>

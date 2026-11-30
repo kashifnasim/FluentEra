@@ -1,5 +1,15 @@
 # Implementation status
 
+## Phase 3 · November 30, 2026
+
+### Curriculum and learner journey
+
+On `codex/fluentera-mvp`, finishing the baseline anchors the next thirteen local dates of speaking practice. The first week includes all seven techniques. Each framework has a worked example, first attempt and different transfer situation. The three-word story now uses a stable set of words for each learner and day. Existing saved plans reopen with their original tasks. Today surfaces the baseline action. Feedback has accessible section headings, and retries reopen the original task with its coaching cue. Transfer hides the earlier model answer. External coaching receives the attempt phase, response source and eligible prior focus.
+
+- API: `cd apps/api && vendor/bin/pint --test && composer test` passed 49 tests and 1,592 assertions on PHP 8.4. The trial sequence test crosses the Edmonton daylight-saving transition and reopens every plan.
+- Mobile: `cd apps/mobile && npm run lint && npm run typecheck && npm test && CI=1 EXPO_NO_TELEMETRY=1 npm run bundle` passed, including 23 Jest tests and an iOS Release JavaScript export. These checks exercised baseline discovery, retry guidance and navigation in the test renderer.
+- Physical preflight: `scripts/ios-personal --check` reported missing full Xcode/iPhoneOS SDK, Apple Development signing identity, CocoaPods and private HTTPS configuration. Pairing requires Xcode for verification. One mobile branch push requests the outstanding hosted simulator check. The live teaching study still requires model and spend approval.
+
 ## Phase 2 · November 30, 2026
 
 **Personal beta implementation and verification.** On `codex/fluentera-mvp`, the external adapter requires explicit enablement. The queue rechecks provider identity and consent, debug mode prevents live transmission, and the ledger keeps attributable charges when assessment validation rolls back. A generated plan compares the initial and transfer activities with the owner’s three recent generated plans. Exact repeated openings are rejected. Engineering checks covered all 144 Bank items across held-out and practice pools, distinct task/stimulus combinations, keyed answers and listening assets. A subsequent content read found that the original productive pools reused a common prompt and anchor structure. The `personal-2` edition now has 72 distinct original tasks across the four skills, including 18 new listening recordings. New runs and adaptive plan evidence are scoped by provider and edition. Prior fixture results remain accessible and labelled. All 18 audio assets decoded with ffmpeg. The edition migration and PostgreSQL restore passed. Independent educator review of the items and proficiency estimates is pending.

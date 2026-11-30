@@ -71,6 +71,7 @@ final class CoachAttempt implements ShouldQueue
                     $source = $text ? 'synthetic audio fixture' : 'unavailable';
                 }
             }
+            $original = $a->parent_id ? Attempt::where('user_id', $user->id)->where('task', $a->task)->findOrFail($a->parent_id) : null;
             if (isset($item['options'])) {
                 $feedback = Practice::comprehension($item, $text);
             } else {
@@ -79,6 +80,9 @@ final class CoachAttempt implements ShouldQueue
                     $framework = $a->skill === 'speaking' && str_contains($item['descriptor'], ' · ') ? $item['descriptor'] : null;
                     $raw = app(LearningProvider::class)->coach($user, "$a->id/$a->runs", $text, [
                         'skill' => $a->skill, 'task' => $a->prompt, 'target_ability' => $item['descriptor'], 'practice_level' => $item['level'] ?? null,
+                        'phase' => $a->phase, 'response_source' => $source ?? 'learner-entered',
+                        'practice_focus' => $original && $original->learning_provider === $a->learning_provider && empty($original->feedback['transcript_flagged_at'])
+                            ? $original->feedback['retry_prompt'] : null,
                         'goal' => $user->settings()['goal'], 'transfer' => $item['transfer'], 'framework' => $framework, 'timing' => $observations,
                         'recurring_patterns' => ReviewItem::where('user_id', $user->id)->whereNull('withdrawn_at')->get()->filter(fn ($r) => count($r->sources) > 1)->pluck('pattern')->take(5)->values()->all(),
                     ]);
@@ -97,8 +101,7 @@ final class CoachAttempt implements ShouldQueue
                     return;
                 }
             }
-            if ($a->parent_id) {
-                $original = Attempt::where('user_id', $user->id)->findOrFail($a->parent_id);
+            if ($original) {
                 $feedback['transfer_prompt'] = $original->feedback['transfer_prompt'];
             }
             if ($a->skill === 'speaking') {

@@ -50,6 +50,9 @@ final class Planner
                 $assessments = $finished->get();
                 $latest = $assessments->first();
                 $ranks = self::skillRanks($assessments);
+                $baseline = $assessments->firstWhere('pool', 'diagnostic');
+                $baselineDay = $baseline?->finished_at->copy()->setTimezone($p['timezone'])->startOfDay();
+                $elapsed = $baselineDay ? (int) $baselineDay->diffInDays($day->copy()->startOfDay(), false) : null;
                 $rotation = $day->dayOfYear;
                 $ordered = Bank::SKILLS;
                 usort($ordered, function ($a, $b) use ($ranks, $rotation, $p) {
@@ -66,7 +69,7 @@ final class Planner
                 foreach ($skills as $s) {
                     $level = Bank::LEVELS[min($target, $ranks[$s] < 0 ? 2 : $ranks[$s] + 1)];
                     $levels[$s] = $level;
-                    $tasks[] = $s === 'speaking' ? 'workshop.'.($rotation % count(Workshop::LESSONS)) : "$pool.$s.$level";
+                    $tasks[] = $s === 'speaking' ? Workshop::scheduled($rotation, $elapsed, $user->id.$date) : "$pool.$s.$level";
                 }
                 $review = null;
                 foreach (ReviewItem::where('user_id', $user->id)->where('due', '<=', $date)->orderBy('due')->orderBy('id')->get() as $dueItem) {
@@ -114,7 +117,7 @@ final class Planner
 
             $due = $latest && $latest->pool !== 'checkpoint' && ($latest->finished_at->copy()->addWeeks(2)->isPast() || Attempt::where('user_id', $user->id)->where('created_at', '>', $latest->finished_at)->where('phase', 'initial')->where('state', 'completed')->distinct()->count('task') >= 6);
 
-            return ['review' => $review, 'review_minutes' => $reviewMinutes, 'reassess_after' => $due ? $latest->id : null, 'id' => $plan->id, 'local_date' => $date, 'minutes' => $minutes, 'tasks' => $tasks, 'goal' => $p['goal'], 'interests' => $p['interests']];
+            return ['has_baseline' => (bool) $latest, 'review' => $review, 'review_minutes' => $reviewMinutes, 'reassess_after' => $due ? $latest->id : null, 'id' => $plan->id, 'local_date' => $date, 'minutes' => $minutes, 'tasks' => $tasks, 'goal' => $p['goal'], 'interests' => $p['interests']];
         });
     }
 }

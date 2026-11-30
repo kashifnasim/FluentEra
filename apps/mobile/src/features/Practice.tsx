@@ -1,7 +1,15 @@
 import type { SpeechObservation } from "../lib/speech";
 import { useEffect, useState } from "react";
 import { randomUUID } from "expo-crypto";
-import { Page, Body, Button, Field, Card, useAction } from "../components/UI";
+import {
+  Page,
+  Body,
+  Button,
+  Field,
+  Card,
+  Heading,
+  useAction,
+} from "../components/UI";
 import { Playback } from "../components/Playback";
 import { Recorder, Measures, Speak } from "./Recorder";
 import { api, base } from "../lib/api";
@@ -68,6 +76,7 @@ export function Session({
     [root, setRoot] = useState(""),
     [phase, setPhase] = useState("initial"),
     [targetPrompt, setTargetPrompt] = useState(task.transfer),
+    [retryCue, setRetryCue] = useState(""),
     [text, write] = useState(""),
     [observation, observe] = useState<SpeechObservation | null>(null),
     [recording, attach] = useState(""),
@@ -147,11 +156,16 @@ export function Session({
     if (p === "transfer") {
       setTargetPrompt(sample.feedback.transfer_prompt);
     } else {
-      const original =
-        sample.phase === "transfer" && sample.parent_id
-          ? await api<Sample>("/attempts/" + sample.parent_id)
-          : sample;
+      const original = sample.parent_id
+        ? await api<Sample>("/attempts/" + sample.parent_id)
+        : sample;
       setTargetPrompt(original.prompt ?? task.prompt);
+      setRetryCue(
+        original.feedback?.transcript_flagged_at ||
+          sample.feedback.transcript_flagged_at
+          ? ""
+          : (original.feedback?.retry_prompt ?? ""),
+      );
     }
     setPhase(p);
     setSample(null);
@@ -246,6 +260,7 @@ export function Session({
                       : "AI coach · " + f.provider}
                 </Body>
               )}
+              {f.strengths.length > 0 && <Heading>What worked</Heading>}
               {f.strengths.map((v) => (
                 <Body key={v}>{v}</Body>
               ))}
@@ -255,6 +270,7 @@ export function Session({
               <Speak text={f.corrected_text} label="Hear corrected sentence" />
             )}
             {f.explanation && <Body>{f.explanation}</Body>}
+            {f.issues.length > 0 && <Heading>What to change</Heading>}
             {f.issues.map((i) => (
               <Card key={i.excerpt}>
                 <Body>
@@ -274,6 +290,7 @@ export function Session({
             {f.evidence_limitations.map((v) => (
               <Body key={v}>{v}</Body>
             ))}
+            <Heading>Try it again</Heading>
             <Body>{f.retry_prompt}</Body>
             <Button
               label="Retry this pattern"
@@ -330,6 +347,7 @@ export function Session({
       <Card>
         <Body>{item.descriptor}</Body>
         <Body>{phase === "initial" ? item.prompt : targetPrompt}</Body>
+        {phase === "retry" && !!retryCue && <Body>{retryCue}</Body>}
       </Card>
       {task.picture && phase !== "transfer" && (
         <Image
@@ -339,7 +357,7 @@ export function Session({
           source={{ uri: base.replace(/\/api\/v1\/?$/, "") + task.picture }}
         />
       )}
-      {(task.example || task.model_audio) && (
+      {phase !== "transfer" && (task.example || task.model_audio) && (
         <>
           {task.example ? (
             <Speak text={task.example} label="Listen to a model answer" />

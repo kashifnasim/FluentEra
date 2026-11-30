@@ -13,9 +13,6 @@ final class DailyLessons
         $profile = $user->settings();
         $speaking = current(array_filter($seeds, fn ($id) => str_starts_with($id, 'workshop.')));
         $technique = Practice::item($speaking);
-        if ($speaking === 'workshop.7') {
-            $technique['prompt'] = 'Tell an original story using these three words: '.Workshop::storyWords($user->id.$date).'.';
-        }
         $recent = [];
         $history = DailyPlan::where('user_id', $user->id)->where('local_date', '<', $date)->whereNotNull('lessons')->latest('local_date')->limit(3)->get(['lessons']);
         foreach ($history as $plan) {

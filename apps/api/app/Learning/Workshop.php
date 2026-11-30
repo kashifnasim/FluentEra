@@ -20,6 +20,18 @@ final class Workshop
         ['Talk to yourself', 'Narrate the choices you make as you work through a familiar activity.', 'Talk yourself through getting ready for a visitor. Say what you do and why.', 'Talk yourself through preparing for an early journey.'],
     ];
 
+    // The first seven sessions after baseline use seven different speaking techniques.
+    private const AFTER_BASELINE = [11, 12, 8, 9, 2, 10, 7, 0, 1, 6, 4, 5, 3];
+
+    public static function scheduled(int $calendarDay, ?int $daysAfterBaseline, string $seed): string
+    {
+        $index = $daysAfterBaseline > 0
+            ? self::AFTER_BASELINE[($daysAfterBaseline - 1) % count(self::AFTER_BASELINE)]
+            : $calendarDay % count(self::LESSONS);
+
+        return 'workshop.'.$index.($index === 7 ? '.'.substr(hash('sha256', $seed), 0, 16) : '');
+    }
+
     public static function storyWords(string $seed): string
     {
         $words = ['lantern', 'ticket', 'scarf', 'window', 'key', 'basket', 'map', 'bicycle', 'letter', 'bridge', 'camera', 'shell', 'bell', 'book', 'kite', 'clock'];
@@ -28,13 +40,17 @@ final class Workshop
         return implode(', ', array_slice($words, 0, 3));
     }
 
-    public static function item(int $i, string $phase): array
+    public static function item(int $i, string $phase, ?string $seed = null): array
     {
         abort_unless(isset(self::LESSONS[$i]), 422);
         [$framework,$instruction,$prompt,$transfer] = self::LESSONS[$i];
 
+        if ($i === 7 && $seed !== null) {
+            $prompt = 'Tell an original story using these three words: '.self::storyWords($seed).'.';
+            $instruction = 'Give your character a problem, connect the three words and explain how it ends.';
+        }
         $examples = json_decode(file_get_contents(resource_path('curriculum/workshop-models.json')), true, flags: JSON_THROW_ON_ERROR);
 
-        return ['example' => $examples[$i], 'model_audio' => $i <= 10 ? "/stimuli/workshop-$i.mp3" : null, 'picture' => $i === 10 ? '/stimuli/park-bench.png' : null, 'id' => 'workshop.'.$i, 'skill' => 'speaking', 'descriptor' => $framework.' · '.$instruction, 'level' => null, 'prompt' => $phase === 'transfer' ? $transfer : $prompt, 'transfer' => $transfer];
+        return ['example' => $examples[$i], 'model_audio' => $i <= 10 ? "/stimuli/workshop-$i.mp3" : null, 'picture' => $i === 10 ? '/stimuli/park-bench.png' : null, 'id' => 'workshop.'.$i.($seed !== null ? '.'.$seed : ''), 'skill' => 'speaking', 'descriptor' => $framework.' · '.$instruction, 'level' => null, 'prompt' => $phase === 'transfer' ? $transfer : $prompt, 'transfer' => $transfer];
     }
 }
