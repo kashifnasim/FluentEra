@@ -34,11 +34,15 @@ export const skills: Skill[] = ["speaking", "writing", "listening", "reading"];
 export function Diagnostic({
   initial,
   recordingEnabled,
+  processingEnabled,
+  consentHint,
   owner,
   back,
 }: {
   initial: Run;
   recordingEnabled: boolean;
+  processingEnabled: boolean;
+  consentHint: string;
   owner: string;
   back: () => void;
 }) {
@@ -83,7 +87,8 @@ export function Diagnostic({
             onPress={() => run(() => submit(false, x))}
           />
         ))}
-        {item.skill === "writing" && (
+        {!processingEnabled && !item.options && <Body>{consentHint}</Body>}
+        {processingEnabled && item.skill === "writing" && (
           <>
             <Field
               label="Your independent response"
@@ -98,7 +103,7 @@ export function Diagnostic({
             />
           </>
         )}
-        {item.skill === "speaking" && (
+        {processingEnabled && item.skill === "speaking" && (
           <Recorder
             enabled={recordingEnabled}
             owner={owner}

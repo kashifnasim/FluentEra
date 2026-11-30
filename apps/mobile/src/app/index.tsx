@@ -115,12 +115,17 @@ export default function Home() {
         deleted={clearSession}
       />
     );
+  const processingEnabled = p.ai && (p.learning_provider !== "openai" || !!p.external_ai);
+  const consentHint = p.learning_provider === "openai"
+    ? "Enable AI processing and allow sending learning data to OpenAI in learning preferences."
+    : "Enable AI processing of your responses in learning preferences.";
   if (task)
     return (
       <Session
         owner={p.account_id}
-        processingEnabled={p.ai}
-        recordingEnabled={p.microphone && p.ai}
+        processingEnabled={processingEnabled}
+        consentHint={consentHint}
+        recordingEnabled={p.microphone && processingEnabled}
         task={task}
         plan={plan}
         back={() => setTask(null)}
@@ -129,8 +134,10 @@ export default function Home() {
   if (diagnostic)
     return (
       <Diagnostic
+        processingEnabled={processingEnabled}
+        consentHint={consentHint}
         owner={p.account_id}
-        recordingEnabled={p.microphone && p.ai}
+        recordingEnabled={p.microphone && processingEnabled}
         initial={diagnostic}
         back={() => setDiagnostic(null)}
       />

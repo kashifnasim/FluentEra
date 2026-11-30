@@ -34,6 +34,7 @@ test("denied microphone permits skipping and preserves the assessment hub", asyn
     <Diagnostic
       owner="synthetic"
       recordingEnabled
+      processingEnabled
       initial={run}
       back={jest.fn()}
     />,
@@ -286,3 +287,21 @@ test.each([true, false])(
     );
   },
 );
+
+test("productive assessment can be skipped when external processing is off", async () => {
+  await render(
+    <Diagnostic
+      initial={{ id: "run", next: { writing: { skill: "writing", id: "one", prompt: "Describe a change." } } }}
+      owner="synthetic"
+      recordingEnabled={false}
+      processingEnabled={false}
+      consentHint="Allow sending learning data to OpenAI in learning preferences."
+      back={jest.fn()}
+    />,
+  );
+  await fireEvent.press(screen.getByRole("button", { name: "writing" }));
+  expect(screen.getByText(/Allow sending learning data to OpenAI/)).toBeOnTheScreen();
+  expect(screen.queryByRole("button", { name: "Submit response" })).toBeNull();
+  expect(screen.getByRole("button", { name: "Skip this skill" })).toBeEnabled();
+  expect(api).not.toHaveBeenCalled();
+});

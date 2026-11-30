@@ -51,6 +51,7 @@ export function Session({
   task,
   plan,
   processingEnabled,
+  consentHint = "Enable AI processing of your responses in learning preferences.",
   recordingEnabled,
   owner,
   back,
@@ -58,6 +59,7 @@ export function Session({
   task: Task;
   plan: string;
   processingEnabled: boolean;
+  consentHint?: string;
   recordingEnabled: boolean;
   owner: string;
   back: () => void;
@@ -319,10 +321,7 @@ export function Session({
   )
     return (
       <Page title={item.skill + " practice"}>
-        <Body>
-          Enable AI processing of your responses in learning preferences to get
-          coaching on this task.
-        </Body>
+        <Body>{consentHint}</Body>
         <Button secondary label="Return to Today" onPress={back} />
       </Page>
     );
