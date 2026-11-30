@@ -37,6 +37,15 @@ final class DailyLessons
             $base = Practice::item($seed);
             $skill = $base['skill'];
             $entry = $content[$skill];
+            if (! empty($base['story_words'])) {
+                // Keep the scheduled activity usable if the model loses a required story word.
+                foreach ($base['story_words'] as $word) {
+                    if (! preg_match('/\b'.preg_quote($word, '/').'\b/iu', $entry['prompt'])) {
+                        $entry = ['prompt' => $base['prompt'], 'transfer' => $base['transfer']];
+                        break;
+                    }
+                }
+            }
             $result[$skill] = ['level' => $levels[$skill], 'descriptor' => $base['descriptor'], 'skill' => $skill];
             if (isset($entry['initial'])) {
                 foreach ($entry as $phase => $item) {

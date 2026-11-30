@@ -68,6 +68,39 @@ final class TeachingEvaluationTest extends TestCase
         }
     }
 
+    public function test_revised_fixture_distinguishes_errors_style_and_transcription(): void
+    {
+        foreach (['He have an old camera.' => 'He has an old camera.', 'We did not went home.' => 'We did not go home.', 'I have a umbrella for the trip.' => 'I have an umbrella for the trip.'] as $source => $expected) {
+            $feedback = FixtureCoach::coach($source, 'Try a different example.');
+            $this->assertSame($expected, $feedback['corrected_text']);
+            $this->assertNotEmpty($feedback['issues'][0]['explanation']);
+            $this->assertNotSame($feedback['retry_prompt'], $feedback['transfer_prompt']);
+        }
+        foreach (['They have an old camera.', 'I insist she have a key.', 'We did not go home.', 'She has a red bag.', 'I have a uniform for work.'] as $correct) {
+            $this->assertSame([], FixtureCoach::coach($correct, 'A different task.')['issues']);
+        }
+        $style = FixtureCoach::coach('I want to ask you a question about the library.', 'Transfer.');
+        $this->assertNull($style['corrected_text']);
+        $this->assertStringContainsString('library', $style['natural_text']);
+        $uncertain = FixtureCoach::coach('I may have said pear but I meant pair.', 'Transfer.');
+        $this->assertStringContainsString('Which word', $uncertain['retry_prompt']);
+        $this->assertSame([], $uncertain['issues']);
+        $resolved = FixtureCoach::coach('I meant sail, but the transcript says sale.', 'Transfer.');
+        $this->assertStringContainsString('sail', $resolved['strengths'][0]);
+        $this->assertStringNotContainsString('Which word', $resolved['retry_prompt']);
+    }
+
+    public function test_shared_word_cannot_hide_lost_uncertainty_and_two_identical_alternatives(): void
+    {
+        $case = ['text' => 'The team might return.', 'kind' => 'style', 'expected_correction' => null, 'meaning_anchor' => 'team', 'preserve' => ['might|may|possible']];
+        $f = FixtureCoach::coach($case['text'], 'Advise the trip organiser about another uncertain plan.');
+        $this->assertContains('style_opportunity', TeachingEvaluation::findings($case, $f));
+        $f['natural_text'] = $f['articulate_text'] = 'The team will return.';
+        $flags = TeachingEvaluation::findings($case, $f);
+        $this->assertContains('meaning_detail', $flags);
+        $this->assertContains('indistinct_articulation', $flags);
+    }
+
     public function test_two_distinct_edits_can_use_each_others_input_words(): void
     {
         $text = 'Yesterday I work there. These days I worked here.';
@@ -92,6 +125,19 @@ final class TeachingEvaluationTest extends TestCase
             $this->assertTrue(AiContract::containsUnsupportedClaim([$unsupported]));
         }
         $this->assertFalse(AiContract::containsUnsupportedClaim(['Timing alone cannot tell us how a word was pronounced.']));
+    }
+
+    public function test_an_optional_rewrite_cannot_assign_ability_or_claim_improvement(): void
+    {
+        $case = ['text' => 'I take the bus.', 'kind' => 'correct', 'expected_correction' => null, 'meaning_anchor' => null];
+        foreach (['natural_text' => 'Your pronunciation sounds perfect.', 'articulate_text' => 'You have reached C2.'] as $field => $claim) {
+            $feedback = FixtureCoach::coach($case['text'], 'Tell a friend about a trip.');
+            $feedback[$field] = $claim;
+            $this->assertContains('unsupported_claim', TeachingEvaluation::findings($case, $feedback));
+            $this->assertTrue(AiContract::unsupportedFeedback($feedback, $case['text']));
+        }
+        $this->assertTrue(AiContract::containsUnsupportedClaim(['Your English has improved.']));
+        $this->assertFalse(AiContract::containsUnsupportedClaim(['Your message gives the time before the meeting place.', 'A C2 task may require a nuanced comparison.']));
     }
 
     public function test_a_grade_cannot_enter_the_model_contract(): void

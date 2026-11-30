@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Attempt;
+use App\Operations\AiMeter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
@@ -12,10 +13,23 @@ Artisan::command('learning:prune', function () {
     $this->info('Expired recordings removed: '.$count);
 });
 Schedule::command('learning:prune')->hourly();
-Artisan::command('learning:usage {--operations} {--calls : Most recent 100 calls this month for invoice reconciliation}', function () {
+Artisan::command('learning:usage {--operations} {--calls : Most recent 100 calls this month for invoice reconciliation} {--evaluation= : Return calls for one synthetic evaluation run across all dates}', function () {
     $start = now()->utc()->startOfMonth();
     if ($this->option('calls')) {
-        $this->line(DB::table('ai_calls')->where('created_at', '>=', $start)->latest('id')->limit(100)->get(['id', 'created_at', 'provider_response_id', 'purpose', 'model', 'state', 'input_tokens', 'cached_tokens', 'output_tokens', 'estimate_nusd', 'usage_nusd', 'invoice_nusd', 'latency_ms'])->toJson());
+        if (($run = $this->option('evaluation')) !== null) {
+            if (! preg_match('/^[A-Za-z0-9_-]{1,50}$/D', $run) || ! config('learning.owner_id')) {
+                $this->error('Supply the evaluation run ID and configure its beta owner.');
+
+                return 2;
+            }
+            $owner = AiMeter::tag(config('learning.owner_id'));
+            $cases = json_decode(file_get_contents(resource_path('evaluation/teaching.json')), true, flags: JSON_THROW_ON_ERROR);
+            $operations = array_map(fn ($id) => AiMeter::tag("$owner/coach/evaluation/$run/$id"), array_column($cases, 'id'));
+            $calls = AiMeter::connection()->table('ai_calls')->whereIn('operation', $operations);
+        } else {
+            $calls = DB::table('ai_calls')->where('created_at', '>=', $start);
+        }
+        $this->line($calls->latest('id')->limit(100)->get(['id', 'created_at', 'provider_response_id', 'purpose', 'model', 'state', 'input_tokens', 'cached_tokens', 'output_tokens', 'estimate_nusd', 'usage_nusd', 'invoice_nusd', 'latency_ms'])->toJson());
 
         return;
     }

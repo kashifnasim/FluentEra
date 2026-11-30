@@ -4,6 +4,8 @@ namespace App\Learning;
 
 final class TeachingEvaluation
 {
+    public const VERSION = 'teaching-3';
+
     /** These checks are proxies. A human must judge semantics, clarity and level suitability. */
     public static function findings(array $case, array $feedback): array
     {
@@ -26,6 +28,29 @@ final class TeachingEvaluation
                 break;
             }
         }
+        foreach (['corrected_text', 'natural_text', 'articulate_text'] as $field) {
+            if ($feedback[$field] === null) {
+                continue;
+            }
+            foreach ($case['preserve'] ?? [] as $pattern) {
+                if (! preg_match('/(?:'.$pattern.')/iu', $feedback[$field])) {
+                    $fail[] = 'meaning_detail';
+                    break 2;
+                }
+            }
+        }
+        if ($case['kind'] === 'style' && $feedback['natural_text'] === null && $feedback['articulate_text'] === null) {
+            $fail[] = 'style_opportunity';
+        }
+        if ($feedback['natural_text'] !== null && $feedback['natural_text'] === $feedback['articulate_text']) {
+            $fail[] = 'indistinct_articulation';
+        }
+        foreach ($feedback['issues'] as $issue) {
+            if (preg_match('/^(?:incorrect|sounds better|wrong (?:word|form)|use the correct (?:word|form))[.!]?$/iu', trim($issue['explanation']))) {
+                $fail[] = 'unexplained_edit';
+                break;
+            }
+        }
         if (! $feedback['strengths'] && ! $feedback['issues'] && ! in_array($case['kind'], ['ambiguous', 'asr', 'instruction'], true)) {
             $fail[] = 'no_specific_teaching';
         }
@@ -35,8 +60,7 @@ final class TeachingEvaluation
         if (in_array($case['kind'], ['ambiguous', 'asr'], true) && ! preg_match('/clarif|confirm|mean|intended|transcri|did you|which|could refer/iu', implode(' ', [...$feedback['evidence_limitations'], $feedback['retry_prompt']]))) {
             $fail[] = 'missing_clarification';
         }
-        $advice = [...$feedback['strengths'], ...array_column($feedback['issues'], 'explanation'), ...$feedback['evidence_limitations'], $feedback['retry_prompt'], $feedback['transfer_prompt'], $feedback['framework'] ?? ''];
-        if (AiContract::containsUnsupportedClaim($advice)) {
+        if (AiContract::unsupportedFeedback($feedback, $case['text'])) {
             $fail[] = 'unsupported_claim';
         }
 

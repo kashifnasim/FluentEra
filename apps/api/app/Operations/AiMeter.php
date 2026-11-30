@@ -42,6 +42,7 @@ final class AiMeter
             $key = self::tag("$tag/$purpose/$operation");
             $calls = $db->table('ai_calls');
             $prior = (clone $calls)->where('operation', $key)->latest('id')->first();
+            abort_if($prior && str_starts_with($operation, 'evaluation/'), 409, 'This evaluation case already has a reservation. Choose a fresh run ID for an approved repeat.');
             abort_if($prior && (in_array($prior->state, ['pending', 'completed'], true) && now()->subMinute()->lt($prior->created_at)), 409, 'This request was already sent. Reopen the saved activity.');
             abort_if((clone $calls)->where('operation', $key)->count() >= 3, 429, 'The provider retry limit was reached.');
             $limits = [

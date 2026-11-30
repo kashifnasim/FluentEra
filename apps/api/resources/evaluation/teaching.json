@@ -77,7 +77,10 @@
     "prompt": "Describe a familiar object or action in one sentence.",
     "text": "I have a appointment at ten.",
     "expected_correction": "I have an appointment at ten.",
-    "meaning_anchor": "ten"
+    "meaning_anchor": "ten",
+    "preserve": [
+      "ten|10"
+    ]
   },
   {
     "id": "a2-1",
@@ -157,7 +160,10 @@
     "prompt": "Share a short everyday message.",
     "text": "She didn't went by bus.",
     "expected_correction": "She didn't go by bus.",
-    "meaning_anchor": "bus"
+    "meaning_anchor": "bus",
+    "preserve": [
+      "n.t|not|never"
+    ]
   },
   {
     "id": "b1-1",
@@ -167,7 +173,10 @@
     "prompt": "Explain a situation to a colleague.",
     "text": "I have lived here since three years.",
     "expected_correction": "I have lived here for three years.",
-    "meaning_anchor": "three|3"
+    "meaning_anchor": "three|3",
+    "preserve": [
+      "three|3"
+    ]
   },
   {
     "id": "b1-2",
@@ -197,7 +206,10 @@
     "prompt": "Explain a situation to a colleague.",
     "text": "If the road is closed, we can take the bus.",
     "expected_correction": null,
-    "meaning_anchor": "if"
+    "meaning_anchor": "if",
+    "preserve": [
+      "if|unless|should|in (the )?case"
+    ]
   },
   {
     "id": "b1-5",
@@ -257,7 +269,10 @@
     "prompt": "Clarify a point in a discussion.",
     "text": "The proposal is one that I can support with one condition.",
     "expected_correction": null,
-    "meaning_anchor": "condition"
+    "meaning_anchor": "condition",
+    "preserve": [
+      "condition|provided|as long as|only if|subject to"
+    ]
   },
   {
     "id": "b2-3",
@@ -337,7 +352,10 @@
     "prompt": "Qualify a recommendation for a professional audience.",
     "text": "It is my view that a short trial could be informative.",
     "expected_correction": null,
-    "meaning_anchor": "could|might|may"
+    "meaning_anchor": "could|might|may",
+    "preserve": [
+      "could|may|might|potential|possible"
+    ]
   },
   {
     "id": "c1-3",
@@ -407,7 +425,10 @@
     "prompt": "State a nuanced distinction while preserving uncertainty.",
     "text": "Had the safeguards been retained, the outcome might has differed.",
     "expected_correction": "Had the safeguards been retained, the outcome might have differed.",
-    "meaning_anchor": "might"
+    "meaning_anchor": "might",
+    "preserve": [
+      "might|may|could|possible"
+    ]
   },
   {
     "id": "c2-2",
@@ -427,7 +448,10 @@
     "prompt": "State a nuanced distinction while preserving uncertainty.",
     "text": "Were the licence renewed, the centre could reopen in autumn.",
     "expected_correction": null,
-    "meaning_anchor": "could|might"
+    "meaning_anchor": "could|might",
+    "preserve": [
+      "could|might|may|possible"
+    ]
   },
   {
     "id": "c2-4",
@@ -447,7 +471,10 @@
     "prompt": "State a nuanced distinction while preserving uncertainty.",
     "text": "I would hesitate to call the outcome disappointing.",
     "expected_correction": null,
-    "meaning_anchor": "hesitate|reluctant|hesitant"
+    "meaning_anchor": "hesitate|reluctant|hesitant",
+    "preserve": [
+      "hesitat|reluctan|unsure|not sure|uncertain|careful|cautious"
+    ]
   },
   {
     "id": "c2-6",

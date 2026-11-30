@@ -5,6 +5,7 @@ namespace Tests;
 use App\Learning\Bank;
 use App\Models\User;
 use App\Operations\AiMeter;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -53,6 +54,75 @@ final class PersonalBetaTest extends TestCase
             'natural_text' => 'I walked home yesterday.', 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Repeat the sentence with the past verb.', 'transfer_prompt' => 'Tell a friend about another walk last week.', 'evidence_limitations' => []];
     }
 
+    public function test_evaluation_preflight_matches_the_reserved_request_and_failed_calls_stop_the_arm(): void
+    {
+        $path = app()->bootstrapPath('cache/testing-arm-'.bin2hex(random_bytes(8)));
+        $args = ['--model' => self::MODEL, '--cases' => 'b2-7', '--prompt-version' => 'coach-2'];
+        Http::fakeSequence()->push(['error' => 'synthetic'], 429);
+        $this->assertSame(0, Artisan::call('learning:evaluate', $args + ['--preview' => true]));
+        $preview = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+        Http::assertNothingSent();
+        $live = $args + ['--live' => true, '--run-id' => 'synthetic-bound', '--record' => $path];
+        try {
+            $this->assertSame(2, Artisan::call('learning:evaluate', $live));
+            $this->assertSame(2, Artisan::call('learning:evaluate', array_merge($live, ['--model' => 'gpt-5.4-2026-03-05', '--max-cents' => 100])));
+            $this->assertSame(2, Artisan::call('learning:evaluate', array_merge($live, ['--cases' => null, '--max-cents' => 100])));
+            $this->assertSame(2, Artisan::call('learning:evaluate', array_merge($live, ['--cases' => null, '--limit' => 48, '--max-cents' => 1])));
+            Http::assertNothingSent();
+            $this->assertFileDoesNotExist($path);
+            $this->assertSame(2, Artisan::call('learning:evaluate', $live + ['--max-cents' => $preview['max_cents']]));
+            Http::assertSentCount(1);
+            $row = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertNull($row['feedback']);
+            $this->assertSame('http_error', $row['measurement']['state']);
+            $this->assertSame($preview['reservation_nusd'], $row['measurement']['estimate_nusd']);
+            $this->assertSame($preview['corpus_sha256'], $row['corpus_sha256']);
+            $this->assertNull($row['measurement']['usage_nusd']);
+            $this->assertNull($row['measurement']['invoice_nusd']);
+            $this->assertSame($row['prompt_version'], 'coach-2');
+            $this->travel(2)->minutes();
+            $this->assertSame(2, Artisan::call('learning:evaluate', array_merge($live, ['--record' => $path.'.repeat', '--max-cents' => 100])));
+            Http::assertSentCount(1);
+        } finally {
+            foreach ([$path, $path.'.repeat'] as $file) {
+                if (is_file($file)) {
+                    unlink($file);
+                }
+            }
+        }
+    }
+
+    public function test_successful_synthetic_arm_has_attributable_usage_and_comparable_versions(): void
+    {
+        $args = ['--model' => self::MODEL, '--cases' => 'a1-3', '--max-cents' => 100, '--live' => true];
+        $fake = $this->feedback();
+        $fake['issues'] = [];
+        Http::fake(fn () => $this->response($fake));
+        $instructions = [];
+        foreach (['coach-2', 'coach-3'] as $version) {
+            $path = app()->bootstrapPath('cache/testing-arm-'.bin2hex(random_bytes(8)));
+            try {
+                Artisan::call('learning:evaluate', $args + ['--prompt-version' => $version, '--run-id' => $version, '--record' => $path]);
+                $row = json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR);
+                $this->assertSame($version, $row['feedback']['rubric']);
+                $this->assertSame(723000, $row['measurement']['usage_nusd']);
+                $this->assertNull($row['measurement']['invoice_nusd']);
+                $this->assertSame('completed', $row['measurement']['state']);
+                $instructions[] = Http::recorded()->last()[0]['instructions'];
+                $this->assertSame(0, Artisan::call('learning:usage', ['--calls' => true, '--evaluation' => $version]));
+                $ledger = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+                $this->assertCount(1, $ledger);
+                $this->assertSame($row['measurement']['id'], $ledger[0]['id']);
+            } finally {
+                if (is_file($path)) {
+                    unlink($path);
+                }
+            }
+        }
+        $this->assertNotSame(...$instructions);
+        Http::assertSentCount(2);
+    }
+
     public function test_normal_coaching_entry_uses_only_consented_text_and_meters_a_single_call(): void
     {
         Http::fake(fn () => $this->response($this->feedback()));
@@ -77,6 +147,24 @@ final class PersonalBetaTest extends TestCase
         $this->assertNull($charge->invoice_nusd);
         $this->assertSame('resp_synthetic', $charge->provider_response_id);
         $this->assertSame('completed', $charge->state);
+    }
+
+    public function test_retry_and_transfer_coach_only_the_new_sample_with_the_original_focus(): void
+    {
+        $output = $this->feedback();
+        $output['issues'] = [];
+        Http::fake(fn () => $this->response($output));
+        $first = $this->postJson('/api/v1/attempts', $this->attempt())->assertOk()->json();
+        foreach (['retry', 'transfer'] as $phase) {
+            $body = array_replace($this->attempt(), ['answer' => 'I visited a different shop.', 'phase' => $phase, 'parent_id' => $first['id']]);
+            $this->postJson('/api/v1/attempts', $body)->assertOk()->assertJsonPath('state', 'completed');
+            $input = json_decode(Http::recorded()->last()[0]['input'], true);
+            $this->assertSame($phase, $input['phase']);
+            $this->assertSame('learner-entered', $input['response_source']);
+            $this->assertSame($first['feedback']['retry_prompt'], $input['practice_focus']);
+            $this->assertSame($body['answer'], $input['response']);
+            $this->assertStringNotContainsString('Yesterday I walk home.', json_encode($input));
+        }
     }
 
     public function test_invalid_paid_output_and_transport_uncertainty_never_create_mock_feedback(): void
@@ -218,6 +306,7 @@ final class PersonalBetaTest extends TestCase
 
     public function test_generated_daily_activities_keep_keys_private_and_grade_saved_content_on_retry(): void
     {
+        $this->travelTo(Carbon::parse('2026-01-07T18:00:00Z'));
         $writing = ['prompt' => 'Write a short note about a trip yesterday.', 'transfer' => 'Write about a visit last week.'];
         $speaking = ['prompt' => 'Tell a friend how you travelled home.', 'transfer' => 'Tell a colleague about a holiday journey.'];
         $first = ['passage' => 'The train leaves at noon.', 'question' => 'When does the train leave?', 'options' => ['Noon', 'Dawn', 'Dusk'], 'answer' => 'Noon'];
@@ -231,6 +320,9 @@ final class PersonalBetaTest extends TestCase
         $day = ['writing' => $writing, 'speaking' => $speaking, 'reading' => $reading, 'listening' => $pair];
         Http::fake(fn (Request $r) => $this->response($r['text']['format']['name'] === 'lessons' ? $day : $this->feedback()));
         $plan = $this->getJson('/api/v1/daily-plans/today')->assertOk()->json();
+        $workshop = collect($plan['tasks'])->firstWhere('skill', 'speaking');
+        $this->assertStringContainsString('three words:', $workshop['prompt']);
+        $this->assertNotSame($workshop['prompt'], $workshop['transfer']);
         $task = collect($plan['tasks'])->firstWhere('skill', 'listening');
         $this->assertSame($first['passage'], $task['caption']);
         $this->assertArrayNotHasKey('answer', $task);
@@ -257,6 +349,7 @@ final class PersonalBetaTest extends TestCase
                 return false;
             }
             $this->assertSame('Yesterday I walk home.', $input['response']);
+            $this->assertSame('on-device recognition', $input['response_source']);
             $this->assertEqualsCanonicalizing(['duration', 'speakingSeconds', 'pauseDurations', 'longestPause', 'wpm'], array_keys($input['timing']));
             foreach (['audio', 'segments', 'confidence', 'recording_id', 'apple-analyzer'] as $excluded) {
                 $this->assertStringNotContainsString($excluded, $request['input']);

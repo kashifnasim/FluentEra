@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\DB;
 final class Review
 {
     private const PROMPTS = [
+        'past_negative' => [
+            ['We did not ___ the bus. Use take.', 'take'], ['I did not ___ the sign. Use see.', 'see'], ['They did not ___ early. Use leave.', 'leave'], ['She did not ___ the shop. Use find.', 'find'],
+        ],
         'agreement' => [
             ['Each guide ___ a map. Use have.', 'has'], ['The two paths ___ near the lake. Use meet.', 'meet'], ['The last bus ___ early. Use leave.', 'leaves'], ['My neighbours ___ here. Use live.', 'live'],
         ],

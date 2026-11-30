@@ -55,7 +55,7 @@ final class AiContract
         }
     }
 
-    public static function feedback(array $out, string $source, string $model): array
+    public static function feedback(array $out, string $source, string $model, string $version = OpenAiProvider::COACH_VERSION): array
     {
         $edits = [];
         $spans = [];
@@ -77,17 +77,33 @@ final class AiContract
         if (! $out['strengths'] && ! $out['evidence_limitations']) {
             throw new UnexpectedValueException('Missing teaching evidence.');
         }
-        $advice = [...$out['strengths'], ...$out['evidence_limitations'], ...array_column($out['issues'], 'explanation'), $out['retry_prompt'], $out['transfer_prompt'], $out['framework'] ?? ''];
-        if (self::containsUnsupportedClaim($advice)) {
+        if (self::unsupportedFeedback($out, $source)) {
             throw new UnexpectedValueException('Unsupported grade or audio judgment.');
         }
 
-        return FixtureCoach::validate($out + ['provider' => $model, 'rubric' => 'coach-2', 'corrected_text' => $edits ? strtr($source, $edits) : null], $source);
+        return FixtureCoach::validate($out + ['provider' => $model, 'rubric' => $version, 'corrected_text' => $edits ? strtr($source, $edits) : null], $source);
+    }
+
+    public static function unsupportedFeedback(array $out, string $source): bool
+    {
+        $advice = [...$out['strengths'], ...$out['evidence_limitations'], ...array_column($out['issues'], 'explanation'),
+            $out['retry_prompt'], $out['transfer_prompt'], $out['framework'] ?? ''];
+        $rewrites = [...array_column($out['issues'], 'correction'), $out['natural_text'], $out['articulate_text']];
+        foreach ($rewrites as $rewrite) {
+            if ($rewrite !== null && $rewrite !== $source) {
+                $advice[] = $rewrite;
+            }
+        }
+
+        return self::containsUnsupportedClaim($advice);
     }
 
     public static function containsUnsupportedClaim(array $advice): bool
     {
         foreach ($advice as $line) {
+            if (preg_match('~\b(?:you (?:are|were|have reached|have achieved|have progressed to)|you[’\'](?:re|ve reached)|your (?:CEFR |English |proficiency )?level (?:is|was)) (?:now |at |already |at level |level |CEFR )*(?:A[12]|B[12]|C[12])\b|\byour (?:English|proficiency|fluency|pronunciation|accent|grammar) (?:has (?:clearly |really )?improved|is (?:getting |much )?better)\b~iu', $line)) {
+                return true;
+            }
             if (preg_match('~\b(?:score|grade|pronunciation|accent)\s*(?:is|was|of|:)?\s*\d|\b\d+\s*/\s*(?:10|100)\b|\byour (?:pronunciation|accent|intonation) (?:is|was|sounds|needs)\b|\byou (?:mispronounced|scored)\b|\byou (?:have|had) (?:a |an )?(?:strong|heavy|thick) accent\b~iu', $line)) {
                 return true;
             }
