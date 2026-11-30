@@ -9,8 +9,13 @@ appId: com.fluentera.dev
     visible:
       id: "offline-consent"
     timeout: 15000
+- waitForAnimationToEnd
 - tapOn:
     id: "offline-consent"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Record a response"
+    timeout: 12000
 - tapOn: "Record a response"
 - extendedWaitUntil:
     visible: "Finish recording and analyze locally"
