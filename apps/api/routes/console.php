@@ -50,3 +50,5 @@ Artisan::command('learning:reconcile {call : Local AI call ID} {nanodollars : Co
 
     return $count ? 0 : 1;
 });
+
+require __DIR__.'/evaluation.php';

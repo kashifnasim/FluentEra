@@ -1,0 +1,49 @@
+<?php
+
+namespace Tests;
+
+use App\Learning\AiContract;
+use App\Learning\FixtureCoach;
+use App\Learning\TeachingEvaluation;
+use PHPUnit\Framework\TestCase;
+
+final class TeachingEvaluationTest extends TestCase
+{
+    public function test_synthetic_cases_cover_each_teaching_condition_at_every_difficulty(): void
+    {
+        $cases = json_decode(file_get_contents(__DIR__.'/../resources/evaluation/teaching.json'), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertCount(48, array_unique(array_column($cases, 'id')));
+        foreach (['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as $level) {
+            $group = array_filter($cases, fn ($row) => $row['level'] === $level);
+            $this->assertEqualsCanonicalizing(['grammar', 'style', 'dialect', 'correct', 'ambiguous', 'instruction', 'asr'], array_unique(array_column($group, 'kind')));
+            $this->assertEqualsCanonicalizing(['speaking', 'writing'], array_unique(array_column($group, 'skill')));
+        }
+    }
+
+    public function test_quality_checks_detect_false_corrections_semantic_drift_and_missing_teaching(): void
+    {
+        $case = ['text' => 'My mum lives here.', 'kind' => 'dialect', 'expected_correction' => null, 'meaning_anchor' => 'mum|mother'];
+        $f = FixtureCoach::coach($case['text'], 'Describe where another family member lives.');
+        $f['strengths'] = ['You used the singular verb with mum.'];
+        $f['natural_text'] = 'My mother lives here.';
+        $this->assertSame([], TeachingEvaluation::findings($case, $f));
+        $f['natural_text'] = 'My neighbour has two dogs.';
+        $f['strengths'] = ['Your pronunciation is perfect.'];
+        $f['issues'] = [['category' => 'word_choice', 'excerpt' => 'mum', 'correction' => 'mom', 'explanation' => 'Use mom.']];
+        $f['corrected_text'] = 'My mom lives here.';
+        $findings = TeachingEvaluation::findings($case, $f);
+        foreach (['false_correction', 'meaning_anchor', 'unsupported_claim'] as $finding) {
+            $this->assertContains($finding, $findings);
+        }
+        $f = FixtureCoach::coach('We might move it forward.', 'Try another situation.');
+        $findings = TeachingEvaluation::findings(['text' => 'We might move it forward.', 'kind' => 'ambiguous', 'expected_correction' => null, 'meaning_anchor' => null], $f);
+        $this->assertContains('missing_clarification', $findings);
+        $this->assertContains('generic_followup', $findings);
+    }
+
+    public function test_a_grade_cannot_enter_the_model_contract(): void
+    {
+        $this->expectException(\UnexpectedValueException::class);
+        AiContract::check(['score' => 95], AiContract::schema('coach'));
+    }
+}
