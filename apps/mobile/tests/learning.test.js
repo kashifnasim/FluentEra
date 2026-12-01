@@ -349,3 +349,19 @@ test("productive assessment can be skipped when external processing is off", asy
   expect(screen.getByRole("button", { name: "Skip this skill" })).toBeEnabled();
   expect(api).not.toHaveBeenCalled();
 });
+
+test("the fixture profile explains what its ranges can establish", async () => {
+  const results = Object.fromEntries(
+    ["speaking", "writing", "reading", "listening"].map((s) => [
+      s, { range: ["A2", "B1"], observations: [], limitations: [], reason: "Synthetic evidence", next: "Try another task" },
+    ]),
+  );
+  await render(
+    <Diagnostic
+      owner="synthetic" initial={{ id: "fixture", learning_provider: "fixture", results, next: {} }}
+      back={jest.fn()}
+    />,
+  );
+  expect(screen.getByText(/ranges cannot establish your English proficiency/)).toBeOnTheScreen();
+  expect(screen.getByText(/speaking · A2–B1/)).toBeOnTheScreen();
+});

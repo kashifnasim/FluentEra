@@ -257,7 +257,7 @@ export function Session({
               {f.provider && (
                 <Body>
                   {f.provider === "fixture-1"
-                    ? "Deterministic fixture feedback"
+                    ? "Fixture practice for device testing. Feedback covers a limited set of language patterns."
                     : f.provider === "keyed-1"
                       ? "Passage-based feedback"
                       : "AI coach · " + f.provider}

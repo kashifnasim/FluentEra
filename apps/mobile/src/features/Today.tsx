@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Page, Body, Button, Card, Field, useAction } from "../components/UI";
 import { api, type Profile } from "../lib/api";
 import { type Task, type Sample } from "./Practice";
-import { type Run, skills } from "./Diagnostic";
+import { type Run, fixtureAssessmentNotice, skills } from "./Diagnostic";
 import { Playback } from "../components/Playback";
 type Review = {
   id: string;
@@ -250,7 +250,7 @@ function Timeline({ back }: { back: () => void }) {
         <Card key={a.id}>
           <Body>
             {a.learning_provider === "fixture"
-              ? "Fixture assessment"
+              ? fixtureAssessmentNotice
               : "Assessment"}{" "}
             · {new Date(a.finished_at).toLocaleDateString()}
           </Body>

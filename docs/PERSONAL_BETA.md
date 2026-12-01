@@ -1,5 +1,14 @@
 # Personal iPhone beta
 
+## Fast path for the fixture trial
+
+The Mac can prepare the source project and run the fixture API before the phone is paired. The Xcode project alone cannot run on a phone. The following steps produce the locally signed Release build.
+
+1. **Mac.** Install and open [Xcode](https://apps.apple.com/us/app/xcode/id497799835), accept its license and install iOS support. Select its developer directory using the command below. Add your Apple account and Apple Development signing identity in Xcode. A custom Derived Data directory on Lexar is optional.
+2. **iPhone.** Connect and unlock it, trust the Mac, enable Developer Mode and confirm after restarting. Check pairing in Xcode. Sign in to the private Tailscale network on both devices.
+3. **Private connection.** Follow step 3 below to serve the loopback API. In iPhone Safari, open the private HTTPS address ending in `/api/v1/health`. Verify that it identifies FluentEra and the fixture provider. Export the same address **without** `/health` as `EXPO_PUBLIC_API_URL` in the Mac terminal.
+4. **Mac.** From the repository root run `scripts/ios-personal --install-fixture`. It checks signing, discovers a single available iPhone, verifies the configured API is serving fixture mode over HTTPS, and installs the bundled Release app. With several connected phones, supply the intended UDID. Launch the app and complete the day-one checks before interpreting the trial journal. Fixture ranges demonstrate how the screens work. English proficiency requires separately reviewed evidence.
+
 ## Private installation
 
 1. Install full Xcode from the Mac App Store, open it once, accept the license and install the iOS platform that supports the phone from Xcode Settings → Components. Select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`. In Xcode Settings → Accounts, add the owner's Apple ID and create an Apple Development certificate. Confirm `security find-identity -v -p codesigning` shows a valid identity. On this Homebrew Mac, run `brew install cocoapods`. Verify `pod --version` and `xcrun --sdk iphoneos --show-sdk-version`, then install the mobile dependencies with `(cd apps/mobile && npm ci)` from the repository root.

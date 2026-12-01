@@ -31,6 +31,8 @@ export type Run = {
   next: Record<Skill, Item | null>;
   results: Record<Skill, Result> | null;
 };
+export const fixtureAssessmentNotice =
+  "Fixture assessment for device testing. These ranges cannot establish your English proficiency.";
 export const skills: Skill[] = ["speaking", "writing", "listening", "reading"];
 export function Diagnostic({
   initial,
@@ -123,10 +125,10 @@ export function Diagnostic({
   if (r.results)
     return (
       <Page title="Your skill profile">
-        {r.learning_provider === "fixture" && <Body>Fixture assessment</Body>}
         <Body>
-          Estimated CEFR ranges for learning. This assessment has limited
-          evidence and has not been calibrated.
+          {r.learning_provider === "fixture"
+            ? fixtureAssessmentNotice
+            : "Estimated CEFR ranges for learning. This assessment has limited evidence and has not been calibrated."}
         </Body>
         {skills.map((s) => {
           const v = r.results![s];
@@ -170,6 +172,7 @@ export function Diagnostic({
     );
   return (
     <Page title="Your diagnostic">
+      {r.learning_provider === "fixture" && <Body>{fixtureAssessmentNotice}</Body>}
       <Body>
         Work independently. Your place is saved after each response. You can
         practice with any skill left unassessed.
