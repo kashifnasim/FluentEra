@@ -197,6 +197,30 @@ final class TeachingEvaluationTest extends TestCase
         AiContract::feedback($payload + ['decision' => 'ambiguous_meaning', 'clarification' => null], $source, 'test', 'coach-4');
     }
 
+    public function test_reviewed_readings_confirm_intent_and_protect_scope(): void
+    {
+        $fallback = FixtureCoach::coach('Hello.', 'Tell a visitor about a new cafe.');
+        foreach ([
+            'Tess emailed Ida that she might collect the keys.' => ['Who does', 'Ida'],
+            'I shifted our interview forward by an hour.' => ['original and new', 'interview'],
+            'The transcript reads plane. I meant plain, the open land.' => ['plain', 'helpful detail'],
+            'Only if the site is open would we recommend a visit.' => ['only if', 'possible outcome'],
+        ] as $text => $cues) {
+            $f = CoachDecision::protectReading($fallback, $text);
+            $this->assertSame([], $f['issues']);
+            $this->assertNull($f['corrected_text']);
+            $this->assertNull($f['articulate_text']);
+            foreach ($cues as $cue) {
+                $this->assertStringContainsString($cue, $f['retry_prompt']);
+            }
+            $this->assertSame($f, FixtureCoach::validate($f, $text));
+        }
+        foreach (['I moved the meeting back from Friday to Thursday.', 'Ida told Tess that Ida would collect the keys.',
+            'The note reads plane. I meant to explain.', 'If the site is open, we will recommend it.'] as $resolved) {
+            $this->assertSame($fallback, CoachDecision::protectReading($fallback, $resolved));
+        }
+    }
+
     public function test_aggregate_preflight_rejects_an_underfunded_plan_without_creating_a_run(): void
     {
         $dir = app()->bootstrapPath('cache/testing-comparison-'.bin2hex(random_bytes(8)));

@@ -37,9 +37,9 @@ final class PersonalBetaTest extends TestCase
         }
     }
 
-    private function response(array $json)
+    private function response(array $json, string $model = self::MODEL)
     {
-        return Http::response(['id' => 'resp_synthetic', 'status' => 'completed', 'model' => self::MODEL, 'usage' => ['input_tokens' => 400, 'output_tokens' => 100, 'input_tokens_details' => ['cached_tokens' => 40]],
+        return Http::response(['id' => 'resp_synthetic', 'status' => 'completed', 'model' => $model, 'usage' => ['input_tokens' => 400, 'output_tokens' => 100, 'input_tokens_details' => ['cached_tokens' => 40]],
             'output' => [['type' => 'message', 'content' => [['type' => 'output_text', 'text' => json_encode($json, JSON_THROW_ON_ERROR)]]]]]);
     }
 
@@ -127,6 +127,41 @@ final class PersonalBetaTest extends TestCase
         $this->assertStringNotContainsString('Maya and Leo', $instructions[1]);
         $this->assertStringContainsString('Maya and Leo', $instructions[2]);
         Http::assertSentCount(3);
+    }
+
+    public function test_three_arm_study_uses_identical_blind_inputs_and_cannot_replay(): void
+    {
+        $directory = app()->bootstrapPath('cache/testing-study-'.bin2hex(random_bytes(8)));
+        mkdir($directory, 0700);
+        $inputs = [];
+        $feedback = ['decision' => 'correct', 'clarification' => null] + $this->feedback();
+        $feedback['issues'] = [];
+        Http::fake(function ($request) use (&$inputs, $feedback) {
+            $data = json_decode($request['input'], true, flags: JSON_THROW_ON_ERROR);
+            $this->assertEqualsCanonicalizing(['response', 'task', 'skill', 'practice_level', 'transfer'], array_keys($data));
+            $inputs[$request['model']][] = [$request['input'], $request['instructions'], $request['text']];
+
+            return $this->response($feedback, $request['model']);
+        });
+        $args = ['directory' => $directory, '--max-cents' => 200];
+        try {
+            $this->assertSame(0, Artisan::call('learning:compare-reliability', $args), Artisan::output());
+            $this->assertSame($inputs[self::MODEL], $inputs['gpt-5.4-2026-03-05']);
+            $this->assertCount(16, $inputs[self::MODEL]);
+            foreach (['fixture', 'mini', 'full'] as $arm) {
+                $this->assertCount(16, file("$directory/$arm.jsonl"));
+            }
+            $this->assertSame(self::MODEL, config('learning.ai.model'));
+            $this->assertSame(0, Artisan::call('learning:usage', ['--calls' => true, '--evaluation' => 'reliability-v1-full']));
+            $this->assertCount(16, json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR));
+            $this->assertSame(2, Artisan::call('learning:compare-reliability', $args));
+            Http::assertSentCount(32);
+        } finally {
+            foreach (glob($directory.'/*') as $output) {
+                unlink($output);
+            }
+            rmdir($directory);
+        }
     }
 
     public function test_normal_coaching_entry_uses_only_consented_text_and_meters_a_single_call(): void

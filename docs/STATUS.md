@@ -1,5 +1,15 @@
 # Implementation status
 
+## Phase 4 · reliable AI teaching
+
+On `codex/fluentera-mvp`, coach-4 separates genuine errors, correct language, optional phrasing and articulation, regional variants, ambiguous meaning and uncertain recognition. Only a grammar decision can produce an error entry. The stable device coach remains `fixture-coach-4`. No experimental learner mode or assessment-provider change was enabled.
+
+The paid comparison froze at `5c981ed`. Both models received all 16 fresh inputs exactly once. Mini delivered four of four necessary corrections and full delivered three; one full-model response failed validation. All three systems left the twelve inputs without expected grammar errors uncorrected. Full had eleven sound explanations in fifteen usable responses, alongside two harmful meaning judgments. Mini had six sound explanations in sixteen and no harmful meaning judgment, but missed important clarification. The independent transfer counts were 0/16 for the fixture, 10/16 for mini and 14/15 for full. These are editorial judgments of synthetic responses. [Study, costs, selection and limitations](COACH_RELIABILITY.md)
+
+A shared PostgreSQL budget limited the entire experiment. The preflight bound was US$0.5470545. Usage across all 32 attempts was US$0.0766925 of the additional US$2.00. The earlier pilot remains separately accounted for. No matched invoice is available. An offline follow-up hardened four specific ambiguity and scope cases; those replays remain separate from the original ratings.
+
+On PHP 8.4, `vendor/bin/pint --test` passed. `composer test` passed 68 tests and 3,636 assertions on SQLite. On fresh PostgreSQL, `vendor/bin/phpunit` passed 68 tests and 3,643 assertions. `python3 -B -m unittest discover -s tests/teaching` passed both blinded-review tests. The original full-model interruption and the unattempted-case recovery are recorded in the study. The running fixture backend passed `node scripts/journey.mjs` across the four-skill journey, retry, transfer, reassessment, export and deletion. The physical preflight still requires full Xcode with the iOS SDK, an Apple Development signing identity and the private HTTPS URL. Device pairing must be verified after Xcode setup. [Installation](PERSONAL_BETA.md) · [14-day trial](PERSONAL_TRIAL.md)
+
 ## Practical coaching and private pilot · November 30, 2026
 
 The approved synthetic pilot completed once on `gpt-5.4-mini-2026-03-17` with `coach-3`. Twelve calls returned validated feedback. OpenAI reported 5,936 input tokens, zero cached tokens and 2,335 output tokens. Their metered charge was US $0.0149595 against the US $0.10 ceiling. Invoice reconciliation is pending. Median request latency was 2.038 seconds (range 1.847–4.152). The revised fixture remains the recommended coach for the 14-day trial. [Pilot findings](TEACHING_STUDY.md)

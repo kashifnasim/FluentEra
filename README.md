@@ -20,7 +20,7 @@ FluentEra is an AI-powered English learning and communication coach for adults. 
 1. Read [AGENTS.md](AGENTS.md) for persistent engineering instructions.
 2. Read the [product specification](docs/PRODUCT.md), [learning and assessment design](docs/LEARNING.md), [architecture](docs/ARCHITECTURE.md), and [MVP roadmap](docs/ROADMAP.md).
 3. Use [Codex prompts](docs/CODEX.md) and resume from [implementation status](docs/STATUS.md).
-4. Consult [release and validation gates](docs/RELEASE.md). For Phase 2, use the [personal iPhone installation guide](docs/PERSONAL_BETA.md) and [AI configuration and metering](docs/AI_BETA.md). For Phase 3, use the [bounded teaching study](docs/TEACHING_STUDY.md) and the [14-day personal learning trial](docs/PERSONAL_TRIAL.md).
+4. Consult [release and validation gates](docs/RELEASE.md). For Phase 2, use the [personal iPhone installation guide](docs/PERSONAL_BETA.md) and [AI configuration and metering](docs/AI_BETA.md). For Phase 3, use the [bounded teaching study](docs/TEACHING_STUDY.md) and the [14-day personal learning trial](docs/PERSONAL_TRIAL.md). The [Phase 4 reliability comparison](docs/COACH_RELIABILITY.md) explains the coaching decisions and model selection for device testing.
 
 ## Run locally
 

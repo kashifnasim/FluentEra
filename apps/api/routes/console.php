@@ -24,7 +24,8 @@ Artisan::command('learning:usage {--operations} {--calls : Most recent 100 calls
             }
             $owner = AiMeter::tag(config('learning.owner_id'));
             $cases = json_decode(file_get_contents(resource_path('evaluation/teaching.json')), true, flags: JSON_THROW_ON_ERROR);
-            $operations = array_map(fn ($id) => AiMeter::tag("$owner/coach/evaluation/$run/$id"), array_column($cases, 'id'));
+            $reliability = json_decode(file_get_contents(resource_path('evaluation/reliability.json')), true, flags: JSON_THROW_ON_ERROR);
+            $operations = array_map(fn ($id) => AiMeter::tag("$owner/coach/evaluation/$run/$id"), array_column([...$cases, ...$reliability], 'id'));
             $calls = AiMeter::connection()->table('ai_calls')->whereIn('operation', $operations);
         } else {
             $calls = DB::table('ai_calls')->where('created_at', '>=', $start);

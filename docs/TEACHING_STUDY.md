@@ -1,5 +1,7 @@
 # Teaching study for the personal beta
 
+The [Phase 4 reliability comparison](COACH_RELIABILITY.md) records the subsequent three-way evaluation on fresh synthetic cases.
+
 ## Approved 12-case pilot and practical teaching revision
 
 The authorized twelve `coach-3` requests completed on the pinned mini model. All received HTTP 200 and validated feedback. The unchanged manifest had a conservative reservation of US $0.090165. Provider-reported usage priced at the snapshot rates was **US $0.0149595** across twelve calls, leaving US $0.0850405 of the ceiling unused. Invoice reconciliation is pending. There were 5,936 input tokens, zero cached tokens and 2,335 output tokens. Median latency was 2.038 seconds and the observed range was 1.847–4.152 seconds. The private study ledger and response records remain separate from the learning app. [Model rates](https://developers.openai.com/api/docs/models/gpt-5.4-mini)

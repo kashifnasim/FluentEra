@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare two recorded synthetic teaching runs and optionally prepare blinded review."""
+"""Compare two or three recorded synthetic teaching runs and optionally prepare blinded review."""
 import argparse
 from collections import Counter
 import hashlib
@@ -99,7 +99,10 @@ def review_packet(directory, corpus, paired, runs, manifests):
         key[case] = order
         responses = []
         for i in order:
-            f = runs[i][case]['feedback']
+            f = runs[i].get(case, {}).get('feedback')
+            if f is None:
+                responses.append(None)
+                continue
             response = {field: f[field] for field in FIELDS}
             response['evidence_limitations'] = [v for v in response['evidence_limitations']
                                                 if v != 'Fixture feedback covers a small set of reviewed language patterns.']
@@ -108,7 +111,7 @@ def review_packet(directory, corpus, paired, runs, manifests):
         if 'editorial_anchor' in corpus[case]:
             stimulus['editorial_anchor'] = corpus[case]['editorial_anchor']
         worksheet.append(dict(stimulus, responses=responses,
-                              judgments=[dict.fromkeys(DIMENSIONS) for _ in order], rationale=['' for _ in order]))
+                              judgments=[dict.fromkeys(DIMENSIONS) if answer is not None else None for answer in responses], rationale=['' for _ in order]))
     record_private(directory / 'worksheet.json', worksheet)
     record_private(directory / 'private-key.json', {'arms': manifests, 'response_indices': key})
 
@@ -126,8 +129,15 @@ def summarize_review(directory, rated_file, paired, manifests):
             raise ValueError('A blinded input or response changed')
         if len(row['judgments']) != len(manifests) or len(row['rationale']) != len(manifests):
             raise ValueError('Judge every response')
-        for side, arm in enumerate(key['response_indices'][row['id']]):
+        order = key['response_indices'][row['id']]
+        if sorted(order) != list(range(len(manifests))):
+            raise ValueError('Invalid blinded allocation')
+        for side, arm in enumerate(order):
             judgments = row['judgments'][side]
+            if blank['responses'][side] is None:
+                if judgments is not None:
+                    raise ValueError('A missing response cannot be rated')
+                continue
             if set(judgments) != set(DIMENSIONS) or not isinstance(row['rationale'][side], str) or not row['rationale'][side].strip():
                 raise ValueError('Complete each dimension and explain the decision')
             for dimension, value in judgments.items():
@@ -152,6 +162,8 @@ def main():
     corpus = {c['id']: c for c in json.loads(data)}
     entries = [load_run(path, corpus, hashlib.sha256(data).hexdigest()) for path in args.arms]
     manifests, runs = zip(*entries)
+    if len({m['record_sha256'] for m in manifests}) != len(manifests):
+        raise ValueError('Choose distinct recorded runs')
     if any(m['selected'] != manifests[0]['selected'] or m['checks'] != manifests[0]['checks'] for m in manifests[1:]):
         raise ValueError('Select identical inputs and the same check version for both arms')
     provider_ids = [m['run_id'] for m in manifests if m['source'] == 'provider']
@@ -166,9 +178,10 @@ def main():
     paired = [case for case in manifests[0]['selected'] if all(run.get(case, {}).get('feedback') is not None for run in runs)]
     different_edits = [case for case in paired if len({run[case]['feedback']['corrected_text'] for run in runs}) > 1]
     differences = {case: [run[case]['findings'] for run in runs] for case in paired if any(run[case]['findings'] != runs[0][case]['findings'] for run in runs[1:])}
+    review_cases = manifests[0]['selected'] if len(runs) == 3 else paired
     if args.review_dir:
-        review_packet(args.review_dir, corpus, paired, runs, manifests)
-    review = summarize_review(*args.rated, paired, manifests) if args.rated else None
+        review_packet(args.review_dir, corpus, review_cases, runs, manifests)
+    review = summarize_review(*args.rated, review_cases, manifests) if args.rated else None
     print(json.dumps({'review': review, 'arms': [summarize(m, r, ledger) for m, r in entries], 'paired': len(paired),
                       'different_corrected_text': different_edits, 'changed_flags': differences}, indent=2))
 

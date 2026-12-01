@@ -104,7 +104,9 @@ final class AiContract
             throw new UnexpectedValueException('Unsupported grade or audio judgment.');
         }
 
-        return FixtureCoach::validate($out + ['provider' => $model, 'rubric' => $version, 'corrected_text' => $edits ? strtr($source, $edits) : null], $source);
+        $feedback = FixtureCoach::validate($out + ['provider' => $model, 'rubric' => $version, 'corrected_text' => $edits ? strtr($source, $edits) : null], $source);
+
+        return $version === 'coach-4' ? CoachDecision::protectReading($feedback, $source) : $feedback;
     }
 
     public static function unsupportedFeedback(array $out, string $source): bool
