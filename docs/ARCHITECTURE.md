@@ -5,6 +5,8 @@ Expo Router, TypeScript and a local Swift Expo module implement the iOS client. 
 
 ## Data boundaries
 
+FluentEra owns assessments, coaching, recurring-pattern detection and personal practice. Video production belongs to the separate `youtube-automation` repository. A future integration may read a versioned lesson catalogue and match editorial topics to recurring patterns inside FluentEra. Learner information stays in FluentEra. Each project owns its database, configuration, credentials, budget and deployment. The iPhone app and learning API operate independently of the catalogue.
+
 The signed-in user owns their profile, local-date plans, practice attempts, spaced reviews, assessment evidence and entitlements. The device keeps AAC in an account-scoped, protected and backup-excluded directory. SpeechAnalyzer uses installed English assets. The compatibility recognizer explicitly requires on-device processing. AVSpeechSynthesizer reads local practice examples. Offline rehearsal processes a take without a server session.
 
 PostgreSQL stores encrypted submitted transcripts, segment times, metrics, feedback and independent assessment evidence. Historical encrypted server audio remains accessible through its existing ownership and expiry checks. The API accepts no new audio uploads. A raw recording or file URI is outside the new speech contract. Operational records contain identifiers and aggregates. Keep learner content out of logs.
