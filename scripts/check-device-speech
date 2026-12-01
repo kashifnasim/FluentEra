@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+base="${1:-${RUNNER_TEMP:-/Volumes/Lexar SSD 1TB/AI/Documents/Codex}}"
+dest=$(mktemp -d "$base/fluentera-speech-XXXXXX")
+src=apps/mobile/modules/fluent-speech/apple
+swiftc -swift-version 5 -module-cache-path "$dest/modules" "$src"/{SpeechMeasures,DeviceRecognition,AudioVault}.swift tests/speech/Proof.swift -o "$dest/proof"
+for spec in 'slow:Samantha:120' 'fast:Daniel:210' 'australian:Karen:160'; do
+    IFS=: read -r name voice speed <<<"$spec"
+    say -v "$voice" -r "$speed" -o "$dest/$name.aiff" "Um, I think, I think we can meet at the library."
+    ffmpeg -loglevel error -i "$dest/$name.aiff" -ar 16000 -ac 1 "$dest/$name.wav"
+done
+ffmpeg -loglevel error -i "$dest/slow.wav" -c:a aac -b:a 48k "$dest/capture.m4a"
+ffmpeg -loglevel error -i "$dest/slow.wav" -f lavfi -i 'anoisesrc=color=pink:amplitude=0.08:seed=42' -filter_complex 'amix=duration=first' "$dest/noisy.wav"
+ffmpeg -loglevel error -f lavfi -i 'anoisesrc=color=pink:amplitude=0.25:seed=42:duration=2' -ar 16000 "$dest/noise-only.wav"
+python3 - "$dest" <<'PY'
+import math, pathlib, struct, sys, wave
+root=pathlib.Path(sys.argv[1])
+for name in ['silence','bursts']:
+    with wave.open(str(root/(name+'.wav')), 'wb') as out:
+        out.setparams((1, 2, 16000, 0, 'NONE', 'NONE'))
+        for i in range(32000):
+            t=i/16000
+            active=name=='bursts' and (0.2<=t<0.8 or 1.2<=t<1.8)
+            out.writeframesraw(struct.pack('<h', int(8000*math.sin(2*math.pi*140*t)) if active else 0))
+PY
+if [[ ${2:-} == --install-model ]]; then
+    "$dest/proof" "$dest" --install-model
+fi
+fixtures="$PWD/apps/api/tests/Fixtures"
+if [[ ${2:-} == --offline ]]; then
+    /usr/bin/sandbox-exec -p '(version 1)(allow default)(deny network*)' "$dest/proof" "$dest" "$fixtures"
+else
+    "$dest/proof" "$dest" "$fixtures"
+fi
+echo "Synthetic speech proof files: $dest"

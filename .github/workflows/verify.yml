@@ -1,0 +1,61 @@
+name: Verify fixture MVP
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_sqlite, mbstring
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: composer install --no-interaction
+      - run: vendor/bin/pint --test
+      - run: composer test
+      - run: python3 -B -m unittest discover -s ../../tests/teaching
+  ios-bundle:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run lint && npm run typecheck
+      - run: npm test
+      - run: npm run bundle
+        env:
+          EXPO_NO_TELEMETRY: '1'
+  fixture-journey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: scripts/setup-api
+      - name: Run four-skill journey with the database worker
+        run: |
+          cd apps/api
+          php artisan serve --host=127.0.0.1 --port=8187 > /dev/null 2>&1 &
+          php artisan queue:work database --sleep=1 --tries=3 --timeout=20 > /dev/null 2>&1 &
+          cd ../..
+          curl --retry 10 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:8187/api/v1/health
+          node scripts/journey.mjs
+      - run: scripts/check-restore
+      - run: scripts/check-beta-meter

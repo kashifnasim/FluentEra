@@ -1,0 +1,62 @@
+{
+  "contexts": {
+    "diagnostic": {
+      "speaking": "a neighbourhood lunch",
+      "writing": "a class visit"
+    },
+    "followup": {
+      "speaking": "a community walk",
+      "writing": "a library workshop"
+    },
+    "practice": {
+      "speaking": "a team meeting",
+      "writing": "a book swap"
+    },
+    "transfer": {
+      "speaking": "a volunteer briefing",
+      "writing": "a skills exchange"
+    },
+    "community": {
+      "speaking": "a neighbourhood concert",
+      "writing": "a volunteer induction"
+    },
+    "checkpoint": {
+      "speaking": "a local makers fair",
+      "writing": "a community open day"
+    }
+  },
+  "partial_examples": [
+    ["I can come to %s.", "The response confirms attendance and leaves the time unspecified."],
+    ["Let's meet at ten for %s.", "The response gives a time and leaves the meeting place unspecified."],
+    ["I suggest moving %s to Friday.", "The response proposes a change and leaves the reason unspecified."],
+    ["For %s, I recommend the hall.", "The response recommends a venue and leaves the comparison unspecified."],
+    ["The upper room is quieter for %s.", "The response mentions quiet and leaves the access concern unaddressed."],
+    ["For %s, everyone should get the same time.", "The response proposes equal time and leaves the requested qualification unspecified."]
+  ],
+  "tasks": [
+    [
+      "Say when you can join %s.",
+      "I can come to %s on Friday."
+    ],
+    [
+      "Arrange a time and place for %s.",
+      "Let's meet at the door at ten for %s."
+    ],
+    [
+      "Suggest a change to %s and explain your reason.",
+      "I suggest moving %s to Friday because more people can come."
+    ],
+    [
+      "Compare two possible arrangements for %s and recommend one.",
+      "For %s, the park offers more space, but the hall is easier to reach. I recommend the hall so everyone can attend."
+    ],
+    [
+      "Respond diplomatically to a concern about access at %s. Acknowledge a trade-off.",
+      "Although the upper room would be quieter for %s, it would exclude anyone who needs step-free access. Could we reserve the ground floor instead?"
+    ],
+    [
+      "Reframe a dispute about fairness at %s. Qualify what your proposal can achieve.",
+      "For %s, equal time on paper may still favour those who find it easiest to speak. Inviting written comments could broaden participation, provided silence is never treated as agreement."
+    ]
+  ]
+}

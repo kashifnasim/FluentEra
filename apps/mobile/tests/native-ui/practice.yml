@@ -1,0 +1,117 @@
+appId: com.fluentera.dev
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 30000
+- extendedWaitUntil:
+    visible: "Choose a lighter session"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "daily-writing"
+    direction: DOWN
+    visibilityPercentage: 60
+    timeout: 60000
+- tapOn:
+    id: "daily-writing"
+- assertVisible: "writing practice"
+- tapOn:
+    id: "writing-response"
+- inputText: "Yesterday I go to work."
+- tapOn:
+    id: "writing-response-done"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "writing-response-done"
+    timeout: 15000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "practice-submit"
+      enabled: true
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "practice-submit"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Your feedback"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Correction · Yesterday I went to work."
+    direction: DOWN
+    visibilityPercentage: 60
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "practice-retry"
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn:
+    id: "practice-retry"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "writing practice"
+    timeout: 20000
+- scrollUntilVisible:
+    element:
+      id: "writing-response"
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: "writing-response"
+- inputText: "Yesterday I went to work."
+- tapOn:
+    id: "writing-response-done"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    notVisible:
+      id: "writing-response-done"
+    timeout: 15000
+- waitForAnimationToEnd
+- scrollUntilVisible:
+    element:
+      id: "practice-submit"
+      enabled: true
+    direction: DOWN
+    visibilityPercentage: 100
+    centerElement: true
+- waitForAnimationToEnd
+- tapOn:
+    id: "practice-submit"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Your feedback"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Return to Today"
+    direction: DOWN
+    centerElement: true
+    visibilityPercentage: 100
+    timeout: 60000
+- waitForAnimationToEnd
+- tapOn:
+    text: "Return to Today"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Choose a lighter session"
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: "daily-writing"
+    direction: DOWN
+    visibilityPercentage: 60
+    timeout: 60000
+- assertVisible: "Resume writing"
+- waitForAnimationToEnd
+- tapOn:
+    id: "daily-writing"
+    retryTapIfNoChange: true
+- assertVisible: "Your feedback"

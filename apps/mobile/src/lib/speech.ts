@@ -1,0 +1,33 @@
+import { requireOptionalNativeModule } from "expo";
+export type SpeechObservation = {
+  version: "local-speech-1" | "local-speech-2";
+  engine: "apple-analyzer" | "apple-legacy" | "unavailable";
+  transcript: string;
+  segments: { text: string; start: number; end: number; confidence?: number }[];
+  duration: number;
+  speakingSeconds: number;
+  wordCount?: number;
+  wpm?: number;
+  pauseDurations: number[];
+  longestPause: number;
+  speechToSilence?: number;
+  confidence?: number;
+  fillers: Record<string, number>;
+  repetitions: Record<string, number>;
+};
+export type Tier = "review" | "week" | "keep";
+export type SavedClip = { id: string; tier: Tier; uri: string; date: string };
+type NativeSpeech = {
+  begin(owner: string, id: string): Promise<string>;
+  finish(owner: string, id: string): Promise<string>;
+  retain(owner: string, id: string, tier: Tier): Promise<void>;
+  discard(owner: string, id: string): Promise<void>;
+  saved(owner: string): Promise<SavedClip[]>;
+  erase(owner: string, id: string | null): Promise<void>;
+  capability(): Promise<{ engine: string; model: string }>;
+  install(): Promise<void>;
+  sweep(): Promise<void>;
+  speak(text: string): Promise<void>;
+  stopSpeech(): Promise<void>;
+};
+export const speech = requireOptionalNativeModule<NativeSpeech>("FluentSpeech");

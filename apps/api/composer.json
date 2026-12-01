@@ -1,0 +1,11 @@
+{
+    "name": "fluentera/api",
+    "description": "Private learning and coaching API",
+    "type": "project",
+    "require": {"php": "^8.4", "laravel/framework": "^13.0", "laravel/sanctum": "^4.0", "predis/predis": "^3.0"},
+    "require-dev": {"phpunit/phpunit": "^12.0", "mockery/mockery": "^1.6", "laravel/pint": "^1.0"},
+    "autoload": {"psr-4": {"App\\": "app/"}},
+    "autoload-dev": {"psr-4": {"Tests\\": "tests/"}},
+    "config": {"sort-packages": true, "platform": {"php": "8.4.28"}},
+    "scripts": {"post-autoload-dump": ["@php artisan package:discover --ansi"], "test": "phpunit"}
+}

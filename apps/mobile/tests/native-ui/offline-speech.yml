@@ -1,0 +1,32 @@
+appId: com.fluentera.dev
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Offline speaking practice"
+    timeout: 45000
+- tapOn: "Offline speaking practice"
+- extendedWaitUntil:
+    visible:
+      id: "offline-consent"
+    timeout: 15000
+- waitForAnimationToEnd
+- tapOn:
+    id: "offline-consent"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible: "Record a response"
+    timeout: 12000
+- tapOn: "Record a response"
+- extendedWaitUntil:
+    visible: "Finish recording and analyze locally"
+    timeout: 12000
+- tapOn: "Finish recording and analyze locally"
+- extendedWaitUntil:
+    visible: "Replay my recording"
+    timeout: 90000
+- tapOn: "Replay my recording"
+- scrollUntilVisible:
+    element: "Finish local review"
+    direction: DOWN
+- tapOn: "Finish local review"
+- assertVisible: "Local review finished."

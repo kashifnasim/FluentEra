@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Verify encrypted app data survives a PostgreSQL dump/restore with a retained app key.
+# Both databases are fresh scratch databases. The development database is never dumped.
+set -euo pipefail
+cd "$(dirname "$0")/../apps/api"
+if docker compose version >/dev/null 2>&1; then compose=(docker compose); else compose=(docker-compose); fi
+postgres=("${compose[@]}" -f ../../compose.yaml --env-file .env exec -T postgres)
+suffix=$(openssl rand -hex 8)
+source_db="fluentera_check_$suffix"
+restore_db="fluentera_restore_$suffix"
+"${postgres[@]}" createdb -U fluentera "$source_db"
+trap '"${postgres[@]}" dropdb --if-exists -U fluentera "$source_db"' EXIT
+"${postgres[@]}" createdb -U fluentera "$restore_db"
+trap '"${postgres[@]}" dropdb -U fluentera "$source_db"; "${postgres[@]}" dropdb -U fluentera "$restore_db"' EXIT
+export DB_DATABASE="$source_db"
+php artisan migrate --force >/dev/null
+php ../../scripts/restore-canary.php seed
+"${postgres[@]}" pg_dump -U fluentera -Fc "$source_db" | "${postgres[@]}" pg_restore --exit-on-error -U fluentera -d "$restore_db"
+DB_DATABASE="$restore_db" php ../../scripts/restore-canary.php verify

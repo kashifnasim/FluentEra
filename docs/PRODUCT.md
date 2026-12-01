@@ -28,3 +28,7 @@ iOS-first closed beta, all four skills, CEFR estimate, adaptive practice, feedba
 
 ## Success metrics (hypotheses)
 First-session completion, diagnostic completion, weekly active practice, repeat attempts, recurring error reduction on unseen prompts, 7/30-day retention, conversion, refund and AI cost per active subscriber. Collect only privacy-safe operational events; avoid tracking raw learner content. Pilot with consenting adults and seek evidence of learning value, not just engagement.
+
+## Speaking privacy and offline practice
+
+Learners can record and review a response offline before signing in. Signed-in speaking tasks offer a preview of recognized text and descriptive timing before the learner submits it. A learner can correct a transcript during practice, flag a disputed transcript or skip an independent task. Insufficient evidence leaves speaking unassessed. The original audio stays on the device. The default is deletion at the end of review. The learner may retain individual takes locally for seven days or indefinitely, replay them for comparison, or delete one or all saved takes. Settings also supports export, separate erasure of submitted speaking history and deletion of the account. [Speech decision](decisions/0001-device-speech.md)

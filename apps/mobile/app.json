@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "FluentEra",
+    "slug": "fluentera",
+    "version": "0.1.0",
+    "scheme": "fluentera",
+    "platforms": [
+      "ios"
+    ],
+    "ios": {
+      "bundleIdentifier": "com.fluentera.dev",
+      "infoPlist": {
+        "NSSpeechRecognitionUsageDescription": "Transcribe English speaking practice on this device."
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Record your response for English speaking practice.",
+          "enableBackgroundPlayback": false
+        }
+      ],
+      "expo-status-bar",
+      "expo-sharing",
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ]
+    ],
+    "userInterfaceStyle": "light"
+  }
+}

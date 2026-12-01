@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+"""Compare two or three recorded synthetic teaching runs and optionally prepare blinded review."""
+import argparse
+from collections import Counter
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import secrets
+import statistics
+import sys
+
+CORPUS = Path(__file__).resolve().parents[1] / 'apps/api/resources/evaluation/teaching.json'
+DIMENSIONS = ('grammar', 'meaning', 'natural_phrasing', 'articulation', 'explanation', 'follow_up')
+MANIFEST = ('source', 'run_id', 'model', 'prompt_version', 'checks', 'selected', 'corpus_sha256')
+PILOT = set('a1-1 a1-7 a2-2 a2-3 b1-5 b1-8 b2-4 b2-6 c1-2 c1-7 c2-1 c2-5'.split())
+FIELDS = ('strengths', 'issues', 'corrected_text', 'natural_text', 'articulate_text',
+          'framework', 'retry_prompt', 'transfer_prompt', 'evidence_limitations')
+
+
+def load_run(path, corpus, digest):
+    manifest, rows, call_ids = None, {}, set()
+    with path.open() as stream:
+        for line in stream:
+            row = json.loads(line)
+            details = {k: row[k] for k in MANIFEST}
+            if manifest is None:
+                manifest = details
+            if details != manifest or details['corpus_sha256'] != digest:
+                raise ValueError('Mixed provenance or a different corpus edition')
+            selected = details['selected']
+            case = row['id']
+            if (len(selected) != len(set(selected)) or not set(selected) <= corpus.keys()
+                    or case not in selected or case in rows):
+                raise ValueError('Invalid case selection or duplicate response')
+            feedback, measurement = row['feedback'], row['measurement']
+            if feedback is not None and (feedback['provider'], feedback['rubric']) != (row['model'], row['prompt_version']):
+                raise ValueError('Feedback provenance differs from its manifest')
+            if row['source'] in ('fixture', 'replay'):
+                if measurement is not None or feedback is None:
+                    raise ValueError('Invalid fixture observation')
+            elif row['source'] == 'provider':
+                if feedback is not None and (not measurement or measurement['state'] != 'completed'):
+                    raise ValueError('Successful provider feedback needs a completed ledger entry')
+                if measurement:
+                    if measurement['id'] in call_ids:
+                        raise ValueError('Repeated provider call')
+                    call_ids.add(measurement['id'])
+            else:
+                raise ValueError('Unknown record source')
+            rows[case] = row
+    if not rows:
+        raise ValueError('Empty run')
+    return dict(manifest, record_sha256=hashlib.sha256(path.read_bytes()).hexdigest()), rows
+
+
+def summarize(manifest, rows, ledger):
+    metrics = [r['measurement'] for r in rows.values() if r['measurement'] is not None]
+    latencies = sorted(m['latency_ms'] for m in metrics if m['latency_ms'] is not None)
+    charges = [m['usage_nusd'] for m in metrics if m['usage_nusd'] is not None]
+    invoices = []
+    for m in metrics:
+        invoice = m['invoice_nusd']
+        entry = ledger.get(m['id'])
+        if entry and m.get('provider_response_id') and entry['provider_response_id'] == m['provider_response_id'] and entry['model'] == manifest['model']:
+            invoice = entry['invoice_nusd']
+        if invoice is not None:
+            invoices.append(invoice)
+    return {
+        'source': manifest['source'], 'model': manifest['model'], 'prompt': manifest['prompt_version'],
+        'selected': len(manifest['selected']), 'observed': len(rows), 'completed': sum(r['feedback'] is not None for r in rows.values()),
+        'unattempted': sorted(set(manifest['selected']) - rows.keys()),
+        'checks_by_partition': {
+            name: {'observed': len(group), 'cases_without_flags': sum(not r['findings'] for r in group)}
+            for name, group in [('pilot', [r for case, r in rows.items() if case in PILOT]),
+                                ('holdout', [r for case, r in rows.items() if case not in PILOT])]},
+        'flags': dict(Counter(flag for row in rows.values() for flag in row['findings'])),
+        'measured_calls': len(metrics), 'latency_count': len(latencies),
+        'median_ms': statistics.median(latencies) if latencies else None,
+        'p95_ms': latencies[math.ceil(.95 * len(latencies)) - 1] if latencies else None,
+        'token_cost_count': len(charges), 'token_cost_nusd': sum(charges) if charges else None,
+        'invoice_count': len(invoices), 'invoiced_nusd': sum(invoices) if invoices else None,
+    }
+
+
+def record_private(path, value):
+    with path.open('x', encoding='utf-8') as stream:
+        json.dump(value, stream, indent=2, ensure_ascii=False)
+        stream.write('\n')
+
+
+def review_packet(directory, corpus, paired, runs, manifests):
+    directory.mkdir(mode=0o700)
+    key, worksheet = {}, []
+    for case in paired:
+        order = list(range(len(runs)))
+        secrets.SystemRandom().shuffle(order)
+        key[case] = order
+        responses = []
+        for i in order:
+            f = runs[i].get(case, {}).get('feedback')
+            if f is None:
+                responses.append(None)
+                continue
+            response = {field: f[field] for field in FIELDS}
+            response['evidence_limitations'] = [v for v in response['evidence_limitations']
+                                                if v != 'Fixture feedback covers a small set of reviewed language patterns.']
+            responses.append(response)
+        stimulus = {field: corpus[case][field] for field in ('id', 'skill', 'level', 'prompt', 'text')}
+        if 'editorial_anchor' in corpus[case]:
+            stimulus['editorial_anchor'] = corpus[case]['editorial_anchor']
+        worksheet.append(dict(stimulus, responses=responses,
+                              judgments=[dict.fromkeys(DIMENSIONS) if answer is not None else None for answer in responses], rationale=['' for _ in order]))
+    record_private(directory / 'worksheet.json', worksheet)
+    record_private(directory / 'private-key.json', {'arms': manifests, 'response_indices': key})
+
+
+def summarize_review(directory, rated_file, paired, manifests):
+    key = json.loads((directory / 'private-key.json').read_bytes())
+    original = json.loads((directory / 'worksheet.json').read_bytes())
+    rated = json.loads(rated_file.read_bytes())
+    if key['arms'] != list(manifests) or [r['id'] for r in rated] != paired or len(original) != len(rated):
+        raise ValueError('Worksheet does not match these study arms')
+    counts = [{dim: Counter() for dim in DIMENSIONS} for _ in manifests]
+    for blank, row in zip(original, rated):
+        if {k: row[k] for k in blank if k not in ('judgments', 'rationale')} != {
+                k: blank[k] for k in blank if k not in ('judgments', 'rationale')}:
+            raise ValueError('A blinded input or response changed')
+        if len(row['judgments']) != len(manifests) or len(row['rationale']) != len(manifests):
+            raise ValueError('Judge every response')
+        order = key['response_indices'][row['id']]
+        if sorted(order) != list(range(len(manifests))):
+            raise ValueError('Invalid blinded allocation')
+        for side, arm in enumerate(order):
+            judgments = row['judgments'][side]
+            if blank['responses'][side] is None:
+                if judgments is not None:
+                    raise ValueError('A missing response cannot be rated')
+                continue
+            if set(judgments) != set(DIMENSIONS) or not isinstance(row['rationale'][side], str) or not row['rationale'][side].strip():
+                raise ValueError('Complete each dimension and explain the decision')
+            for dimension, value in judgments.items():
+                if value not in ('sound', 'revise', 'harmful', 'n/a'):
+                    raise ValueError('Unknown or missing qualitative judgment')
+                counts[arm][dimension][value] += 1
+    return counts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('arms', type=Path, nargs='+')
+    parser.add_argument('--suite', choices=('teaching', 'reliability'), default='teaching')
+    parser.add_argument('--review-dir', type=Path, help='New private directory for worksheet and separate allocation key')
+    parser.add_argument('--ledger', type=Path, action='append', default=[], help='Private learning:usage --calls JSON export')
+    parser.add_argument('--rated', nargs=2, type=Path, metavar=('PACKET_DIR', 'COMPLETED_WORKSHEET'), help='Unblind one completed independent review')
+    args = parser.parse_args()
+    os.umask(0o077)
+    if len(args.arms) not in (2, 3):
+        parser.error('Compare two or three distinct runs')
+    data = CORPUS.with_name(args.suite + '.json').read_bytes()
+    corpus = {c['id']: c for c in json.loads(data)}
+    entries = [load_run(path, corpus, hashlib.sha256(data).hexdigest()) for path in args.arms]
+    manifests, runs = zip(*entries)
+    if len({m['record_sha256'] for m in manifests}) != len(manifests):
+        raise ValueError('Choose distinct recorded runs')
+    if any(m['selected'] != manifests[0]['selected'] or m['checks'] != manifests[0]['checks'] for m in manifests[1:]):
+        raise ValueError('Select identical inputs and the same check version for both arms')
+    provider_ids = [m['run_id'] for m in manifests if m['source'] == 'provider']
+    if len(set(provider_ids)) != len(provider_ids):
+        raise ValueError('Independent provider arms need distinct run IDs')
+    ledger = {}
+    for path in args.ledger:
+        for row in json.loads(path.read_bytes()):
+            if row['id'] in ledger and row != ledger[row['id']]:
+                raise ValueError('Conflicting ledger entries')
+            ledger[row['id']] = row
+    paired = [case for case in manifests[0]['selected'] if all(run.get(case, {}).get('feedback') is not None for run in runs)]
+    different_edits = [case for case in paired if len({run[case]['feedback']['corrected_text'] for run in runs}) > 1]
+    differences = {case: [run[case]['findings'] for run in runs] for case in paired if any(run[case]['findings'] != runs[0][case]['findings'] for run in runs[1:])}
+    review_cases = manifests[0]['selected'] if len(runs) == 3 else paired
+    if args.review_dir:
+        review_packet(args.review_dir, corpus, review_cases, runs, manifests)
+    review = summarize_review(*args.rated, review_cases, manifests) if args.rated else None
+    print(json.dumps({'review': review, 'arms': [summarize(m, r, ledger) for m, r in entries], 'paired': len(paired),
+                      'different_corrected_text': different_edits, 'changed_flags': differences}, indent=2))
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        sys.exit(str(error))

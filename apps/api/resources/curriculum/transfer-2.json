@@ -1,0 +1,270 @@
+{
+  "say_tell": {
+    "scene": "A lighthouse keeper has left instructions for two new visitors. Choose the past form of say or tell in each message.",
+    "frames": [
+      {
+        "prompt": "The keeper ___ the visitors the path was icy.",
+        "accept": [
+          "told"
+        ]
+      },
+      {
+        "prompt": "The keeper ___ the path was icy.",
+        "accept": [
+          "said"
+        ]
+      }
+    ],
+    "production": "Relay a different warning to Maya using tell with a listener, then report just the message using say. Supply the past forms yourself.",
+    "delayed": "A neighbour left early because of some news. Write a note for the person who missed the conversation."
+  },
+  "since_duration": {
+    "scene": "Leo wants to know about your bicycle workshop membership.",
+    "frames": [
+      {
+        "prompt": "I have used the workshop ___ six weeks.",
+        "accept": [
+          "for"
+        ]
+      },
+      {
+        "prompt": "I have used it ___ its reopening.",
+        "accept": [
+          "since"
+        ]
+      }
+    ],
+    "production": "Describe another activity twice, giving the length of time and then its starting event. Use since and for, choosing which fits each detail.",
+    "delayed": "Someone new in your neighbourhood asks about a place you visit regularly. Tell them its history in your life."
+  },
+  "question_order": {
+    "scene": "A visitor has lost her timetable. Ask reception politely for information.",
+    "frames": [
+      {
+        "prompt": "Could you tell me when ___? (the doors / open)",
+        "accept": [
+          "the doors open"
+        ]
+      },
+      {
+        "prompt": "I'd like to know where ___. (the lift / is)",
+        "accept": [
+          "the lift is"
+        ]
+      }
+    ],
+    "production": "Ask an indirect question about a different service. Include your own opening and a complete embedded clause.",
+    "delayed": "You have one chance to leave a courteous voicemail for a museum before a visit. Ask for two details."
+  },
+  "past_negative": {
+    "scene": "A neighbour thinks you collected a jacket yesterday. Correct the record.",
+    "frames": [
+      {
+        "prompt": "I didn't ___ the jacket. (collect)",
+        "accept": [
+          "collect"
+        ]
+      },
+      {
+        "prompt": "I did not ___ the shop. (enter)",
+        "accept": [
+          "enter"
+        ]
+      }
+    ],
+    "production": "Deny a different completed action using did, and mention the action that actually happened.",
+    "delayed": "Write a note clearing up a misunderstanding about errands during your last day off."
+  },
+  "agreement": {
+    "scene": "Explain how tools are shared at a repair club.",
+    "frames": [
+      {
+        "prompt": "Each helper ___ a key. (have)",
+        "accept": [
+          "has"
+        ]
+      },
+      {
+        "prompt": "The two visitors ___ a pass. (have)",
+        "accept": [
+          "have"
+        ]
+      }
+    ],
+    "production": "Describe what one other person and a pair of people possess. Use a form of have in each clause.",
+    "delayed": "A new member needs to find a few items. Explain who can help them."
+  },
+  "perfect_been": {
+    "scene": "Describe a wait from two different viewpoints.",
+    "frames": [
+      {
+        "prompt": "Maya ___ been ready since noon.",
+        "accept": [
+          "has"
+        ]
+      },
+      {
+        "prompt": "By the time the bus arrived, we ___ been ready for an hour.",
+        "accept": [
+          "had"
+        ]
+      }
+    ],
+    "production": "Write one current update and one looking back from a past event. Use a form of have with been in each.",
+    "delayed": "Someone missed a busy day at the centre. Send an update that connects earlier events with the situation now."
+  },
+  "past_time": {
+    "scene": "Give a factual travel expense report about a finished trip yesterday.",
+    "frames": [
+      {
+        "prompt": "Yesterday Leo ___ the ferry. (take)",
+        "accept": [
+          "took"
+        ]
+      },
+      {
+        "prompt": "That evening he ___ the host. (meet)",
+        "accept": [
+          "met"
+        ]
+      }
+    ],
+    "production": "Report a different completed trip with two past actions and an explicit finished time.",
+    "delayed": "Tell a friend what happened on your last outing, in the order you remember it."
+  },
+  "article_sound": {
+    "scene": "Request individual items for a stage rehearsal. Fill each gap with a or an.",
+    "frames": [
+      {
+        "prompt": "We need ___ empty case.",
+        "accept": [
+          "an"
+        ]
+      },
+      {
+        "prompt": "We also need ___ useful prop.",
+        "accept": [
+          "a"
+        ]
+      }
+    ],
+    "production": "Request two different singular items, each with a description. Choose the article for the first sound of each description.",
+    "delayed": "The props cupboard is nearly empty. Send the coordinator a short shopping message."
+  },
+  "decision_collocation": {
+    "scene": "A book club had to choose a meeting place.",
+    "frames": [
+      {
+        "prompt": "Yesterday the group ___ a decision. (use a verb for reaching a choice)",
+        "accept": [
+          "made",
+          "took"
+        ]
+      },
+      {
+        "prompt": "They then ___ the preparation. (do)",
+        "accept": [
+          "did"
+        ]
+      }
+    ],
+    "production": "Use decision in your own update to distinguish choosing from doing the work that follows.",
+    "delayed": "Two organisers missed a planning meeting. Tell them what was settled and what work remains."
+  },
+  "verb_pattern": {
+    "scene": "Write to a gardener about a planned visit.",
+    "frames": [
+      {
+        "prompt": "I look forward to ___ the greenhouse. (see)",
+        "accept": [
+          "seeing"
+        ]
+      },
+      {
+        "prompt": "Maya looks forward to ___ seeds. (plant)",
+        "accept": [
+          "planting"
+        ]
+      }
+    ],
+    "production": "Use look forward to with a different activity that you expect to enjoy.",
+    "delayed": "Send the host of an upcoming event a friendly message before you arrive."
+  },
+  "preposition": {
+    "scene": "Tell a visitor when the pottery sale happens. Choose at, on or in for each time.",
+    "frames": [
+      {
+        "prompt": "We open ___ noon.",
+        "accept": [
+          "at"
+        ]
+      },
+      {
+        "prompt": "The sale is ___ Wednesday.",
+        "accept": [
+          "on"
+        ]
+      }
+    ],
+    "production": "Give a day and a clock time for a different appointment in complete phrases.",
+    "delayed": "Someone is planning their route to an event. Send them the scheduling details they need."
+  },
+  "borrow_lend": {
+    "scene": "A neighbour owns a ladder. You need it for the afternoon. Choose between borrow and lend.",
+    "frames": [
+      {
+        "prompt": "Could I ___ your ladder until four?",
+        "accept": [
+          "borrow"
+        ]
+      },
+      {
+        "prompt": "Could you ___ your ladder to me?",
+        "accept": [
+          "lend"
+        ]
+      }
+    ],
+    "production": "Describe a second loan from both sides. Use the two verbs and keep the same owner and temporary user.",
+    "delayed": "Two people need one shared item this week. Write a message arranging its use and return."
+  },
+  "advice_amount": {
+    "scene": "Pass on two suggestions about a new walking trail.",
+    "frames": [
+      {
+        "prompt": "Maya gave us two ___ of advice.",
+        "accept": [
+          "pieces",
+          "bits"
+        ]
+      },
+      {
+        "prompt": "Leo gave us some ___. (advice or advices)",
+        "accept": [
+          "advice"
+        ]
+      }
+    ],
+    "production": "Use advice in a sentence that preserves how many suggestions a second person offered.",
+    "delayed": "A first-time visitor asks what the guide recommended. Summarise the conversation."
+  },
+  "comparison": {
+    "scene": "Compare two desks for a reader who needs bright light.",
+    "frames": [
+      {
+        "prompt": "The window desk is ___ for reading. (good)",
+        "accept": [
+          "better"
+        ]
+      },
+      {
+        "prompt": "It is much ___ than the corner desk. (bright)",
+        "accept": [
+          "brighter"
+        ]
+      }
+    ],
+    "production": "Compare two different choices using one comparative form per quality. Keep the quality and both alternatives clear.",
+    "delayed": "A guest has asked you to recommend one of two rooms. Explain your choice."
+  }
+}

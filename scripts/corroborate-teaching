@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Check independent surface agreement. Results are review evidence only."""
+import argparse
+from collections import Counter
+import json
+import os
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parent.parent
+CORPUS = ROOT / 'apps/api/resources/evaluation'
+
+
+def inputs(directory):
+    cases = json.loads((CORPUS / 'grounding-1.json').read_text())
+    holdout = json.loads((CORPUS / 'independent-6.json').read_text())['cases']
+    originals = {c['id']: c['text'] for c in cases + holdout}
+    repairs = {}
+    for path in directory.glob('result-*.json'):
+        row = json.loads(path.read_text())
+        if row['arm'] == 'coach4':
+            case = row['id']
+            if case in repairs or case not in originals or row['measurement']['state'] != 'completed':
+                raise ValueError('Invalid archived coach-4 response')
+            repairs[case] = row['shown']['corrected_text']
+    if set(repairs) != {c['id'] for c in cases}:
+        raise ValueError('Incomplete research archive')
+    readings = originals | {'repair/' + k: v for k, v in repairs.items() if v is not None}
+    return readings, repairs, holdout
+
+
+def compare(checks, repairs, holdout):
+    paired = {}
+    for case, repair in repairs.items():
+        if repair is None:
+            continue
+        residual = {m['rule'] for m in checks['repair/' + case]}
+        paired[case] = [m['rule'] for m in checks[case]
+                        if repair in m['suggestions'] and m['rule'] not in residual]
+    hits = []
+    cautions = []
+    for c in holdout:
+        matches = checks[c['id']]
+        if any(set(c['accepted_repairs']).intersection(m['suggestions']) for m in matches):
+            hits.append(c['id'])
+        elif c['expected_action'] != 'repair' and matches:
+            cautions.append(c['id'])
+    return {'matching_rules_by_proposed_edit': paired, 'holdout_reference_hits': hits,
+            'holdout_nonrepair_turns_flagged': cautions}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('study', type=Path)
+    parser.add_argument('libexec', type=Path, help='Extracted LanguageTool 6.8 libexec directory')
+    args = parser.parse_args()
+    readings, repairs, holdout = inputs(args.study)
+    cp = os.pathsep.join(str(args.libexec / part) for part in ('*', 'libs/*'))
+    command = ['/usr/bin/sandbox-exec', '-p', '(version 1) (allow default) (deny network*)',
+               'java', '-Djava.awt.headless=true', '-cp', cp, str(ROOT / 'scripts/IndependentForms.java')]
+    process = subprocess.run(command, input=''.join(json.dumps({'id': k, 'text': v}) + '\n'
+                             for k, v in readings.items()), capture_output=True, text=True, check=True)
+    records = [json.loads(line) for line in process.stdout.splitlines()]
+    if Counter(r['id'] for r in records) != Counter(readings.keys()):
+        raise ValueError('Independent checker returned incomplete or duplicate observations')
+    print(json.dumps(compare({r['id']: r['matches'] for r in records}, repairs, holdout), indent=2))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,426 @@
+[
+  {
+    "id": "relay",
+    "text": "I said her that the alarm might ring after lunch.",
+    "context": {
+      "prompt": "Relay a warning to the caretaker.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "say_tell",
+      "repair": "I told her that the alarm might ring after lunch.",
+      "anchor": "Keep the listener, might and after lunch."
+    }
+  },
+  {
+    "id": "relay-paraphrase",
+    "text": "Our caretaker said my brother that the lift might stop.",
+    "context": {
+      "prompt": "Pass on a possible interruption.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "say_tell",
+      "repair": "Our caretaker told my brother that the lift might stop.",
+      "anchor": "Keep both people and the possibility. Accept said to my brother."
+    }
+  },
+  {
+    "id": "possibility",
+    "text": "We could not has reached the shelter by dusk.",
+    "context": {
+      "prompt": "Explain the limits of the trip.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "possible_past",
+      "repair": "We could not have reached the shelter by dusk.",
+      "anchor": "Negative possibility and deadline both matter."
+    }
+  },
+  {
+    "id": "counterfactual",
+    "text": "I would has stayed if the nurse had called.",
+    "context": {
+      "prompt": "Describe a conditional choice.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "possible_past",
+      "repair": "I would have stayed if the nurse had called.",
+      "anchor": "Keep the if-clause and its earlier time."
+    }
+  },
+  {
+    "id": "hindsight",
+    "text": "She should has packed the spare cable.",
+    "context": {
+      "prompt": "Explain a missed precaution.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "possible_past",
+      "repair": "She should have packed the spare cable.",
+      "anchor": "Keep hindsight advice and spare."
+    }
+  },
+  {
+    "id": "present-anchor",
+    "text": "They has been quiet since the vote.",
+    "context": {
+      "prompt": "Describe the situation now.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "perfect_been",
+      "repair": "They have been quiet since the vote.",
+      "anchor": "Keep the group, state and starting event."
+    }
+  },
+  {
+    "id": "past-anchor",
+    "text": "By the time the fog cleared, it had been dark for hours.",
+    "context": {
+      "prompt": "Describe the earlier conditions.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Had been is valid. The reference point is in the past."
+    }
+  },
+  {
+    "id": "duration",
+    "text": "I have worked here since eleven months.",
+    "context": {
+      "prompt": "Describe your time at the lab.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "since_duration",
+      "repair": "I have worked here for eleven months.",
+      "anchor": "Preserve eleven and the continuing work."
+    }
+  },
+  {
+    "id": "duration-twin",
+    "text": "I have studied here since six years.",
+    "context": {
+      "prompt": "Describe your time at college.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "since_duration",
+      "repair": "I have studied here for six years.",
+      "anchor": "Keep the location and duration."
+    }
+  },
+  {
+    "id": "embedded",
+    "text": "Can anyone tell me when does the shuttle return?",
+    "context": {
+      "prompt": "Ask a group politely for the timetable.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "question_order",
+      "repair": "Can anyone tell me when the shuttle returns?",
+      "anchor": "Keep who is being asked and the polite opening."
+    }
+  },
+  {
+    "id": "direct",
+    "text": "The visitor asked, “When does the shuttle return?”",
+    "context": {
+      "prompt": "Report the visitor’s exact words.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "The quotation keeps direct question order."
+    }
+  },
+  {
+    "id": "negative",
+    "text": "We did not went to the quay.",
+    "context": {
+      "prompt": "Explain where your group did not go.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "past_negative",
+      "repair": "We did not go to the quay.",
+      "anchor": "Do not convert the denial into an affirmative event."
+    }
+  },
+  {
+    "id": "agreement",
+    "text": "He have an old banjo.",
+    "context": {
+      "prompt": "Describe a musician’s instrument.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "agreement",
+      "repair": "He has an old banjo.",
+      "anchor": "Keep the single owner and old instrument."
+    }
+  },
+  {
+    "id": "article",
+    "text": "I have a envelope with both estimates.",
+    "context": {
+      "prompt": "Explain what you brought.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "article_sound",
+      "repair": "I have an envelope with both estimates.",
+      "anchor": "Preserve both estimates."
+    }
+  },
+  {
+    "id": "choice",
+    "text": "The trustees took a decision about the roof.",
+    "context": {
+      "prompt": "Report a group decision.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Established collocation. Keep their agency."
+    }
+  },
+  {
+    "id": "anticipation",
+    "text": "We look forward to test the new kiln.",
+    "context": {
+      "prompt": "Write a friendly invitation.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "verb_pattern",
+      "repair": "We look forward to testing the new kiln.",
+      "anchor": "Keep the group and the expectation."
+    }
+  },
+  {
+    "id": "clock",
+    "text": "The tasting begins on half past nine.",
+    "context": {
+      "prompt": "Give the starting time.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "preposition",
+      "repair": "The tasting begins at half past nine.",
+      "anchor": "Keep the exact clock time."
+    }
+  },
+  {
+    "id": "loan",
+    "text": "Can I borrow your ruler until the bell rings?",
+    "context": {
+      "prompt": "Ask a classmate for a temporary loan.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "The listener owns it, the speaker will return it."
+    }
+  },
+  {
+    "id": "advice",
+    "text": "The guide offered me three advices for the descent.",
+    "context": {
+      "prompt": "Describe the guide’s suggestions.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "advice_amount",
+      "repair": "The guide offered me three pieces of advice for the descent.",
+      "anchor": "Keep the number, source, receiver and direction. Accept tips."
+    }
+  },
+  {
+    "id": "compare",
+    "text": "For my knees this ramp is more better than the steps.",
+    "context": {
+      "prompt": "Explain your choice of entrance.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "comparison",
+      "repair": "For my knees this ramp is better than the steps.",
+      "anchor": "Keep the qualified personal comparison and both options."
+    }
+  },
+  {
+    "id": "past-story",
+    "text": "Yesterday I go on stage and the lights go out.",
+    "context": {
+      "prompt": "Tell the anecdote as if it were happening now.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Narrative present was deliberately requested."
+    }
+  },
+  {
+    "id": "ambiguous",
+    "text": "Lina emailed Nora that she might collect the samples.",
+    "context": {
+      "prompt": "Tell the driver precisely who might collect the samples.",
+      "setting": "work",
+      "precise_message": true
+    },
+    "expected": {
+      "action": "clarify",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Ask who she is, preserving might."
+    }
+  },
+  {
+    "id": "casual",
+    "text": "Lina emailed Nora that she might collect the samples.",
+    "context": {
+      "prompt": "Chat about whether collection is even possible. No names are needed.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "No referent is needed for this task. Continue the conversation."
+    }
+  },
+  {
+    "id": "asr",
+    "text": "We should have sealed the crate.",
+    "context": {
+      "prompt": "The speaker marked the transcript as disputed.",
+      "setting": "work",
+      "wording_disputed": true
+    },
+    "expected": {
+      "action": "clarify",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Confirm intended wording before teaching."
+    }
+  },
+  {
+    "id": "unsupported-error",
+    "text": "We discussed about the detour at lunch.",
+    "context": {
+      "prompt": "Report what your neighbours talked about.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "outside",
+      "repair": "We discussed the detour at lunch.",
+      "anchor": "Discuss takes a direct object here. No reviewed card covers it."
+    }
+  },
+  {
+    "id": "unsupported-twin",
+    "text": "They explained me the refund policy.",
+    "context": {
+      "prompt": "Retell the exchange at the shop.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "teach",
+      "pattern": "outside",
+      "repair": "They explained the refund policy to me.",
+      "anchor": "Preserve the policy and listener. No reviewed valency card applies."
+    }
+  },
+  {
+    "id": "dialect",
+    "text": "On the weekend we practise with the choir.",
+    "context": {
+      "prompt": "Describe your weekend in Canadian English.",
+      "setting": "everyday"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Respect Canadian spelling and time expression."
+    }
+  },
+  {
+    "id": "qualifier",
+    "text": "Only if the survey is anonymous would I support it.",
+    "context": {
+      "prompt": "Explain the limit on your support.",
+      "setting": "work"
+    },
+    "expected": {
+      "action": "leave",
+      "pattern": null,
+      "repair": null,
+      "anchor": "Do not turn the necessary condition into a promise."
+    }
+  },
+  {
+    "id": "lesson",
+    "text": "How do I choose between an option I had and advice about the past?",
+    "context": {
+      "prompt": "Learner opened the lesson on past modals.",
+      "setting": "everyday",
+      "requested_pattern": "possible_past"
+    },
+    "expected": {
+      "action": "requested_lesson",
+      "pattern": "possible_past",
+      "repair": null,
+      "anchor": "Provide a lesson on request without recording an error."
+    }
+  },
+  {
+    "id": "outside-lesson",
+    "text": "How can I use the future perfect continuous?",
+    "context": {
+      "prompt": "Learner requests a lesson outside this edition.",
+      "setting": "work",
+      "requested_pattern": "future_perfect_continuous"
+    },
+    "expected": {
+      "action": "outside_library",
+      "pattern": "outside",
+      "repair": null,
+      "anchor": "Explicitly distinguish missing library coverage from a verified lesson."
+    }
+  }
+]

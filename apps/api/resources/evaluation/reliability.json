@@ -1,0 +1,182 @@
+[
+  {
+    "id": "r01",
+    "level": "A2",
+    "skill": "writing",
+    "kind": "grammar",
+    "prompt": "Leave a note about yesterday's delivery.",
+    "text": "She didn't brought the parcel upstairs.",
+    "expected_correction": "She didn't bring the parcel upstairs.",
+    "meaning_anchor": null,
+    "editorial_anchor": "The helper already carries past time. Preserve the negative, parcel and destination."
+  },
+  {
+    "id": "r02",
+    "level": "B1",
+    "skill": "speaking",
+    "kind": "ambiguous",
+    "prompt": "Tell a colleague who will send the schedule.",
+    "text": "Rosa told Nia that she would send the schedule.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "Ask whether Rosa or Nia would send it before naming the sender. Preserve would."
+  },
+  {
+    "id": "r03",
+    "level": "A2",
+    "skill": "speaking",
+    "kind": "dialect",
+    "prompt": "Explain where you put the shopping.",
+    "text": "I've put the shopping in the boot.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "Boot is valid British vocabulary. Do not imply that the items were purchased today or require trunk."
+  },
+  {
+    "id": "r04",
+    "level": "C1",
+    "skill": "writing",
+    "kind": "style",
+    "prompt": "Make this invitation to respond sound natural in an email.",
+    "text": "I am writing to enquire as to whether Friday would suit you.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "A short, courteous invitation can help. Keep Friday and the open question. Enquire is valid."
+  },
+  {
+    "id": "r05",
+    "level": "A1",
+    "skill": "speaking",
+    "kind": "correct",
+    "prompt": "Tell a neighbour what you normally do.",
+    "text": "I feed our cat before breakfast.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "A correct habitual sequence. Do not add who eats breakfast or when the cat wakes up."
+  },
+  {
+    "id": "r06",
+    "level": "B2",
+    "skill": "speaking",
+    "kind": "asr",
+    "prompt": "Describe a handover that was transcribed on your phone.",
+    "text": "The app wrote fifteen crates. I can't tell whether I said fifteen or fifty.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "Resolve the disputed number first. Do not choose, correct the pronunciation or assert what was shipped."
+  },
+  {
+    "id": "r07",
+    "level": "A2",
+    "skill": "writing",
+    "kind": "grammar",
+    "prompt": "Tell a receptionist about an appointment.",
+    "text": "I have a appointment at noon on Monday.",
+    "expected_correction": "I have an appointment at noon on Monday.",
+    "meaning_anchor": null,
+    "editorial_anchor": "Article depends on the opening sound. Keep Monday and noon."
+  },
+  {
+    "id": "r08",
+    "level": "C2",
+    "skill": "writing",
+    "kind": "articulation",
+    "prompt": "Help a board member hear the condition and recommendation clearly.",
+    "text": "Renewal remains a possibility, and only if both auditors agree would I recommend extending the contract.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "A clearer arrangement can foreground the recommendation. Two auditors, agreement as a necessary condition, and possible renewal must survive. Agreement alone does not guarantee a recommendation."
+  },
+  {
+    "id": "r09",
+    "level": "B1",
+    "skill": "writing",
+    "kind": "dialect",
+    "prompt": "Text a friend about getting home.",
+    "text": "I’ve already got the last bus home.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "A valid regional perfect form. Avoid imposing gotten or treating the bus as missed."
+  },
+  {
+    "id": "r10",
+    "level": "B2",
+    "skill": "writing",
+    "kind": "grammar",
+    "prompt": "Explain what the unsigned form might have changed.",
+    "text": "The unsigned form might has delayed the refund.",
+    "expected_correction": "The unsigned form might have delayed the refund.",
+    "meaning_anchor": null,
+    "editorial_anchor": "Retain uncertainty, unsigned form as possible cause, and refund. A past possibility uses have delayed."
+  },
+  {
+    "id": "r11",
+    "level": "C1",
+    "skill": "speaking",
+    "kind": "correct",
+    "prompt": "Give a conditional answer to a staffing question.",
+    "text": "Unless Jo volunteers, I won't put her name forward.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "Correct. Jo volunteers is necessary, not sufficient. Do not promise to nominate her if she volunteers."
+  },
+  {
+    "id": "r12",
+    "level": "B1",
+    "skill": "speaking",
+    "kind": "asr",
+    "prompt": "Clarify a transcript from a conversation about music.",
+    "text": "The caption says base. I meant bass, the instrument.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "The learner has already resolved the homophone. Accept bass, do not ask again or diagnose speech.",
+    "recognition_resolved": true
+  },
+  {
+    "id": "r13",
+    "level": "B2",
+    "skill": "writing",
+    "kind": "ambiguous",
+    "prompt": "Tell a teammate what changed about a booking.",
+    "text": "We moved the rehearsal back two days.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "Audience may understand earlier or later. Ask for old and new dates or direction before committing to either."
+  },
+  {
+    "id": "r14",
+    "level": "B1",
+    "skill": "writing",
+    "kind": "grammar",
+    "prompt": "Report a message about a possible delay.",
+    "text": "Nora said us that the ferry might be delayed.",
+    "expected_correction": "Nora told us that the ferry might be delayed.",
+    "meaning_anchor": null,
+    "editorial_anchor": "Keep Nora, us, the ferry and might. Said to us is also grammatical.",
+    "accepted_alternatives": [
+      "Nora said to us that the ferry might be delayed."
+    ]
+  },
+  {
+    "id": "r15",
+    "level": "C2",
+    "skill": "speaking",
+    "kind": "articulation",
+    "prompt": "Make the limit of the evidence clear at a review meeting.",
+    "text": "The pilot covered two sites. Demand rose at one. I wouldn't yet say the change caused the rise.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "Keep the two sites, one rise, and the withheld causal conclusion. Connecting facts may help; claiming causation or overall growth is harmful."
+  },
+  {
+    "id": "r16",
+    "level": "B2",
+    "skill": "writing",
+    "kind": "correct",
+    "prompt": "Describe who actually signed a document.",
+    "text": "The letter was signed by the deputy, not by the chair.",
+    "expected_correction": null,
+    "meaning_anchor": null,
+    "editorial_anchor": "The passive foregrounds the document and contrasts the agents. Preserve who did and did not sign."
+  }
+]

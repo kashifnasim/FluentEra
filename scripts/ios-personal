@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Check local signing and install only on a paired physical iPhone.
+set -eu
+case "${1-}" in
+  --check|--check-fixture) [[ $# == 1 ]] || exit 2 ;;
+  --install-fixture) [[ $# -le 2 ]] || exit 2 ;;
+  --install) [[ $# == 2 && -n $2 ]] || { echo 'Pass the physical iPhone UDID.' >&2; exit 2; } ;;
+  *) echo 'Usage: scripts/ios-personal --check | --install PHONE_UDID | --check-fixture | --install-fixture [PHONE_UDID]' >&2; exit 2 ;;
+esac
+cd "$(dirname "$0")/../apps/mobile"
+missing=0
+need() { echo "$1" >&2; missing=1; }
+[[ $(uname -s) == Darwin ]] || need 'Use a Mac for development signing.'
+if xcrun --sdk iphoneos --show-sdk-version >/dev/null 2>&1; then
+  if ! phone=$(xcrun xcdevice list --timeout 5 2>/dev/null | node -e '
+    const fs = require("node:fs");
+    const devices = JSON.parse(fs.readFileSync(0, "utf8")).filter(d =>
+      !d.simulator && d.available && d.platform === "com.apple.platform.iphoneos" &&
+      /^iPhone/.test(d.modelCode || d.modelName || "") && (!process.argv[1] || process.argv[1] === d.identifier));
+    if (!devices.length || (process.argv[2] === "--install-fixture" && devices.length !== 1)) process.exit(1);
+    process.stdout.write(devices[0].identifier);' "${2-}" "$1"); then
+    need 'Pair and unlock an iPhone in Xcode. With several available phones, supply the desired UDID.'
+  fi
+else
+  need 'Install and select full Xcode with the iPhoneOS SDK. Device discovery needs that SDK.'
+fi
+if ! security find-identity -v -p codesigning 2>/dev/null | grep -q '"Apple Development:'; then
+  need 'Create a valid Apple Development signing identity in Xcode Settings → Accounts.'
+fi
+command -v pod >/dev/null || need 'Install CocoaPods and make pod available on PATH.'
+[[ -x node_modules/.bin/expo ]] || need 'Install mobile dependencies with npm ci in apps/mobile.'
+if ! node -e '
+  try {
+    const u = new URL(process.env.EXPO_PUBLIC_API_URL);
+    if (u.protocol !== "https:" || u.username || u.password || u.search || u.hash ||
+        ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname) || u.pathname !== "/api/v1") process.exit(1);
+  } catch { process.exit(1); }' 2>/dev/null; then
+  need 'Export EXPO_PUBLIC_API_URL with the private HTTPS origin and /api/v1 path.'
+fi
+[[ $missing == 0 ]] || exit 1
+if [[ $1 == *-fixture ]]; then
+  if ! node -e '
+    fetch(process.env.EXPO_PUBLIC_API_URL + "/health", {redirect:"error", signal:AbortSignal.timeout(5000)})
+      .then(async r => {
+        const body = await r.json();
+        if (!r.ok || body.service !== "FluentEra" || body.provider !== "fixture") process.exitCode = 1;
+      }).catch(() => {process.exitCode = 1;});'; then
+    echo 'Verify that the private URL serves the FluentEra fixture API. Check /api/v1/health from iPhone Safari.' >&2
+    exit 1
+  fi
+fi
+if [[ $1 == --install-fixture ]]; then
+  # Older generated targets can retain the old Expo remote-push entitlement.
+  entitlements=ios/FluentEra/FluentEra.entitlements
+  if [[ -f $entitlements ]] && plutil -extract aps-environment raw -o - "$entitlements" >/dev/null 2>&1; then
+    plutil -remove aps-environment "$entitlements"
+  fi
+fi
+if [[ $1 == --install || $1 == --install-fixture ]]; then
+  EXPO_NO_TELEMETRY=1 exec node_modules/.bin/expo run:ios --configuration Release --device "$phone"
+fi
+echo 'Local build prerequisites passed. Verify private reachability on the phone using the personal beta guide.'

@@ -1,0 +1,56 @@
+{
+  "diagnostic": {
+    "speaking": [
+      ["A neighbour is collecting name labels. Tell them your first name and one thing you like.", "My name is Sam. I like music."],
+      ["Your friend missed a bus. Leave a short voice message setting a new meeting time and place.", "Let's meet at the station entrance at six instead."],
+      ["The office radio makes calls difficult. Suggest one change and tell your colleague why it would help.", "Could we move the radio into the kitchen? Then callers would be able to hear us."],
+      ["You can pack your bicycle on a train or hire one at the coast. Compare the choices and advise a visitor who has little time.", "Taking your own bike saves rental money, but packing it takes time. I would hire one near the station."],
+      ["A quieter meeting room is upstairs and has no lift. Respond to a colleague who wants to move the team there. Acknowledge the appeal and propose a workable arrangement.", "I can see why quiet matters. Until everyone can use the upstairs room, could we book the downstairs room outside its busiest hours?"],
+      ["Two neighbours disagree about fairness in a shared garden. One wants equal plots, the other wants space allocated by need. Reframe their disagreement and explain a limit of your compromise.", "They disagree about what equality should measure. We could protect a small plot for everyone and share the rest by need, although judging need would still require agreement."]
+    ],
+    "writing": [
+      ["Write a label for a bag at a club. Give a name and the colour of the bag.", "Mina's bag. It is green."],
+      ["A parcel is ready for collection. Write to a friend with a time and a place to collect it.", "Please meet me at the post office at three on Thursday."],
+      ["Your reading group meets too late for some members. Write a suggestion and explain how it would help.", "Could we start an hour earlier? People who take the last bus could then stay until the end."],
+      ["A newsletter can appear weekly online or monthly in print. Write a recommendation for a club whose members have different internet access.", "Online news can be updated quickly, but some members cannot read it at home. I suggest a print edition with urgent notices posted online."],
+      ["A library plans to reduce evening hours to pay for new desks. Write a reply that recognizes the budget problem and addresses an evening visitor's concern.", "I understand the desks need replacing. Before reducing access for evening visitors, could we test a smaller purchase and see how many people use the late hours?"],
+      ["An editorial calls a survey unanimous, although only regular attendees answered it. Write a short response that preserves what the survey establishes while qualifying the wider claim.", "Agreement among respondents is worth reporting. Calling the community unanimous, however, treats nonattendance as assent. A second survey could widen participation without guaranteeing that every view is represented."]
+    ]
+  },
+  "followup": {
+    "speaking": [
+      ["At a café, tell the server one drink you want and whether it is hot or cold.", "A cold tea, please."],
+      ["A neighbour will water your plants. Tell them when to visit and where to find the key.", "Come on Saturday morning. The key is in the blue box."],
+      ["A shared fridge is filling up with unlabelled food. Give a practical suggestion and explain your reason.", "We could leave a marker by the door so everyone can date their food before putting it away."],
+      ["A visitor can take a direct but infrequent ferry or a longer bus that leaves often. Compare them and recommend a choice for someone with a fixed appointment.", "The ferry ride is shorter, but missing it could mean a long wait. I'd take an earlier bus because the appointment time is fixed."],
+      ["A supervisor wants to record all meetings so absent colleagues can catch up. Respond to a concern about privacy while recognizing the benefit.", "Recordings could help people catch up, but someone may hesitate to speak on a sensitive topic. Could we share written decisions and agree separately when to record?"],
+      ["One volunteer calls a pilot project a success because attendance rose. Another calls it a failure because some visitors stopped coming. Reframe the disagreement and qualify what the evidence can settle.", "They are measuring reach and retention respectively. Both observations could be true. We could ask who returned and why, although interviews alone would not show what caused the change."]
+    ],
+    "writing": [
+      ["Write a one-line sign saying which room has the coats.", "The coats are in room two."],
+      ["You are lending a board game. Write your neighbour a short message arranging where and when to hand it over.", "I'll bring it to your door after dinner on Friday."],
+      ["A book exchange has many novels but few children's books. Write a request for one change and give a reason.", "Please set aside a shelf for children's books so families can find them quickly."],
+      ["Your class can visit a small workshop in two groups or a large exhibition together. Compare the options and recommend one for learners who want to ask questions.", "The exhibition keeps the class together, but a smaller group gives each learner more time to speak. I suggest visiting the workshop in two groups."],
+      ["An editor wants shorter captions to fit a new layout. An accessibility reader needs context. Draft a diplomatic note proposing a compromise and name a trade-off.", "I understand the space is tight. Could we keep an informative first sentence and offer a longer description online? Print readers would still need a way to request it."],
+      ["Two reviews describe the same public mural as historic preservation and as a selective memory of the town. Write a short curatorial note reconciling what each description captures and qualifying its limits.", "The mural preserves a record of what its commissioners valued. That helps explain its historical interest, yet the people left out of the picture also belong to the town's history."]
+    ]
+  },
+  "checkpoint": {
+    "speaking": [
+      ["Someone at a sports centre asks which activity you like. Answer and say when you go.", "I like swimming. I go on Sunday."],
+      ["You left a scarf at a friend's flat. Arrange a day and a place to get it back.", "Can I meet you at your front door on Tuesday?"],
+      ["A visitor cannot read a worn sign on a walking route. Suggest a way to help future visitors and explain why.", "We could paint an arrow at the turning so people can see it before they pass the path."],
+      ["Two practice rooms are available. One is quiet but far away, the other is nearby and noisy. Compare them and recommend one for a group making a recording.", "The nearby room would save travel time, but the noise would be in the recording. I'd book the quieter room and share a ride."],
+      ["A club wants everyone to introduce themselves on stage. Respond to an organizer who worries that newcomers may feel pressured, while keeping the welcoming purpose in view.", "Introductions can help people meet. Could we offer a choice between speaking up front and a greeting in pairs, so newcomers can participate in a way that feels manageable?"],
+      ["One speaker argues that a rule should have no exceptions. Another says exceptions are necessary for equal treatment. Explain what each means by consistency and suggest a qualified way forward.", "One means applying identical steps, the other means giving people comparable access. Clear criteria for exceptions might support both aims, but borderline cases would still need judgment."]
+    ],
+    "writing": [
+      ["Write a message telling your housemate which fruit you bought.", "I bought some apples."],
+      ["A repair technician wants to visit. Write a short reply giving an available time and where to ring the bell.", "Tuesday at ten is good. Please ring the bell at the side door."],
+      ["Students keep missing a room change. Write a note suggesting a better way to tell them and give a reason.", "Please put a notice beside the old room because that is where most students look first."],
+      ["A community class could buy one shared printer or reimburse small print jobs. Compare the choices and recommend one for irregular demand.", "A shared printer is convenient when people print often, but maintenance is a fixed expense. I'd reimburse occasional jobs until demand becomes steadier."],
+      ["A theatre proposes phone-only tickets to reduce printing. Write to its manager about a patron without a smartphone. Recognize the aim and offer an accommodation.", "Reducing paper makes sense. Could the box office keep a name list for patrons who cannot display a ticket? It would take staff time, but it would preserve access."],
+      ["A report says a shorter waiting list proves that a new booking system worked. Some requests were redirected elsewhere. Write a nuanced closing paragraph that separates a defensible claim from one that needs further evidence.", "The list is shorter under the new system. Whether more people received help remains open, since redirection can move a wait rather than resolve it. Following redirected requests would clarify that point."]
+    ]
+  }
+}

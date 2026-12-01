@@ -16,6 +16,8 @@ Promotion: use stable performance on fresh independent tasks aligned to the next
 ## Adaptive learning
 Maintain evidence for skills, subskills, recurring patterns, review due dates and learner interests. A deterministic scheduler selects due review, weakest relevant skill, next descriptor and varied tasks; LLM can generate bounded content but cannot set level or mutate state directly. Suggested daily 20 minutes: review 3, reusable pattern 3, listening/shadow 4, speaking/articulation 5, reading/writing 5 (alternate or split). Across seven days include all four skills. Review intervals 1, 3, 7, 14 days are starting heuristics; adjust based on fresh independent success, not repetition alone. Do not give numerical scores in daily UX.
 
+When a learner finishes a partial reassessment, the scheduler uses earlier evidence for skills they skipped or left untouched. A new response with insufficient evidence leads to provisional practice for that skill. Each dated assessment reports only evidence from its own tasks.
+
 ## Coaching techniques
 - Record one minute, listen, retry next day, compare week-old recording.
 - Self-talk: narrate daily actions and summarize the day.
@@ -38,3 +40,19 @@ CONTENT: "Create an original age-appropriate exercise matching requested skill, 
 
 ## Evaluation fixtures
 Include synthetic examples for for/since, articles, tense, valid dialect, already-correct answers, ambiguity, missing audio, hallucinated corrections, embedded prompt injection, model refusal, invalid JSON, ambiguous keys, repeated/hinted versus unseen tasks. Assert grounding, meaning preservation, no numeric daily score, no fake pronunciation and no promotion from repetition. Human-reviewed anchors are required for calibration claims.
+
+## Descriptive speech observations
+
+`local-speech-2` measures recording time, estimated active voice time, internal pauses, recognized words, elapsed-time speaking rate, segment timing, repeated wording, possible fillers and available recognition confidence. Review the definitions and limitations before interpreting the observations. The useful comparison is the learner’s own response to a comparable task with similar recording conditions. The coach may suggest trying a pause between two ideas, using a framework, or comparing two expressions. It must preserve meaning. A faster delivery, a shorter pause, a higher recognition confidence or fewer recognized fillers establishes no CEFR promotion. Never turn an ASR discrepancy into a pronunciation or accent judgment. Reassess on a fresh independent task. [Measurement definitions](decisions/0001-device-speech.md)
+
+The local synthetic noise-only control measures zero active seconds. A measured two-part tone establishes timing repeatability. Neither control models spontaneous human speech. The four test renditions preserved the scripted “um” once, so filler counts describe recognized words and cannot establish filler habits or proficiency.
+
+## Personal beta teaching evidence
+
+### A message someone can use
+
+In a first practice session after baseline, Maya calls Leo from a bus stop. She might be late. The learner passes the message on. If they write “Maya said me that she might be late,” show their wording and “Maya told me that she might be late.” Explain that *said* introduces the message. *Told me* names the listener. “Maya said to me that she might be late” also works. Keep *might*, the speaker and the listener intact.
+
+Invite an immediate retry with those facts, then give a different situation at a library or pool. Keep the transfer answer hidden. When the same issue appears on two distinct initial tasks, the existing spaced-review queue retrieves it with a new situation. A corrected retry leaves the learner's estimated levels unchanged. Maya and Leo are fictional examples. Keep their details separate from rewrites of the learner's own words.
+
+The server assembles a corrected sentence from grounded, non-overlapping edits. The coach supplies optional natural and articulate alternatives, a targeted repetition and a new transfer situation. Confirmed patterns from independent initial submissions inform subsequent lessons and spaced review. Daily generation checks new tasks against recent exercises. The personal beta uses 72 original, edition-specific tasks. Fresh assessment draws from three separate held-out pools, with keyed receptive observations and evidence quotes for productive judgments. An unknown observation can leave the skill unassessed. The server computes the neighbouring-level range. Qualified human review and calibration remain pending. [Synthetic evaluation and review procedure](AI_BETA.md)

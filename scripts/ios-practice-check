@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+set -euo pipefail
+[[ -f "$RUNNER_TEMP/fluentera-launched" ]] || { echo "The native app did not launch."; exit 1; }
+cd "$(dirname "$0")/../apps/api"
+export APP_ENV=testing APP_DEBUG=false DB_CONNECTION=sqlite DB_DATABASE="$RUNNER_TEMP/simulator.sqlite"
+export QUEUE_CONNECTION=database CACHE_STORE=array SESSION_DRIVER=array LOG_CHANNEL=stderr
+export APP_KEY="base64:$(openssl rand -base64 32)"
+export SIMULATOR_PASSPHRASE="Practice$(openssl rand -hex 10)"
+if [[ -n "${GITHUB_ACTIONS:-}" ]]; then printf '::add-mask::%s\n' "$SIMULATOR_PASSPHRASE"; fi
+export MAESTRO_CLI_NO_ANALYTICS=true
+touch "$DB_DATABASE"
+mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+composer install --no-interaction --prefer-dist
+php artisan migrate --force
+php tests/Fixtures/simulator-user.php
+PHP_CLI_SERVER_WORKERS=4 python3 -c 'import os,sys; os.setsid(); os.execvp(sys.argv[1], sys.argv[1:])' php artisan serve --no-reload --host=127.0.0.1 --port=8187 >/dev/null 2>&1 &
+api_pid=$!
+php artisan queue:work database --sleep=1 --tries=3 --timeout=20 >/dev/null 2>&1 &
+worker_pid=$!
+trap 'kill -TERM -- "-$api_pid" 2>/dev/null || true; kill "$worker_pid" 2>/dev/null || true' EXIT
+curl --retry 8 --retry-delay 1 --retry-connrefused --fail --silent http://127.0.0.1:8187/api/v1/health
+node --input-type=module <<'JS'
+import assert from 'node:assert/strict';
+const base = 'http://127.0.0.1:8187/api/v1';
+const headers = {Accept: 'application/json', 'Content-Type': 'application/json'};
+const signIn = await fetch(base + '/login', {
+    method: 'POST', headers,
+    body: JSON.stringify({email: 'simulator@example.test', password: process.env.SIMULATOR_PASSPHRASE}),
+});
+assert.equal(signIn.status, 200);
+headers.Authorization = 'Bearer ' + (await signIn.json()).token;
+const response = await fetch(base + '/daily-plans/today', {headers});
+assert.equal(response.status, 200);
+const plan = await response.json();
+assert.equal(plan.tasks[0].skill, 'writing');
+assert.equal((await fetch(base + '/logout', {method: 'POST', headers})).status, 204);
+console.log('Verified the simulator fixture has a writing-first plan over HTTP.');
+JS
+capture_failure() {
+    xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-practice-failure.png"
+    sqlite3 -readonly "$DB_DATABASE" "SELECT 'Issued sessions', count(*), 'used sessions', count(last_used_at) FROM personal_access_tokens; SELECT 'Writing attempts', phase, state, count(*) FROM attempts WHERE skill='writing' GROUP BY phase,state;"
+    exit 1
+}
+wait_for_session() {
+    # The HTTP preflight revoked its own token. A new, used token means the app
+    # saved its session to Keychain and used it to request the daily plan.
+    for attempt in {1..30}; do
+        if [[ "$(sqlite3 -readonly -cmd '.timeout 1000' "$DB_DATABASE" "SELECT count(*) FROM personal_access_tokens WHERE last_used_at IS NOT NULL;")" -gt 0 ]]; then return 0; fi
+        sleep 1
+    done
+    return 1
+}
+flows="$GITHUB_WORKSPACE/apps/mobile/tests/native-ui"
+"$GITHUB_WORKSPACE/scripts/ios-maestro" -e SIMULATOR_PASSPHRASE="$SIMULATOR_PASSPHRASE" "$flows/sign-in.yml" || capture_failure
+if ! wait_for_session; then
+    # Retry only a visible transport error. Credential or application failures
+    # remain visible in the screenshot and fail the check.
+    "$GITHUB_WORKSPACE/scripts/ios-maestro" "$flows/retry-sign-in.yml" && wait_for_session || capture_failure
+fi
+echo "The app signed in and used its new session on the API."
+xcrun simctl terminate booted com.fluentera.dev
+"$GITHUB_WORKSPACE/scripts/ios-maestro" "$flows/practice.yml" || capture_failure
+# The resume screen can also display an initial response. Verify both independent submissions.
+for phase in initial retry; do
+    count=$(sqlite3 -readonly "$DB_DATABASE" "SELECT count(*) FROM attempts WHERE skill='writing' AND phase='$phase' AND state='completed';")
+    [[ "$count" == 1 ]] || capture_failure
+done
+echo "PASS signed-in writing, correction, completed retry and resume."
+xcrun simctl io booted screenshot "$RUNNER_TEMP/fluentera-writing-feedback.png"

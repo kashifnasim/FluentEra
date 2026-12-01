@@ -1,0 +1,53 @@
+{
+    "model": "gpt-5.4-mini-2026-03-17",
+    "corpus_sha256": "0bbaa53d94bb72a5c4be15fa991b5e172be8dd21f58452dda56fa572aeed6668",
+    "requests": {
+        "p7-01": {
+            "sha256": "0986fecff425831ee21cf520ce56d8dbb9a7c977b67ba3e82923a0d3d9e038c6",
+            "reserve_nusd": 7880250
+        },
+        "p7-02": {
+            "sha256": "cae8849f93c864596ac20052751b127e89bd26a517560ec9b6f9c8506e62658e",
+            "reserve_nusd": 7887750
+        },
+        "p7-03": {
+            "sha256": "d20db83bc0c4769ea00f6b3bbc228c58b1f6e9ea508fb5ce9053a3f62e059cde",
+            "reserve_nusd": 7917000
+        },
+        "p7-04": {
+            "sha256": "25891ff5e3f2c5d834f8d818739dcbe6d005c9a9f33072a84d4c474f41b3a65a",
+            "reserve_nusd": 7906500
+        },
+        "p7-05": {
+            "sha256": "a7fcafeaf5dc838111911f4b2a6594e47220b77b13e9b509e43d1502f088541e",
+            "reserve_nusd": 7891500
+        },
+        "p7-06": {
+            "sha256": "6f52141a811de85828720f4e78d6996fa6be9e7c141d59f966d21c2e52580e70",
+            "reserve_nusd": 7910250
+        },
+        "p7-07": null,
+        "p7-08": {
+            "sha256": "04b39c1b1963b64a647030e7ccaeda30a12090d19fc54097568be90aab8459a3",
+            "reserve_nusd": 7892250
+        },
+        "p7-09": {
+            "sha256": "32af99d0f982597324f7ebb896a54769a39d1f442b5f09c47a36b2a7e2791ecb",
+            "reserve_nusd": 7885500
+        },
+        "p7-10": {
+            "sha256": "b54609265e741af72024bfcd95c10906076616d7b9fc93eef735292311828e0b",
+            "reserve_nusd": 7903500
+        },
+        "p7-11": {
+            "sha256": "30eb888964b39bb3211d6099c1e9352d3586df14256bf51e3f0c1b0f99eb0c0d",
+            "reserve_nusd": 7886250
+        },
+        "p7-12": {
+            "sha256": "09eb53af05789e09a8630e73d49eefc0bbe326f319fe74ce50763307ec0d7b36",
+            "reserve_nusd": 7938000
+        }
+    },
+    "calls": 11,
+    "reserve_nusd": 86898750
+}

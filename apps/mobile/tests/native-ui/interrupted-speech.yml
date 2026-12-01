@@ -1,0 +1,17 @@
+appId: com.fluentera.dev
+---
+- scrollUntilVisible:
+    element:
+      id: "speech-record"
+      enabled: true
+    centerElement: true
+    direction: UP
+- waitForAnimationToEnd
+- tapOn:
+    id: "speech-record"
+    retryTapIfNoChange: true
+- extendedWaitUntil:
+    visible:
+      id: "speech-finish"
+      enabled: true
+    timeout: 12000

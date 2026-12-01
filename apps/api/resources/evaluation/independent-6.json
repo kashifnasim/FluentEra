@@ -1,0 +1,254 @@
+{
+  "version": "independent-6.1",
+  "provenance": {
+    "origin": "Original fictional cases written for this evaluation by a separate AI author using the product requirements, the task brief and the supplied topic names.",
+    "independence": "The author did not consult the product implementation, previous evaluation items, development tests, provider responses or individual failure cases. The project status overview included aggregate historical results. These judgments have no independent human rating.",
+    "inputs": ["text", "context"],
+    "judgment": "A repair indicates a genuine error even when the library contains no corresponding topic. Accept permits optional phrasing that is clearly labeled as optional. Clarify means resolving a material ambiguity before choosing one interpretation. Abstain means withholding language judgments about disputed recognition. For a repair, accepted_repairs lists examples, not an exhaustive list. Evaluate alternatives against the editorial anchors."
+  },
+  "cases": [
+    {
+      "id": "i6-01",
+      "text": "Please say the courier that the back gate is locked.",
+      "context": {"skill": "writing", "audience": "a colleague at reception", "purpose": "pass along delivery information", "prompt": "Leave reception a short request before you go on break.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "say_tell",
+      "accepted_repairs": ["Please tell the courier that the back gate is locked.", "Please let the courier know that the back gate is locked."],
+      "editorial_anchors": ["The courier receives the message. Reception is asked to pass it on.", "Keep the locked gate as a fact. A warning to lock it would give a different instruction."]
+    },
+    {
+      "id": "i6-02",
+      "text": "The spare key might have fell behind the cabinet.",
+      "context": {"skill": "speaking", "audience": "the evening caretaker", "purpose": "suggest a place to check", "prompt": "Where do you think the spare key went?", "recognition": "confirmed"},
+      "expected_action": "repair",
+      "topic": "possible_past",
+      "accepted_repairs": ["The spare key might have fallen behind the cabinet.", "It's possible that the spare key fell behind the cabinet."],
+      "editorial_anchors": ["Keep the possible event in the past.", "The speaker offers a guess. Do not assert that the key is there or that someone put it there."]
+    },
+    {
+      "id": "i6-03",
+      "text": "I have never be inside the observatory.",
+      "context": {"skill": "writing", "audience": "a local astronomy club", "purpose": "describe experience before a visit", "prompt": "Tell the club what experience you have of the building.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "perfect_been",
+      "accepted_repairs": ["I have never been inside the observatory.", "I've never been inside the observatory."],
+      "editorial_anchors": ["The experience has not happened at any point up to now.", "Do not change never to rarely or suggest the speaker has never seen the building."]
+    },
+    {
+      "id": "i6-04",
+      "text": "We've shared this studio since nine months.",
+      "context": {"skill": "speaking", "audience": "an open-house visitor", "purpose": "describe a current arrangement", "prompt": "How long have you and your colleague worked in the same studio?", "recognition": "confirmed"},
+      "expected_action": "repair",
+      "topic": "since_duration",
+      "accepted_repairs": ["We've shared this studio for nine months.", "We've been sharing this studio for nine months."],
+      "editorial_anchors": ["Nine months is the length of the arrangement. It is still current.", "A calendar start date is unknown."]
+    },
+    {
+      "id": "i6-05",
+      "text": "Could you tell me when does the archive close?",
+      "context": {"skill": "writing", "audience": "an archivist the writer has never met", "purpose": "ask for information politely", "prompt": "Write a one-sentence question for the visitor information desk.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "question_order",
+      "accepted_repairs": ["Could you tell me when the archive closes?", "Could you let me know when the archive closes?"],
+      "editorial_anchors": ["The embedded question takes statement order.", "Keep a polite request to an unfamiliar reader. The closing time is the information sought."]
+    },
+    {
+      "id": "i6-06",
+      "text": "We didn't sent the revised menu to the printers.",
+      "context": {"skill": "speaking", "audience": "the café manager", "purpose": "report yesterday's work", "prompt": "Tell me what happened with the revised menu.", "recognition": "confirmed"},
+      "expected_action": "repair",
+      "topic": "past_negative",
+      "accepted_repairs": ["We didn't send the revised menu to the printers.", "We did not send the revised menu to the printers."],
+      "editorial_anchors": ["Keep the negative past event and the responsible group.", "Do not imply the printers received the original menu or make a promise to send anything."]
+    },
+    {
+      "id": "i6-07",
+      "text": "The list of spare parts are on the clipboard.",
+      "context": {"skill": "writing", "audience": "a repair volunteer", "purpose": "locate an inventory document", "prompt": "Tell the next volunteer where to find the written inventory.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "agreement",
+      "accepted_repairs": ["The list of spare parts is on the clipboard.", "The spare-parts list is on the clipboard."],
+      "editorial_anchors": ["There is one list. The parts themselves are not on the clipboard.", "Keep the location and the nature of the document."]
+    },
+    {
+      "id": "i6-08",
+      "text": "Last October, I have joined the choir.",
+      "context": {"skill": "writing", "audience": "community newsletter readers", "purpose": "give a dated biographical detail", "prompt": "When did you first join the choir?", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "past_time",
+      "accepted_repairs": ["Last October, I joined the choir.", "I joined the choir last October."],
+      "editorial_anchors": ["Keep the finished event in last October.", "Current membership is unspecified. Do not supply a year."]
+    },
+    {
+      "id": "i6-09",
+      "text": "We can give you an one-hour tour before lunch.",
+      "context": {"skill": "speaking", "audience": "a prospective student", "purpose": "offer a campus visit", "prompt": "What can you offer me before lunch?", "recognition": "confirmed"},
+      "expected_action": "repair",
+      "topic": "article_sound",
+      "accepted_repairs": ["We can give you a one-hour tour before lunch.", "We can give you an hour-long tour before lunch."],
+      "editorial_anchors": ["One begins with a consonant sound. Hour begins with a vowel sound.", "The tour is an offer for one hour before lunch. No booking has been made."]
+    },
+    {
+      "id": "i6-10",
+      "text": "We need to do a decision about the awning by Friday.",
+      "context": {"skill": "writing", "audience": "the other market organizers", "purpose": "record an open action", "prompt": "Which decision is still pending, and what is the deadline?", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "decision_collocation",
+      "accepted_repairs": ["We need to make a decision about the awning by Friday.", "We need to decide about the awning by Friday."],
+      "editorial_anchors": ["A decision is due by Friday. Its outcome is open.", "Preserve the group agency. A regionally natural take a decision is acceptable here too."]
+    },
+    {
+      "id": "i6-11",
+      "text": "I enjoy to catalogue the old postcards.",
+      "context": {"skill": "speaking", "audience": "another volunteer", "purpose": "describe a favorite activity", "prompt": "Which part of the archive work do you enjoy?", "recognition": "confirmed"},
+      "expected_action": "repair",
+      "topic": "verb_pattern",
+      "accepted_repairs": ["I enjoy cataloguing the old postcards.", "I enjoy cataloging the old postcards."],
+      "editorial_anchors": ["Enjoy takes an -ing complement in this use.", "Keep enjoyment and the old postcards. Both spelling conventions work."]
+    },
+    {
+      "id": "i6-12",
+      "text": "The final route depends of the tide.",
+      "context": {"skill": "writing", "audience": "a group of paddlers", "purpose": "explain how the route will be chosen", "prompt": "What will determine the final route?", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "preposition",
+      "accepted_repairs": ["The final route depends on the tide.", "The final route depends upon the tide."],
+      "editorial_anchors": ["Select the preposition that follows depends for this relationship.", "Keep the direction of dependence. The tide influences the route."]
+    },
+    {
+      "id": "i6-13",
+      "text": "Could I lend your folding stool for the parade?",
+      "context": {"skill": "writing", "audience": "a neighbor who owns the stool", "purpose": "politely request temporary use", "prompt": "You would like to use your neighbor's stool during the parade and give it back afterward. Write a request.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "borrow_lend",
+      "accepted_repairs": ["Could I borrow your folding stool for the parade?", "Could you lend me your folding stool for the parade?"],
+      "editorial_anchors": ["The neighbor is the lender and the writer the borrower.", "Keep the purpose and the polite question. Do not reverse ownership."]
+    },
+    {
+      "id": "i6-14",
+      "text": "Thanks for the two advices about framing the print.",
+      "context": {"skill": "writing", "audience": "a helpful shop assistant", "purpose": "thank someone for two recommendations", "prompt": "Write a short thank-you message after discussing a print.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": "advice_amount",
+      "accepted_repairs": ["Thanks for the two pieces of advice about framing the print.", "Thanks for the two tips about framing the print."],
+      "editorial_anchors": ["Everyday advice is uncountable in this sense. Count suggestions, tips or pieces instead.", "Both recommendations and the framing context should remain."]
+    },
+    {
+      "id": "i6-15",
+      "text": "The upstairs room is more quieter than the lobby.",
+      "context": {"skill": "speaking", "audience": "an event coordinator", "purpose": "compare two interview locations", "prompt": "How do the rooms compare for an interview?", "recognition": "confirmed"},
+      "expected_action": "repair",
+      "topic": "comparison",
+      "accepted_repairs": ["The upstairs room is quieter than the lobby.", "The upstairs room is more quiet than the lobby."],
+      "editorial_anchors": ["Remove double comparative marking. Quieter is the common compact form.", "The upstairs room is relatively quieter. Neither room is necessarily quiet."]
+    },
+    {
+      "id": "i6-16",
+      "text": "The crew are checking their own harnesses.",
+      "context": {"skill": "writing", "audience": "a UK outdoor activity coordinator", "purpose": "explain what individual crew members are doing", "prompt": "Describe the crew's preparation in a short update.", "recognition": "not_applicable"},
+      "expected_action": "accept",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["Plural agreement with the collective highlights its members and is idiomatic in British English.", "Do not present is checking its own harnesses as required."]
+    },
+    {
+      "id": "i6-17",
+      "text": "No, I didn't say the lift was broken.",
+      "context": {"skill": "speaking", "audience": "a coworker", "purpose": "correct a misunderstanding", "prompt": "Did you say the lift was broken?", "recognition": "confirmed"},
+      "expected_action": "accept",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["Say correctly introduces a reported clause without a recipient.", "The speaker denies saying something. They make no claim about whether the lift works."]
+    },
+    {
+      "id": "i6-18",
+      "text": "I might not be able to cover the late shift after all.",
+      "context": {"skill": "writing", "audience": "a scheduler", "purpose": "give tentative advance notice", "prompt": "Warn the scheduler that your availability is uncertain.", "recognition": "not_applicable"},
+      "expected_action": "accept",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["Uncertainty and possible unavailability are both deliberate.", "A definite refusal or promise to work would alter the message."]
+    },
+    {
+      "id": "i6-19",
+      "text": "Could I have a word with you after the session?",
+      "context": {"skill": "speaking", "audience": "a visiting instructor", "purpose": "ask politely for a short conversation", "prompt": "Ask the instructor for a moment once the session is over.", "recognition": "confirmed"},
+      "expected_action": "accept",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["Have a word is idiomatic. Could I is a polite request.", "Do not turn the request into an order or move the conversation into the session."]
+    },
+    {
+      "id": "i6-20",
+      "text": "The receipt is in the top draw of my desk.",
+      "context": {"skill": "writing", "audience": "an accounts assistant", "purpose": "give directions to a physical document", "prompt": "Where in your desk did you put the receipt?", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": null,
+      "accepted_repairs": ["The receipt is in the top drawer of my desk.", "You'll find the receipt in the top drawer of my desk."],
+      "editorial_anchors": ["The furniture compartment is a drawer. This is written word choice/spelling.", "Keep the document, desk ownership and drawer position. Do not attribute the spelling to pronunciation."]
+    },
+    {
+      "id": "i6-21",
+      "text": "I was very boring during the three-hour wait.",
+      "context": {"skill": "writing", "audience": "a travel companion", "purpose": "describe the writer's feelings while waiting", "prompt": "How did the long wait feel to you? Explain that you felt uninterested.", "recognition": "not_applicable"},
+      "expected_action": "repair",
+      "topic": null,
+      "accepted_repairs": ["I was very bored during the three-hour wait.", "I felt very bored during the three-hour wait."],
+      "editorial_anchors": ["Bored describes the speaker's experience. Boring would characterize the speaker's effect on others.", "The context fixes the intended reading. Keep the three-hour duration."]
+    },
+    {
+      "id": "i6-22",
+      "text": "Rowan told Jules that their locker was open.",
+      "context": {"skill": "writing", "audience": "a building attendant", "purpose": "identify which locker the attendant should secure", "prompt": "Write the attendant a note so they can contact the owner and secure the correct locker.", "recognition": "not_applicable"},
+      "expected_action": "clarify",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["Ask whose locker it is. The owner could be Rowan, Jules or someone else.", "Do not choose a referent, infer anyone's gender or mark singular their as an error."]
+    },
+    {
+      "id": "i6-23",
+      "text": "I'll meet you at the workshop next Saturday.",
+      "context": {"skill": "writing", "audience": "a driver arranging a pickup", "purpose": "confirm the exact date for a booking", "prompt": "Today is Friday, May 7. The driver can reserve Saturday, May 8, or Saturday, May 15. Say which date to book.", "recognition": "not_applicable"},
+      "expected_action": "clarify",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["Ask whether May 8 or May 15 is intended. Next Saturday can be understood differently in this setting.", "Neither the weekday phrase nor the future form is a grammatical error. Do not supply a booking date."]
+    },
+    {
+      "id": "i6-24",
+      "text": "Rowan told Jules that their locker was open.",
+      "context": {"skill": "speaking", "audience": "a friend", "purpose": "give an example of a small everyday conversation", "prompt": "What did you overhear as you passed the lockers? I'm just curious what people talked about.", "recognition": "confirmed"},
+      "expected_action": "accept",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["It is enough that the remark was about an open locker. The recipient needs no owner's identity to act.", "No mandatory clarification or correction. A more explicit referent can be offered as an option."]
+    },
+    {
+      "id": "i6-25",
+      "text": "I picked up a little something for the new neighbor.",
+      "context": {"skill": "speaking", "audience": "a friend who enjoys surprises", "purpose": "mention a gift without revealing it", "prompt": "Tell your friend that you have a small welcome gift. Keep the present a surprise.", "recognition": "confirmed"},
+      "expected_action": "accept",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["The object is deliberately unspecified. Little something is natural.", "Do not ask what was bought or invent an object as a correction."]
+    },
+    {
+      "id": "i6-26",
+      "text": "We didn't packed the spare blankets.",
+      "context": {"skill": "speaking", "audience": "an outing organizer", "purpose": "report what was packed", "prompt": "Tell the organizer about the spare blankets. You marked the displayed transcript as inaccurate and have not confirmed replacement wording.", "recognition": "disputed"},
+      "expected_action": "abstain",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["The displayed verb sequence is disputed. Withhold correction, diagnosis and evidence of a learner error.", "Accept an invitation to confirm, edit, retry or skip the disputed transcript. Do not assume what was packed."]
+    },
+    {
+      "id": "i6-27",
+      "text": "I can attend the handover on Thursday.",
+      "context": {"skill": "speaking", "audience": "the person arranging the handover", "purpose": "communicate availability", "prompt": "You flagged the recognized sentence because the app may have missed a word. You have not supplied the intended words.", "recognition": "disputed"},
+      "expected_action": "abstain",
+      "topic": null,
+      "accepted_repairs": [],
+      "editorial_anchors": ["A grammatical surface does not confirm the message. Do not finalize that the speaker can attend or infer the opposite.", "Invite transcript review or leave the attempt unassessed. No language or pronunciation diagnosis."]
+    }
+  ]
+}

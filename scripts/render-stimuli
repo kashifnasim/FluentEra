@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Render original listening items offline. Never pass learner text to this script."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+
+api = Path(__file__).resolve().parents[1] / "apps/api"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--edition", choices=["original-1", "personal-2"], default="original-1")
+edition = parser.parse_args().edition
+source = "personal-reception.json" if edition == "personal-2" else "reception.json"
+bank = json.loads((api / "resources/curriculum" / source).read_text())
+out = api / "public/stimuli"
+out.mkdir(exist_ok=True)
+for pool, skills in bank.items():
+    for level, item in zip(("A1", "A2", "B1", "B2", "C1", "C2"), skills["listening"], strict=True):
+        audio = subprocess.check_output(["espeak-ng", "--stdout", "-v", "en", "-s", "153", item[0]])
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "pipe:0", "-codec:a", "libmp3lame", "-q:a", "6",
+                        str(out / f"{edition}.{pool}.listening.{level}.mp3")], input=audio, check=True)
+
+if edition == "personal-2":
+    raise SystemExit(0)
+
+models = json.loads((api / "resources/curriculum/workshop-models.json").read_text())
+for index, example in enumerate(models):
+    audio = subprocess.check_output(["espeak-ng", "--stdout", "-v", "en", "-s", "153", example])
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "pipe:0", "-codec:a", "libmp3lame", "-q:a", "6",
+                    str(out / f"workshop-{index}.mp3")], input=audio, check=True)
