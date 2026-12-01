@@ -69,9 +69,14 @@ final class OpenAiProvider implements LearningProvider
         return ($bytes + 512) * $inputRate + $body['max_output_tokens'] * $outputRate;
     }
 
+    public function coachingBody(string $model, string $text, array $context): array
+    {
+        return $this->body($model, 'coach', $context + ['response' => $text]);
+    }
+
     public function previewCoaching(string $model, string $text, array $context): int
     {
-        return self::reservation($this->body($model, 'coach', $context + ['response' => $text]));
+        return self::reservation($this->coachingBody($model, $text, $context));
     }
 
     private function request(User $user, string $key, string $purpose, array $data, callable $validate): array
