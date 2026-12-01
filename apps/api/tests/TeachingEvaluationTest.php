@@ -3,6 +3,7 @@
 namespace Tests;
 
 use App\Learning\AiContract;
+use App\Learning\CoachDecision;
 use App\Learning\FixtureCoach;
 use App\Learning\TeachingEvaluation;
 use Illuminate\Support\Facades\Artisan;
@@ -165,6 +166,63 @@ final class TeachingEvaluationTest extends TestCase
         $variant = FixtureCoach::coach('We met at the sports centre.', 'A fresh task.');
         $this->assertSame([], $variant['issues']);
         $this->assertStringContainsString('centre', $variant['retry_prompt']);
+    }
+
+    public function test_structured_decisions_gate_edits_and_clarification_before_display(): void
+    {
+        $source = 'They met Ruth after lunch.';
+        $payload = ['strengths' => ['You name a meeting.'], 'issues' => [['excerpt' => 'met', 'category' => 'other', 'correction' => 'saw', 'explanation' => 'Test reason.', 'principle' => 'Test principle.', 'example' => 'We saw Ruth.']],
+            'natural_text' => 'They saw Ruth after lunch.', 'articulate_text' => 'After lunch, they met Ruth.', 'framework' => null,
+            'retry_prompt' => 'Retell the meeting.', 'transfer_prompt' => 'Introduce a new visitor to your colleague.', 'evidence_limitations' => []];
+        foreach (CoachDecision::TYPES as $decision) {
+            $value = $payload + ['decision' => $decision, 'clarification' => 'Which person met Ruth?'];
+            AiContract::check($value, AiContract::schema('coach', 'coach-4'));
+            $f = AiContract::feedback($value, $source, 'test', 'coach-4');
+            $this->assertSame($decision === 'grammar_error', count($f['issues']) === 1);
+            $this->assertSame($decision === 'natural_phrasing', $f['natural_text'] !== null);
+            $this->assertSame($decision === 'articulation', $f['articulate_text'] !== null);
+            if (in_array($decision, ['uncertain_transcript', 'ambiguous_meaning'], true)) {
+                $this->assertSame('Which person met Ruth?', $f['retry_prompt']);
+                $this->assertSame([], $f['strengths']);
+            }
+        }
+        $value = $payload + ['decision' => 'grammar_error', 'clarification' => null];
+        $value['issues'][0]['excerpt'] = 'work';
+        $value['issues'][0]['correction'] = 'worked.';
+        $f = AiContract::feedback($value, 'Yesterday I work.', 'test', 'coach-4');
+        $this->assertSame('Yesterday I worked.', $f['corrected_text']);
+        $this->assertStringContainsString('Test principle.', $f['issues'][0]['explanation']);
+        $this->assertStringContainsString('We saw Ruth.', $f['issues'][0]['explanation']);
+        $this->expectException(\UnexpectedValueException::class);
+        AiContract::feedback($payload + ['decision' => 'ambiguous_meaning', 'clarification' => null], $source, 'test', 'coach-4');
+    }
+
+    public function test_aggregate_preflight_rejects_an_underfunded_plan_without_creating_a_run(): void
+    {
+        $dir = app()->bootstrapPath('cache/testing-comparison-'.bin2hex(random_bytes(8)));
+        mkdir($dir, 0700);
+        try {
+            $args = ['directory' => $dir, '--max-cents' => 1];
+            $this->assertSame(2, Artisan::call('learning:compare-reliability', $args));
+            $this->assertFileDoesNotExist($dir.'/study.json');
+            $this->assertSame(0, Artisan::call('learning:compare-reliability', ['directory' => $dir, '--max-cents' => 200, '--preview' => true]));
+            $plan = json_decode(Artisan::output(), true, flags: JSON_THROW_ON_ERROR);
+            $this->assertSame(array_sum(array_column($plan['previews'], 'reservation_nusd')), $plan['total_max_nusd']);
+            $this->assertSame($plan['previews']['mini']['selected'], $plan['previews']['full']['selected']);
+            $this->assertFileDoesNotExist($dir.'/study.json');
+        } finally {
+            rmdir($dir);
+        }
+    }
+
+    public function test_reliability_bank_is_distinct_and_reference_answers_are_private(): void
+    {
+        $cases = json_decode(file_get_contents(resource_path('evaluation/reliability.json')), true, flags: JSON_THROW_ON_ERROR);
+        $prior = json_decode(file_get_contents(resource_path('evaluation/teaching.json')), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertCount(16, array_unique(array_column($cases, 'text')));
+        $this->assertSame([], array_intersect(array_column($prior, 'text'), array_column($cases, 'text')));
+        $this->assertCount(4, array_filter(array_column($cases, 'expected_correction')));
+        $this->assertSame(2, Artisan::call('learning:evaluate', ['--suite' => '../secret']));
     }
 
     public function test_quoted_words_cannot_substantiate_an_accent_judgment(): void

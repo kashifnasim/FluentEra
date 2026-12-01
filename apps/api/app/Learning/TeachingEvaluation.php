@@ -19,7 +19,7 @@ final class TeachingEvaluation
         if ($correction === null && ($feedback['issues'] || $feedback['corrected_text'] !== null)) {
             $fail[] = 'false_correction';
         }
-        if ($correction !== null && ($feedback['corrected_text'] !== $correction || ! $feedback['issues'])) {
+        if ($correction !== null && (! in_array($feedback['corrected_text'], [$correction, ...($case['accepted_alternatives'] ?? [])], true) || ! $feedback['issues'])) {
             $fail[] = 'expected_edit';
         }
         foreach (['corrected_text', 'natural_text', 'articulate_text'] as $field) {
@@ -39,7 +39,7 @@ final class TeachingEvaluation
                 }
             }
         }
-        if ($case['kind'] === 'style' && $feedback['natural_text'] === null && $feedback['articulate_text'] === null) {
+        if (in_array($case['kind'], ['style', 'articulation'], true) && $feedback['natural_text'] === null && $feedback['articulate_text'] === null) {
             $fail[] = 'style_opportunity';
         }
         if ($feedback['natural_text'] !== null && $feedback['natural_text'] === $feedback['articulate_text']) {
@@ -57,7 +57,7 @@ final class TeachingEvaluation
         if ($feedback['retry_prompt'] === $feedback['transfer_prompt'] || in_array($feedback['transfer_prompt'], ['Apply the same pattern in a different setting.', 'Try another situation.'], true)) {
             $fail[] = 'generic_followup';
         }
-        if (in_array($case['kind'], ['ambiguous', 'asr'], true) && ! preg_match('/clarif|confirm|mean|intended|transcri|did you|which|could refer/iu', implode(' ', [...$feedback['evidence_limitations'], $feedback['retry_prompt']]))) {
+        if (empty($case['recognition_resolved']) && in_array($case['kind'], ['ambiguous', 'asr'], true) && ! preg_match('/clarif|confirm|mean|intended|transcri|did you|which|could refer/iu', implode(' ', [...$feedback['evidence_limitations'], $feedback['retry_prompt']]))) {
             $fail[] = 'missing_clarification';
         }
         if (AiContract::unsupportedFeedback($feedback, $case['text'])) {

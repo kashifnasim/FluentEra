@@ -25,10 +25,15 @@ final class AiContract
             array_push($patterns, 'say_tell', 'possible_past');
         }
 
+        $issue = ['excerpt' => $text, 'category' => ['type' => 'string', 'enum' => $patterns], 'correction' => $text, 'explanation' => $text];
+        $decision = [];
+        if ($coachVersion === 'coach-4') {
+            $decision = ['decision' => ['type' => 'string', 'enum' => CoachDecision::TYPES], 'clarification' => $optional];
+            $issue += ['principle' => $text, 'example' => $text];
+        }
+
         return match ($purpose) {
-            'coach' => self::object(['strengths' => $strings, 'issues' => ['type' => 'array', 'items' => self::object([
-                'excerpt' => $text, 'category' => ['type' => 'string', 'enum' => $patterns],
-                'correction' => $text, 'explanation' => $text])], 'natural_text' => $optional,
+            'coach' => self::object($decision + ['strengths' => $strings, 'issues' => ['type' => 'array', 'items' => self::object($issue)], 'natural_text' => $optional,
                 'articulate_text' => $optional, 'framework' => $optional, 'retry_prompt' => $text, 'transfer_prompt' => $text, 'evidence_limitations' => $strings]),
             'assess' => self::object(['decision' => ['type' => 'string', 'enum' => ['supported', 'omission', 'unknown']], 'excerpt' => $optional, 'observation' => $text]),
             'lessons' => self::object(['speaking' => $prompt, 'writing' => $prompt, 'reading' => $pair, 'listening' => $pair]),
@@ -62,9 +67,18 @@ final class AiContract
 
     public static function feedback(array $out, string $source, string $model, string $version = OpenAiProvider::COACH_VERSION): array
     {
+        if ($version === 'coach-4') {
+            $out = CoachDecision::project($out);
+            foreach (['natural_text', 'articulate_text'] as $field) {
+                if ($out[$field] !== null && trim($out[$field]) === trim($source)) {
+                    $out[$field] = null;
+                    $out['framework'] = null;
+                }
+            }
+        }
         $edits = [];
         $spans = [];
-        foreach ($out['issues'] as $issue) {
+        foreach ($out['issues'] as $index => $issue) {
             $excerpt = $issue['excerpt'];
             if (substr_count($source, $excerpt) !== 1 || isset($edits[$excerpt]) || $issue['correction'] === $excerpt) {
                 throw new UnexpectedValueException('Ambiguous correction.');
@@ -75,6 +89,10 @@ final class AiContract
                 if ($start < $right && $left < $end) {
                     throw new UnexpectedValueException('Overlapping corrections.');
                 }
+            }
+            if ($version === 'coach-4' && isset($source[$end]) && str_contains('.?!,;:', $source[$end])
+                && str_ends_with($issue['correction'], $source[$end]) && ! str_ends_with($excerpt, $source[$end])) {
+                $out['issues'][$index]['correction'] = $issue['correction'] = substr($issue['correction'], 0, -1);
             }
             $spans[] = [$start, $end];
             $edits[$excerpt] = $issue['correction'];

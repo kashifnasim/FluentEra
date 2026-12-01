@@ -94,17 +94,21 @@ def review_packet(directory, corpus, paired, runs, manifests):
     directory.mkdir(mode=0o700)
     key, worksheet = {}, []
     for case in paired:
-        order = [0, 1]
-        if secrets.randbelow(2):
-            order.reverse()
+        order = list(range(len(runs)))
+        secrets.SystemRandom().shuffle(order)
         key[case] = order
         responses = []
         for i in order:
             f = runs[i][case]['feedback']
-            responses.append({field: f[field] for field in FIELDS})
+            response = {field: f[field] for field in FIELDS}
+            response['evidence_limitations'] = [v for v in response['evidence_limitations']
+                                                if v != 'Fixture feedback covers a small set of reviewed language patterns.']
+            responses.append(response)
         stimulus = {field: corpus[case][field] for field in ('id', 'skill', 'level', 'prompt', 'text')}
+        if 'editorial_anchor' in corpus[case]:
+            stimulus['editorial_anchor'] = corpus[case]['editorial_anchor']
         worksheet.append(dict(stimulus, responses=responses,
-                              judgments=[dict.fromkeys(DIMENSIONS) for _ in order], rationale=['', '']))
+                              judgments=[dict.fromkeys(DIMENSIONS) for _ in order], rationale=['' for _ in order]))
     record_private(directory / 'worksheet.json', worksheet)
     record_private(directory / 'private-key.json', {'arms': manifests, 'response_indices': key})
 
@@ -120,8 +124,8 @@ def summarize_review(directory, rated_file, paired, manifests):
         if {k: row[k] for k in blank if k not in ('judgments', 'rationale')} != {
                 k: blank[k] for k in blank if k not in ('judgments', 'rationale')}:
             raise ValueError('A blinded input or response changed')
-        if len(row['judgments']) != 2 or len(row['rationale']) != 2:
-            raise ValueError('Judge both responses')
+        if len(row['judgments']) != len(manifests) or len(row['rationale']) != len(manifests):
+            raise ValueError('Judge every response')
         for side, arm in enumerate(key['response_indices'][row['id']]):
             judgments = row['judgments'][side]
             if set(judgments) != set(DIMENSIONS) or not isinstance(row['rationale'][side], str) or not row['rationale'][side].strip():
@@ -135,19 +139,23 @@ def summarize_review(directory, rated_file, paired, manifests):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('arms', type=Path, nargs=2)
+    parser.add_argument('arms', type=Path, nargs='+')
+    parser.add_argument('--suite', choices=('teaching', 'reliability'), default='teaching')
     parser.add_argument('--review-dir', type=Path, help='New private directory for worksheet and separate allocation key')
     parser.add_argument('--ledger', type=Path, action='append', default=[], help='Private learning:usage --calls JSON export')
     parser.add_argument('--rated', nargs=2, type=Path, metavar=('PACKET_DIR', 'COMPLETED_WORKSHEET'), help='Unblind one completed independent review')
     args = parser.parse_args()
     os.umask(0o077)
-    data = CORPUS.read_bytes()
+    if len(args.arms) not in (2, 3):
+        parser.error('Compare two or three distinct runs')
+    data = CORPUS.with_name(args.suite + '.json').read_bytes()
     corpus = {c['id']: c for c in json.loads(data)}
     entries = [load_run(path, corpus, hashlib.sha256(data).hexdigest()) for path in args.arms]
     manifests, runs = zip(*entries)
-    if manifests[0]['selected'] != manifests[1]['selected'] or manifests[0]['checks'] != manifests[1]['checks']:
+    if any(m['selected'] != manifests[0]['selected'] or m['checks'] != manifests[0]['checks'] for m in manifests[1:]):
         raise ValueError('Select identical inputs and the same check version for both arms')
-    if manifests[0]['source'] == manifests[1]['source'] == 'provider' and manifests[0]['run_id'] == manifests[1]['run_id']:
+    provider_ids = [m['run_id'] for m in manifests if m['source'] == 'provider']
+    if len(set(provider_ids)) != len(provider_ids):
         raise ValueError('Independent provider arms need distinct run IDs')
     ledger = {}
     for path in args.ledger:
@@ -156,8 +164,8 @@ def main():
                 raise ValueError('Conflicting ledger entries')
             ledger[row['id']] = row
     paired = [case for case in manifests[0]['selected'] if all(run.get(case, {}).get('feedback') is not None for run in runs)]
-    different_edits = [case for case in paired if runs[0][case]['feedback']['corrected_text'] != runs[1][case]['feedback']['corrected_text']]
-    differences = {case: [run[case]['findings'] for run in runs] for case in paired if runs[0][case]['findings'] != runs[1][case]['findings']}
+    different_edits = [case for case in paired if len({run[case]['feedback']['corrected_text'] for run in runs}) > 1]
+    differences = {case: [run[case]['findings'] for run in runs] for case in paired if any(run[case]['findings'] != runs[0][case]['findings'] for run in runs[1:])}
     if args.review_dir:
         review_packet(args.review_dir, corpus, paired, runs, manifests)
     review = summarize_review(*args.rated, paired, manifests) if args.rated else None

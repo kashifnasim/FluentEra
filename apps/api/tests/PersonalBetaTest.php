@@ -97,7 +97,8 @@ final class PersonalBetaTest extends TestCase
         $args = ['--model' => self::MODEL, '--cases' => 'a1-3', '--max-cents' => 100, '--live' => true];
         $fake = $this->feedback();
         $fake['issues'] = [];
-        Http::fake(fn () => $this->response($fake));
+        Http::fake(fn ($request) => $this->response(isset($request['text']['format']['schema']['properties']['decision'])
+            ? ['decision' => 'correct', 'clarification' => null] + $fake : $fake));
         $instructions = [];
         foreach (['coach-2', 'coach-3', 'coach-4'] as $version) {
             $path = app()->bootstrapPath('cache/testing-arm-'.bin2hex(random_bytes(8)));
