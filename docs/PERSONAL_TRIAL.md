@@ -2,6 +2,8 @@
 
 Pick one real communication goal you can recognise in a conversation, such as “explain a change of plan without losing the main point.” Use fictional names, places and dates. Keep the journal and any retained recordings private. The aim is to discover what helps you communicate and which teaching advice to change.
 
+For the current physical beta, use the stable fixture to test usability. Record observations about real English use separately. A teacher can use the [independent review sheet and delayed prompts](TEACHER_REVIEW.md) on paper. External personal shadow coaching requires its own consent and spending approval.
+
 ## Before day one
 
 Complete the [private iPhone installation](PERSONAL_BETA.md) and choose a usual session of 20 minutes in learning preferences. The 15-minute option selects three skills, so it can omit the scheduled speaking activity. Choose the speaking activity first on a busy day if it is present. The sequence follows local calendar dates after finishing the baseline. If you miss a day, write down what you missed and resume with Today. The table supplies a short offline practice cue for each technique.

@@ -111,10 +111,10 @@ final class HybridCoachTest extends TestCase
         }
         $this->assertSame('revisit_choice', TransferSession::review('say_tell', '', ['said', 'said'], 'Okay')['state']);
         $this->assertSame('awaiting_own_message', TransferSession::review('say_tell', '', ['told', 'said'], '')['state']);
-        $this->assertSame('awaiting_teacher_review', TransferSession::review('say_tell','',['told', 'said'],'Okay')['state']);
-        $this->assertStringContainsString('impossible',TransferSession::prompt('possible_past','We could not have entered.')['production']);
-        $uncertain = TransferSession::prompt('possible_past','We might not have left without her.')['production'];
-        $this->assertStringContainsString('Leave open',$uncertain);
-        $this->assertStringContainsString('depended on',$uncertain);
+        $this->assertSame('awaiting_teacher_review', TransferSession::review('say_tell', '', ['told', 'said'], 'Okay')['state']);
+        $this->assertStringContainsString('impossible', TransferSession::prompt('possible_past', 'We could not have entered.')['production']);
+        $uncertain = TransferSession::prompt('possible_past', 'We might not have left without her.')['production'];
+        $this->assertStringContainsString('Leave open', $uncertain);
+        $this->assertStringContainsString('depended on', $uncertain);
     }
 }

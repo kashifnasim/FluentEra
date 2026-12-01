@@ -132,7 +132,7 @@ final class HybridCoach
                     $lesson = TargetPractice::forLesson(TeachingLibrary::lesson($pattern, $setting), $turn['correction'], $setting);
                     // Research prompts and a delayed probe replace the older generic transfer.
                     unset($lesson['transfer'],$lesson['revisit'],$lesson['spaced_review_prompt']);
-                    $lessons[$pattern] = ['lesson' => $lesson, 'practice' => TransferSession::prompt($pattern,$turn['correction'])];
+                    $lessons[$pattern] = ['lesson' => $lesson, 'practice' => TransferSession::prompt($pattern, $turn['correction'])];
                 }
             }
         }

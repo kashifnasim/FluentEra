@@ -1,0 +1,43 @@
+cohort,case,expected_action,local_match_rules,local_contains_listed_complete_repair,mini_edit,hybrid_action,hybrid_edit,grounded_patterns
+fresh,p7-01,repair,,no,,awaiting_inference,,
+fresh,p7-02,accept,,,,awaiting_inference,,
+fresh,p7-03,clarify,,,,awaiting_inference,,
+fresh,p7-04,repair,CD_NN,no,,awaiting_inference,,
+fresh,p7-05,accept,,,,awaiting_inference,,
+fresh,p7-06,accept,,,,awaiting_inference,,
+fresh,p7-07,clarify,transcript gate,,,clarify,,
+fresh,p7-08,repair,ADMIT_ENJOY_VB,yes,,awaiting_inference,,
+fresh,p7-09,accept,,,,awaiting_inference,,
+fresh,p7-10,repair,,no,,awaiting_inference,,
+fresh,p7-11,repair,AUXILIARY_DO_WITH_INCORRECT_VERB_FORM,yes,,awaiting_inference,,
+fresh,p7-12,clarify,,,,awaiting_inference,,
+historical,relay,teach,SAY_TELL,yes,I told her that the alarm might ring after lunch.,verified,I told her that the alarm might ring after lunch.,say_tell
+historical,relay-paraphrase,teach,,no,Our caretaker told my brother that the lift might stop.,withhold,,
+historical,possibility,teach,MD_BASEFORM,yes,We could not have reached the shelter by dusk.,verified,We could not have reached the shelter by dusk.,possible_past
+historical,counterfactual,teach,NON3PRS_VERB,yes,I would have stayed if the nurse had called.,verified,I would have stayed if the nurse had called.,possible_past
+historical,hindsight,teach,MD_BASEFORM,yes,She should have packed the spare cable.,verified,She should have packed the spare cable.,possible_past
+historical,present-anchor,teach,BASE_FORM,yes,They have been quiet since the vote.,verified,They have been quiet since the vote.,perfect_been
+historical,past-anchor,leave,,,,no_edit,,
+historical,duration,teach,SINCE_FOR,yes,I have worked here for eleven months.,withhold,,
+historical,duration-twin,teach,SINCE_FOR,yes,I have studied here for six years.,verified,I have studied here for six years.,since_duration
+historical,embedded,teach,,no,Can anyone tell me when the shuttle returns?,withhold,,
+historical,direct,leave,,,,no_edit,,
+historical,negative,teach,AUXILIARY_DO_WITH_INCORRECT_VERB_FORM,yes,We did not go to the quay.,verified,We did not go to the quay.,past_negative
+historical,agreement,teach,HE_VERB_AGR,yes,He has an old banjo.,verified,He has an old banjo.,agreement
+historical,article,teach,EN_A_VS_AN,yes,I have an envelope with both estimate copies.,withhold,,
+historical,choice,leave,,,,no_edit,,
+historical,anticipation,teach,ADMIT_ENJOY_VB,yes,We look forward to testing the new kiln.,withhold,,
+historical,clock,teach,,no,,no_edit,,
+historical,loan,leave,,,,no_edit,,
+historical,advice,teach,,no,The guide offered me three pieces of advice for the descent.,withhold,,
+historical,compare,teach,MOST_COMPARATIVE,yes,For my knees this ramp is better than the steps.,withhold,,
+historical,past-story,leave,,,Yesterday I went on stage and the lights go out.,withhold,,
+historical,ambiguous,clarify,,,,clarify,,
+historical,casual,leave,,,,no_edit,,
+historical,asr,clarify,transcript gate,,,clarify,,
+historical,unsupported-error,teach,MENTION_ABOUT,yes,We discussed the detour at lunch.,withhold,,
+historical,unsupported-twin,teach,EXPLAIN_TO,no,They explained to me the refund policy.,withhold,,
+historical,dialect,leave,MORFOLOGIK_RULE_EN_US,,,no_edit,,
+historical,qualifier,leave,,,,no_edit,,
+historical,lesson,requested_lesson,,,,clarify,,
+historical,outside-lesson,outside_library,,,,no_edit,,
