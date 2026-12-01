@@ -2,6 +2,8 @@
 
 Start the phone trial with the stable local fixture. Sign-in, offline speech capture, navigation, feedback, retry, transfer and erasure can be tested now on a properly signed device. The experimental verifier is available only through the synthetic research command. The device labels fixture limitations in practice and assessment. A fixture range cannot establish someone’s CEFR level. [Installation](PERSONAL_BETA.md) · [14-day schedule](PERSONAL_TRIAL.md)
 
+The subsequent [final 11-call evaluation](PHASE7_FINAL.md) records the approved run, actual spending and the physical trial decision. This page preserves the earlier design and preflight.
+
 ## Evidence from the frozen comparison
 
 The independently authored **synthetic** cohort was sealed at commit c337788 before candidate 5ae59a6. A separate AI author supplied the examples and reference readings. An experienced adult English teacher has yet to judge them. The cohort has 12 situations with five necessary repairs, four acceptable utterances and three situations requiring clarification. It includes workplace and conversational tasks, Canadian, British and American usages and two multi-error utterances. Only the learner text and task context enter the request. We retained the candidate after opening the cohort. [Case-level results](evaluation/phase7-offline.csv) · [Teacher worksheet](TEACHER_REVIEW.md)

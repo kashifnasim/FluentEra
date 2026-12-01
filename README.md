@@ -22,6 +22,8 @@ FluentEra is an AI-powered English learning and communication coach for adults. 
 3. Use [Codex prompts](docs/CODEX.md) and resume from [implementation status](docs/STATUS.md).
 4. Consult [release and validation gates](docs/RELEASE.md). For Phase 2, use the [personal iPhone installation guide](docs/PERSONAL_BETA.md) and [AI configuration and metering](docs/AI_BETA.md). For Phase 3, use the [bounded teaching study](docs/TEACHING_STUDY.md) and the [14-day personal learning trial](docs/PERSONAL_TRIAL.md). The [Phase 4 reliability comparison](docs/COACH_RELIABILITY.md) explains the coaching decisions and model selection for device testing. The [Phase 5 grounded coaching study](docs/GROUNDED_COACH.md) includes the research CLI, verified teaching cards, offline results and paired-study cost preflight. The [Phase 6 paired comparison](docs/RECOGNITION_STUDY.md) reports the paid results, independent holdout and offline verification experiments. The [Phase 7 hybrid study](docs/HYBRID_BETA.md) reports the offline comparison, the [teacher review sheet](docs/TEACHER_REVIEW.md), and the remaining device and coaching decisions.
 
+For the personal trial, see the [final four-arm comparison](docs/PHASE7_FINAL.md), [iPhone installation checklist](docs/PERSONAL_BETA.md) and [daily practice journal](docs/PERSONAL_TRIAL_JOURNAL.md).
+
 ## Run locally
 
 Install PHP 8.4 with PDO PostgreSQL and SQLite, Composer 2, Docker with Compose, Node 24 LTS or newer and npm. On Homebrew installations with multiple PHP versions, put the PHP 8.4 bin directory first on PATH. Install Xcode 26 or newer and CocoaPods for the iOS development build. The standalone Mac audio proof also uses ffmpeg.

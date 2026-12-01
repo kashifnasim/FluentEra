@@ -1,0 +1,13 @@
+case,expected,model_response,mini_result,local_result,hybrid_result,grounded_result,mini_explanation_on_required_repair,mini_independent_transfer_on_required_repair,local_explanation_on_required_repair,input_tokens,cached_input_tokens,output_tokens,metered_usd,http_round_trip_ms
+p7-01,repair,completed,full repair,miss,withhold,withhold,accurate; condensed past-tense rationale,avoidable,absent,594,0,194,0.001318500,3431
+p7-02,accept,completed,accepted,silent,no_edit,no_edit,,,,596,0,107,0.000928500,2343
+p7-03,clarify,completed,targeted clarification,silent,clarify,clarify,,,,605,0,230,0.001488750,2870
+p7-04,repair,completed,full repair,partial suggestion,withhold,withhold,accurate,partial; paired counts but plural avoidable,partial; noun only,601,0,325,0.001913250,2994
+p7-05,accept,completed,accepted,silent,no_edit,no_edit,,,,602,0,125,0.001014000,1582
+p7-06,accept,completed,accepted,silent,no_edit,no_edit,,,,601,0,127,0.001022250,2403
+p7-07,clarify,not sent,shared clarification,shared clarification,clarify,clarify,,,,,,,0.000000000,
+p7-08,repair,completed,full repair,full suggestion,withhold,withhold,accurate,avoidable; noun works,incorrect grammatical label,595,0,189,0.001296750,2111
+p7-09,accept,completed,accepted,silent,no_edit,no_edit,,,,595,0,100,0.000896250,1342
+p7-10,repair,invalid,unusable_response,miss,unusable_response,unusable_response,absent,absent,absent,599,0,305,0.001821750,2895
+p7-11,repair,completed,full repair,full suggestion,withhold,withhold,accurate,answer supplied,accurate,594,0,215,0.001413000,2211
+p7-12,clarify,completed,targeted clarification,silent,clarify,clarify,,,,613,0,144,0.001107750,1870

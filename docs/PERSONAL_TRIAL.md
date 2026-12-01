@@ -4,6 +4,8 @@ Pick one real communication goal you can recognise in a conversation, such as â€
 
 For the current physical beta, use the stable fixture to test usability. Record observations about real English use separately. A teacher can use the [independent review sheet and delayed prompts](TEACHER_REVIEW.md) on paper. External personal shadow coaching requires its own consent and spending approval.
 
+Use a private copy of [My 14-day English practice journal](PERSONAL_TRIAL_JOURNAL.md) to record first attempts, recurring mistakes, later unaided use and device issues.
+
 ## Before day one
 
 Complete the [private iPhone installation](PERSONAL_BETA.md) and choose a usual session of 20 minutes in learning preferences. The 15-minute option selects three skills, so it can omit the scheduled speaking activity. Choose the speaking activity first on a busy day if it is present. The sequence follows local calendar dates after finishing the baseline. If you miss a day, write down what you missed and resume with Today. The table supplies a short offline practice cue for each technique.
