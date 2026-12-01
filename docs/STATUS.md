@@ -1,5 +1,14 @@
 # Implementation status
 
+## Phase 6 · Error recognition and grounded teaching
+
+Frozen baseline `235c3c1`, sealed independent holdout `5b293aa`, offline candidate `6ce80d2` on `codex/fluentera-mvp`. All 60 authorised synthetic requests completed once under one US$0.32 PostgreSQL ceiling. The reservation was US$0.31472550. Metered spend was **US$0.04696125**, with 27,743 input tokens, no cached tokens and 5,812 output tokens. All 60 raw responses, measurements, blinded judgments and the allocation key were retained privately. Invoice reconciliation and independent human ratings are pending. [Complete study and reproducible commands](RECOGNITION_STUDY.md) · [Unblinded case records](evaluation/phase6-comparison.csv)
+
+Coach-4 delivered 16/18 faithful repairs with one false correction on twelve non-error turns. The frozen grounded arm delivered 6/18 with zero false corrections. Both produced four sound transfers across the eighteen necessary repairs. Separating verified edit evidence from the model’s category recovered three additional repairs on recorded selector signals and accepted three of four valid Phase 4 archived repairs. Both local-only candidates missed all 17 errors on the independent holdout. The separate stock offline grammar checker suggested seven accepted holdout repairs, also flagging a disputed transcript. It corroborated 13 faithful full-sentence edits from the paid study. Neither experimental coach is ready for learner exposure. The phone continues to use the fixture.
+
+PHP 8.4.28 `vendor/bin/pint --test` passed. `composer test` passed 97 tests with 4,192 assertions on SQLite. On a new disposable PostgreSQL database, `vendor/bin/phpunit` passed 97 tests with 4,199 assertions. `python3 -B -m unittest discover -s tests/teaching` passed three tests. The loopback `node scripts/journey.mjs` passed sign-in, four-skill fixture evidence, retry, transfer, reassessment, restore, export and erasure. The physical preflight still requires full Xcode, Apple Development signing and the private HTTPS URL. The offline audit ran across 27 holdout turns, 30 archived selector turns and four earlier grammar decisions. Next, obtain independent editorial review of corroborated repairs and validate the distinction on fresh transfer tasks. New paid testing requires separate approval.
+
+
 ## Phase 5 · Knowledge-grounded coaching
 
 On `codex/fluentera-mvp`, the research CLI retrieves 15 versioned, source-checked teaching cards. A mini selector can nominate a pattern and source cue in an offline replay. Only local evidence can author a repair. Requested lessons, clarification, unsupported topics and abstention create no recurring-mistake or assessment evidence. The stable device fixture remains the default. [Architecture, sources, editorial criteria and cost preflight](GROUNDED_COACH.md)
