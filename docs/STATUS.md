@@ -1,5 +1,15 @@
 # Implementation status
 
+## Phase 5 · Knowledge-grounded coaching
+
+On `codex/fluentera-mvp`, the research CLI retrieves 15 versioned, source-checked teaching cards. A mini selector can nominate a pattern and source cue in an offline replay. Only local evidence can author a repair. Requested lessons, clarification, unsupported topics and abstention create no recurring-mistake or assessment evidence. The stable device fixture remains the default. [Architecture, sources, editorial criteria and cost preflight](GROUNDED_COACH.md)
+
+On 30 fresh synthetic turns, deterministic grounding identified and repaired 9/16 in-library errors. The fixture with the existing coach-4 reading guard repaired 5/16. Both missed the two out-of-library errors and made zero false corrections across 12 turns requiring no repair. Grounding asked on both material clarification cases and avoided the unnecessary question on the matched casual turn. Replaying the real archived mini responses accepted only one of its four valid repairs. Broad category labels and limited local recognition materially reduce coverage. The examples and structural tests were authored in-project. Independent review, a fresh live comparison and actual learner outcomes remain pending.
+
+`php artisan learning:grounding`, `--rows`, `--preview` and `learning:grounding-replay` ran offline. Phase 5 spending was US$0.00. The reservation is US$0.31472550 for 30 coach-4 plus 30 grounded-selector calls on the same pinned mini snapshot. Next actions are independent editorial review and, after new owner approval, a paired research run under one US$0.32 ceiling. No earlier spending authorization is applied.
+
+Local verification passed on PHP 8.4.28. From `apps/api`, `vendor/bin/pint --test` passed and `composer test` passed 85 tests with 4,147 assertions on SQLite. On a fresh temporary PostgreSQL database, `DB_CONNECTION=pgsql DB_DATABASE="$phase5_db" vendor/bin/phpunit` passed 85 tests with 4,154 assertions. From the repository root, `python3 -B -m unittest discover -s tests/teaching` passed both existing blinded-review tests. `node scripts/journey.mjs` passed the local four-skill fixture journey through reassessment, export and deletion. `scripts/ios-personal --check` still requires full Xcode with the iPhoneOS SDK, an Apple Development signing identity and the private HTTPS URL. Pairing requires the SDK and phone. Disk check showed 73 GiB available on the internal data volume and 751 GiB on Lexar. [Phone setup](PERSONAL_BETA.md) · [Trial](PERSONAL_TRIAL.md)
+
 ## Phase 4 · reliable AI teaching
 
 On `codex/fluentera-mvp`, coach-4 separates genuine errors, correct language, optional phrasing and articulation, regional variants, ambiguous meaning and uncertain recognition. Only a grammar decision can produce an error entry. The stable device coach remains `fixture-coach-4`. No experimental learner mode or assessment-provider change was enabled.

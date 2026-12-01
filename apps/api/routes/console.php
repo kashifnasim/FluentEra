@@ -72,3 +72,4 @@ Artisan::command('learning:reconcile {call : Local AI call ID} {nanodollars : Co
 });
 
 require __DIR__.'/evaluation.php';
+require __DIR__.'/grounding.php';

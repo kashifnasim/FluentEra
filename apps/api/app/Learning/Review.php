@@ -66,6 +66,12 @@ final class Review
         ],
     ];
 
+    /** Preview an existing spaced-review exercise without creating learner evidence. */
+    public static function firstExercise(string $pattern): ?string
+    {
+        return self::PROMPTS[$pattern][0][0] ?? null;
+    }
+
     public static function remember(User $user, Attempt $a, array $feedback): void
     {
         if ($a->phase !== 'initial') {

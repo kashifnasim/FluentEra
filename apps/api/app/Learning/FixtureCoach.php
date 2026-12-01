@@ -11,6 +11,11 @@ final class FixtureCoach
         return $fixtures[$hash] ?? null;
     }
 
+    public static function unresolvedTranscript(string $text): bool
+    {
+        return (bool) preg_match('/\b(?:the (?:phone|transcript) (?:may have heard|shows|says|alternates)|I may have said|I said [\p{L}-]+, I think(?=[.!?]?$))\b/iu', $text);
+    }
+
     public static function coach(string $text, string $transfer): array
     {
         $output = ['provider' => 'fixture-1', 'rubric' => 'fixture-coach-4', 'strengths' => [], 'issues' => [], 'corrected_text' => null, 'natural_text' => null, 'articulate_text' => null, 'framework' => null, 'retry_prompt' => 'Try the same idea again in your own words.', 'transfer_prompt' => $transfer, 'evidence_limitations' => ['Fixture feedback covers a small set of reviewed language patterns.']];
@@ -21,7 +26,7 @@ final class FixtureCoach
 
             return $output;
         }
-        if (preg_match('/\b(?:the (?:phone|transcript) (?:may have heard|shows|says|alternates)|I may have said|I said [\p{L}-]+, I think(?=[.!?]?$))\b/iu', $text)) {
+        if (self::unresolvedTranscript($text)) {
             $output['retry_prompt'] = 'Which word did you intend? Confirm it first, then repeat the sentence with a detail that makes the meaning clear.';
             $output['transfer_prompt'] = 'Imagine a colleague misheard an order. Clarify the item by describing what it is used for.';
             $output['evidence_limitations'][] = 'The text mentions a possible transcription difference. The intended word needs confirmation.';

@@ -60,7 +60,7 @@ final class OpenAiProvider implements LearningProvider
             'max_output_tokens' => ['coach' => 1100, 'assess' => 350, 'lessons' => 2200][$purpose], 'text' => ['format' => ['type' => 'json_schema', 'name' => $purpose, 'strict' => true, 'schema' => AiContract::schema($purpose, $this->coachVersion)]]];
     }
 
-    private static function reservation(array $body): int
+    public static function reservation(array $body): int
     {
         $bytes = strlen(json_encode($body, JSON_THROW_ON_ERROR));
         abort_if($bytes > 64000, 422, 'The request exceeds the personal beta input limit.');
