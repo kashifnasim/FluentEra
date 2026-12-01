@@ -49,6 +49,13 @@ if [[ $1 == *-fixture ]]; then
     exit 1
   fi
 fi
+if [[ $1 == --install-fixture ]]; then
+  # Older generated targets can retain the old Expo remote-push entitlement.
+  entitlements=ios/FluentEra/FluentEra.entitlements
+  if [[ -f $entitlements ]] && plutil -extract aps-environment raw -o - "$entitlements" >/dev/null 2>&1; then
+    plutil -remove aps-environment "$entitlements"
+  fi
+fi
 if [[ $1 == --install || $1 == --install-fixture ]]; then
   EXPO_NO_TELEMETRY=1 exec node_modules/.bin/expo run:ios --configuration Release --device "$phone"
 fi

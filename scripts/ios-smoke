@@ -8,6 +8,13 @@ devices=json.load(sys.stdin)["devices"]
 print(next(d["udid"] for runtime in sorted(devices,reverse=True) if ".iOS-" in runtime for d in devices[runtime] if d["name"].startswith("iPhone")))
 ')
 npx expo prebuild --platform ios --no-install
+python3 - <<'PYTHON'
+from pathlib import Path
+import plistlib
+for path in Path('ios/FluentEra').glob('*.entitlements'):
+    if 'aps-environment' in plistlib.loads(path.read_bytes()):
+        raise SystemExit('Local reminders should not require Apple Push Notification provisioning.')
+PYTHON
 (cd ios && pod install)
 build="${RUNNER_TEMP:?}/fluentera-ios"
 xcodebuild -workspace ios/FluentEra.xcworkspace -scheme FluentEra -configuration Release -destination "id=$device" -derivedDataPath "$build" CODE_SIGN_IDENTITY=- ONLY_ACTIVE_ARCH=YES COMPILER_INDEX_STORE_ENABLE=NO build -quiet

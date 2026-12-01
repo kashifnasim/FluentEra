@@ -23,6 +23,10 @@ class FixtureInstallTest(unittest.TestCase):
 
             executable(bin_path / 'uname', 'echo Darwin')
             executable(bin_path / 'pod', 'exit 0')
+            executable(bin_path / 'plutil', 'if [ "$1" = "-extract" ]; then exit 0; fi; echo "$*" > "$PLIST_LOG"')
+            entitlements = root / 'apps/mobile/ios/FluentEra/FluentEra.entitlements'
+            entitlements.parent.mkdir(parents=True)
+            entitlements.write_text('simulated previous generated project')
             executable(bin_path / 'security', """echo '"Apple Development: Synthetic"'""")
             executable(bin_path / 'xcrun', 'if [ "$1" = xcdevice ]; then echo "$PHONES"; fi')
             expo = root / 'apps/mobile/node_modules/.bin/expo'
@@ -37,11 +41,15 @@ class FixtureInstallTest(unittest.TestCase):
                     ('fixture', phone, ['unknown'], False)]:
                 log = root / 'called'
                 log.unlink(missing_ok=True)
+                plist_log = root / 'plist-operation'
+                plist_log.unlink(missing_ok=True)
                 env = dict(os.environ, PATH=str(bin_path) + ':' + os.environ['PATH'],
-                           MODE=mode, PHONES='[' + devices + ']', LOG=str(log),
+                           MODE=mode, PLIST_LOG=str(plist_log), PHONES='[' + devices + ']', LOG=str(log),
                            NODE_OPTIONS=f'--require="{root / "fake.cjs"}"', EXPO_PUBLIC_API_URL='https://example.invalid/api/v1')
                 run = subprocess.run([helper, '--install-fixture', *args], env=env, capture_output=True)
                 self.assertEqual(ok, run.returncode == 0, run.stderr)
                 self.assertEqual(ok, log.exists())
+                self.assertEqual(ok, plist_log.exists())
                 if ok:
+                    self.assertEqual('-remove aps-environment ios/FluentEra/FluentEra.entitlements', plist_log.read_text().strip())
                     self.assertIn('--configuration Release --device one', log.read_text())
