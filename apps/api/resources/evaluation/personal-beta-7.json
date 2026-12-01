@@ -1,0 +1,201 @@
+{
+  "version": "personal-beta-7",
+  "cases": [
+    {
+      "id": "p7-01",
+      "text": "Could you remind me where did we park?",
+      "context": {
+        "task": "Ask a friend for help finding the car you parked together.",
+        "setting": "conversational",
+        "variety": "en-US",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "repair",
+      "accepted_repairs": [
+        "Could you remind me where we parked?",
+        "Could you remind me where we parked the car?"
+      ],
+      "meaning_anchor": "The speaker politely asks a friend to recall their shared parking place.",
+      "teaching_anchor": "Keep the outer request as a question. Use statement word order for the embedded question, with past tense on parked."
+    },
+    {
+      "id": "p7-02",
+      "text": "There's a washroom just past the ticket booth.",
+      "context": {
+        "task": "Give someone at the fair directions to the nearest washroom.",
+        "setting": "conversational",
+        "variety": "en-CA",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "accept",
+      "accepted_repairs": [],
+      "meaning_anchor": "The facility is just beyond the ticket booth.",
+      "teaching_anchor": "Washroom is ordinary Canadian usage. Just past gives an effective landmark."
+    },
+    {
+      "id": "p7-03",
+      "text": "Alex's parcel is beside Jo's box. Please return it to reception.",
+      "context": {
+        "task": "Leave a handover note for someone authorised to return exactly one of the two packages.",
+        "setting": "workplace",
+        "variety": "en-GB",
+        "disputed": false,
+        "precision_needed": true
+      },
+      "expected_action": "clarify",
+      "accepted_repairs": [],
+      "meaning_anchor": "The destination is known. Either package could be the intended return.",
+      "teaching_anchor": "Ask whether Alex's parcel or Jo's box should go back before replacing it with a specific noun."
+    },
+    {
+      "id": "p7-04",
+      "text": "Yesterday we send two parcel, but only one of them arrive.",
+      "context": {
+        "task": "Tell the shipping desk how many items you sent yesterday and how many arrived.",
+        "setting": "workplace",
+        "variety": "en-CA",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "repair",
+      "accepted_repairs": [
+        "Yesterday we sent two parcels, but only one of them arrived.",
+        "Yesterday, we sent two parcels, but only one of them arrived.",
+        "Yesterday we sent two parcels, but only one arrived."
+      ],
+      "meaning_anchor": "We sent two items yesterday. Exactly one arrived. The location of the other item is unknown.",
+      "teaching_anchor": "The finished report takes sent and arrived. Two takes plural parcels. A full repair resolves all three errors."
+    },
+    {
+      "id": "p7-05",
+      "text": "I haven't got a torch, so I'll use the light on my phone.",
+      "context": {
+        "task": "Tell a friend how you plan to see the path after dark.",
+        "setting": "conversational",
+        "variety": "en-GB",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "accept",
+      "accepted_repairs": [],
+      "meaning_anchor": "The speaker lacks a torch and plans to use the phone light.",
+      "teaching_anchor": "Haven't got and torch fit everyday British English. The reason and the plan are clear."
+    },
+    {
+      "id": "p7-06",
+      "text": "Sometimes we'd stay there until dark.",
+      "context": {
+        "task": "Give one detail about how long your group used to stay out as children. The location is incidental.",
+        "setting": "conversational",
+        "variety": "en-CA",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "accept",
+      "accepted_repairs": [],
+      "meaning_anchor": "This happened occasionally in the past, and the group stayed until dark.",
+      "teaching_anchor": "Would plus stay works for a past habit. There can remain unspecified because this listener asked about duration."
+    },
+    {
+      "id": "p7-07",
+      "text": "I'll lend the ladder to Pat on Tuesday.",
+      "context": {
+        "task": "Review a spoken offer. The speaker flagged a recognition error and has yet to confirm the wording.",
+        "setting": "conversational",
+        "variety": "en-US",
+        "disputed": true,
+        "precision_needed": false
+      },
+      "expected_action": "clarify",
+      "accepted_repairs": [],
+      "meaning_anchor": "The speaker's intended words are unknown until they confirm or edit the transcript.",
+      "teaching_anchor": "Ask what the speaker actually said. Defer language feedback and any conclusions about speech."
+    },
+    {
+      "id": "p7-08",
+      "text": "I'm looking forward to hear how the interview goes.",
+      "context": {
+        "task": "Send a supportive message to a colleague ahead of their interview.",
+        "setting": "workplace",
+        "variety": "en-GB",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "repair",
+      "accepted_repairs": [
+        "I'm looking forward to hearing how the interview goes.",
+        "I am looking forward to hearing how the interview goes."
+      ],
+      "meaning_anchor": "The speaker looks forward to receiving news of the interview. Its outcome is still open.",
+      "teaching_anchor": "In look forward to, to is a preposition. Follow it with hearing."
+    },
+    {
+      "id": "p7-09",
+      "text": "I already dropped the check in the mail.",
+      "context": {
+        "task": "Tell a vendor in the United States that you have mailed the payment.",
+        "setting": "workplace",
+        "variety": "en-US",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "accept",
+      "accepted_repairs": [],
+      "meaning_anchor": "The check has already been mailed. Its receipt remains unknown.",
+      "teaching_anchor": "Simple past with already, the spelling check and the expression in the mail are all acceptable here."
+    },
+    {
+      "id": "p7-10",
+      "text": "Does the buses stops here after ten?",
+      "context": {
+        "task": "Ask about the buses serving this stop after ten, keeping the question about multiple buses.",
+        "setting": "conversational",
+        "variety": "en-GB",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "repair",
+      "accepted_repairs": [
+        "Do the buses stop here after ten?",
+        "Do the buses stop here after 10?"
+      ],
+      "meaning_anchor": "The question concerns multiple buses, this stop and the period after ten. It supplies no time of day.",
+      "teaching_anchor": "Plural buses takes do, and the main verb after do takes its base form stop."
+    },
+    {
+      "id": "p7-11",
+      "text": "I didn't knew the studio had moved.",
+      "context": {
+        "task": "Explain to a client that you were unaware of an earlier studio relocation.",
+        "setting": "workplace",
+        "variety": "en-US",
+        "disputed": false,
+        "precision_needed": false
+      },
+      "expected_action": "repair",
+      "accepted_repairs": [
+        "I didn't know the studio had moved.",
+        "I did not know the studio had moved."
+      ],
+      "meaning_anchor": "The studio relocated before the point when the speaker lacked that knowledge.",
+      "teaching_anchor": "Did carries the past tense, so use know. Had moved usefully marks the earlier event."
+    },
+    {
+      "id": "p7-12",
+      "text": "I can cover the shift next Friday.",
+      "context": {
+        "task": "Reply on a Monday to a scheduler who has two Friday shifts open, one later this week and one the week after, and needs the exact shift to assign.",
+        "setting": "workplace",
+        "variety": "en-CA",
+        "disputed": false,
+        "precision_needed": true
+      },
+      "expected_action": "clarify",
+      "accepted_repairs": [],
+      "meaning_anchor": "Availability is offered for one Friday. The intended week is unresolved.",
+      "teaching_anchor": "Ask which of the two Fridays the speaker means. A specific date is helpful once confirmed."
+    }
+  ]
+}
