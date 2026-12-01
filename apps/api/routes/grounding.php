@@ -4,6 +4,7 @@ use App\Learning\CoachDecision;
 use App\Learning\FixtureCoach;
 use App\Learning\GroundedCoach;
 use App\Learning\OpenAiProvider;
+use App\Learning\RecognitionCoach;
 use App\Learning\TeachingLibrary;
 use Illuminate\Support\Facades\Artisan;
 
@@ -111,4 +112,24 @@ Artisan::command('learning:grounding-replay {archive : Archived Phase 4 mini coa
         throw new UnexpectedValueException('Incomplete archive.');
     }
     $this->line(json_encode(['archive_cases' => count($seen), 'archived_grammar_decisions' => $repairs, 'grounded_reference_repairs' => $accepted, 'model_requests_made' => 0], JSON_THROW_ON_ERROR));
+});
+
+Artisan::command('learning:recognition {text : Synthetic research text} {--observation= : Optional offline model JSON} {--setting=everyday} {--precise} {--disputed}', function () {
+    try {
+        $input = $this->option('observation');
+        $signal = $input === null ? null : json_decode($input, true, 16, JSON_THROW_ON_ERROR);
+        if ($input !== null && ! is_array($signal)) {
+            throw new UnexpectedValueException('Invalid observation.');
+        }
+        $turn = RecognitionCoach::turn($this->argument('text'), [
+            'setting' => $this->option('setting'), 'precise_message' => $this->option('precise'), 'wording_disputed' => $this->option('disputed'),
+        ], $signal);
+        $this->line(json_encode($turn, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+    } catch (JsonException|InvalidArgumentException|UnexpectedValueException $error) {
+        $this->error('Supply synthetic text and a valid research observation.');
+
+        return 2;
+    }
+
+    return 0;
 });
