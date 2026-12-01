@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Prepare an offline teacher worksheet from a complete four-arm synthetic comparison."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+from random import SystemRandom
+
+ROOT = Path(__file__).resolve().parents[1] / 'apps/api/resources/evaluation'
+ARMS = ('mini', 'local', 'hybrid', 'grounded')
+
+
+def view(arm, item):
+    if isinstance(item, dict) and item.get('action') in ('awaiting_inference', 'unusable_response'):
+        return {'availability': 'no observed response'}
+    if arm == 'local' and isinstance(item, list):
+        return {'suggested wordings': [v for match in item for v in match['suggestions']],
+                'explanations': [m['explanation'] for m in item]}
+    if arm == 'mini' and 'issues' in item:
+        return {'wording': item['corrected_text'], 'explanations': [i['explanation'] for i in item['issues']],
+                'observation': item['strengths'], 'optional wording': item['natural_text'],
+                'optional articulation': item['articulate_text'], 'retry or question': item['retry_prompt'],
+                'new situation': item['transfer_prompt']}
+    result = {'wording': item.get('correction'), 'decision': item['action'], 'question': item.get('question')}
+    if item.get('lessons'):
+        result['instruction'] = [
+            {'explanation': v['lesson']['explain'], 'example': v['lesson']['demonstrate'],
+             'retry': v['lesson']['retry'], 'new situation': {k: v['practice'][k]
+                 for k in ('scene', 'frames', 'production')} if v['practice'] else None}
+            for v in item['lessons'].values()]
+    return result
+
+
+def worksheet(run, cases, digest):
+    if run['mode'] not in ('replay', 'archive') or run['manifest']['corpus_sha256'] != digest:
+        raise ValueError('A matching archived or recorded comparison is required.')
+    if set(run['rows']) != {c['id'] for c in cases}:
+        raise ValueError('Case selection differs from the corpus.')
+    pages = ['Adult English teacher review\nWrite your judgment before reading each set of suggestions. '
+             'Keep this file apart from the allocation key and the original study.']
+    key = {}
+    for c in cases:
+        source, case = c['text'], c['id']
+        row = run['rows'][case]
+        if set(row) != set(ARMS):
+            raise ValueError('Incomplete comparison.')
+        pages.extend(['\nCase '+case, 'Task: '+str(c['context'].get('task', c['context'].get('prompt', ''))),
+                      'Context: '+json.dumps(c['context'], ensure_ascii=False), 'Speaker: '+source,
+                      'Your decision, minimum edit or question, and other valid readings: __________________\n'])
+        order = list(ARMS)
+        SystemRandom().shuffle(order)
+        key[case] = dict(zip('ABCD', order))
+        for label, arm in key[case].items():
+            pages += [label, json.dumps(view(arm, row[arm]), indent=2, ensure_ascii=False),
+                      'Necessary repair / complete / unnecessary / missed / valid alternative: __________',
+                      'Meaning, clarification and simple explanation: __________',
+                      'Does the retry require the original distinction? __________',
+                      'Could a learner complete the new task while avoiding the target? Give an example: __________',
+                      'Disagreement and adjudication: __________\n']
+    return '\n'.join(pages), key
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('record', type=Path)
+    p.add_argument('new_private_directory', type=Path)
+    args = p.parse_args()
+    run = json.loads(args.record.read_text())
+    corpus = ROOT / ('grounding-1.json' if run.get('mode') == 'archive' else 'personal-beta-7.json')
+    data = json.loads(corpus.read_text())
+    pages, key = worksheet(run, data if isinstance(data, list) else data['cases'],
+                           hashlib.sha256(corpus.read_bytes()).hexdigest())
+    out = args.new_private_directory
+    out.mkdir(mode=0o700)
+    (out/'worksheet.txt').write_text(pages+'\n')
+    (out/'allocation.json').write_text(json.dumps(key, indent=2)+'\n')
+    print(f'Prepared {len(key)} cases. Give the reviewer only worksheet.txt.')
+
+
+if __name__ == '__main__':
+    main()

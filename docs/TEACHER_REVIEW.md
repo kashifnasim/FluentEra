@@ -24,6 +24,14 @@
 | E | The model proposed “I have an envelope with both estimate copies.” Hybrid withheld the whole proposal. | The teacher’s candidate is “I have an envelope with both estimates.” The next sound starts with a vowel sound. The original says nothing about copies. Retry with both estimates intact. Independently request two new items for a rehearsal, one before a vowel sound and one before a consonant sound. Accept another word choice that produces the same contrast. |
 | F | The model proposed “Yesterday I went on stage and the lights go out.” Hybrid withheld the edit. | The speaker deliberately places the listener in the scene. Switching only the first verb obscures that choice. Let the speaker continue. A plain past-tense report is a different storytelling task. |
 
+## Running a new-situation exercise
+
+Choose one distinction that the speaker actually needed. Change the people, event and audience. Give the learner two short messages to produce where one fact changes. Specify the form family during this immediate practice, but leave the words in the diagnostic phrase for the learner to supply.
+
+For example, after the shelter sentence, give two museum opening times and a visitor’s arrival time. In one version entry was impossible. In the other it was possible but the visitor chose to wait. Ask for two past-modal messages to the waiting friend. Record which message corresponds to each opening time. In a hindsight task, give one missed precaution and ask for a recommendation looking back. A prediction about an arrival would serve a different purpose. For an agreement task, give one visitor and then two visitors waiting **now**. Ask for two updates about that wait so the speaker must change the helper while keeping the time viewpoint.
+
+Before recording independent use, quote the learner’s own diagnostic phrase and identify the fact it expresses. Verify the required form, the original distinction and an independently supplied new message. “The door was locked” can communicate the reason well but supplies no evidence of a completed past modal. Give one specific retry if the learner avoids the target and keep that later, prompted response separate. A new topic alone does not turn a copied sentence into independent practice.
+
 ## Delayed response
 
 Keep these prompts with the teacher. After at least 72 hours, on a later practice day, present one scenario **before** showing earlier answers, target words or the lesson title. Record the learner’s first attempt and the intended meaning privately. For A, a neighbour missed a conversation and wants to know what news someone shared. For B, the bus stop was empty and a friend thinks the family caught the last bus, which left before the family arrived. For E, the props cupboard is nearly empty and the coordinator asks for a shopping message. Choose a fresh equivalent setting if the learner has already seen the cue.

@@ -58,10 +58,11 @@ Run from the repository root with PHP 8.4 and the existing API dependencies. Set
 php scripts/hybrid-study.php preview
 php scripts/hybrid-study.php local "$LT_LIBEXEC"
 php scripts/hybrid-study.php archive "$LT_LIBEXEC" "$PHASE6_ARCHIVE"
-php scripts/hybrid-study.php replay "$LT_LIBEXEC" "$APPROVED_RECORDS"
+php scripts/hybrid-study.php replay "$LT_LIBEXEC" "$APPROVED_RECORDS" > "$PRIVATE_STUDY/replay.json"
+scripts/hybrid-review "$PRIVATE_STUDY/replay.json" "$PRIVATE_STUDY/new-teacher-packet"
 ~~~
 
-The last command consumes an offline bundle with manifest and records. Each record contains id, model, request_sha256, decoded coach-4 JSON and measurement.state. Keep raw provider receipts in the private study folder. The replay rejects wrong request hashes, model or case selection. Withheld and unusable results remain in the denominators. Record whole and per-error recall, false corrections, changed meaning, appropriate clarification, unnecessary interruption, and latency and cost per billed request. For teaching, report explanation accuracy, same-distinction retry, required novel production, delayed opportunity and actual first unaided use separately. Do not count an absent correction, exercise or response as a success. Record “unavailable” when an arm only supplies flags.
+The replay command consumes an offline bundle with manifest and records. Each record contains id, model, request_sha256, decoded coach-4 JSON and measurement.state. Keep raw provider receipts in the private study folder. The review command creates a new private directory with a plain-text worksheet and a separate random allocation key. The archived rehearsal produced 30 masked four-way sets. Give the teacher only the worksheet. The replay rejects wrong request hashes, model or case selection. Withheld and unusable results remain in the denominators. Record whole and per-error recall, false corrections, changed meaning, appropriate clarification, unnecessary interruption, and latency and cost per billed request. For teaching, report explanation accuracy, same-distinction retry, required novel production, delayed opportunity and actual first unaided use separately. Do not count an absent correction, exercise or response as a success. Record “unavailable” when an arm only supplies flags.
 
 ## Private shadow mode and release decision
 
